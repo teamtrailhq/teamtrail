@@ -217,7 +217,7 @@
   height: 14px;
   color: var(--site-star);
 }
-/* npm: its wordmark in the text colour, like the GitHub mark, then last week's downloads. Hidden until the count
+/* npm: its wordmark in the text colour, like the GitHub mark, then last month's downloads. Hidden until the count
    is in (browser/initNpmDownloads.ts). */
 .site-npm[hidden] {
   display: none;

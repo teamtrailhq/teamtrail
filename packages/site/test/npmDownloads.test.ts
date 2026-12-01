@@ -34,12 +34,12 @@ test('counts shorten like GitHub stars', () => {
   expect([497, 1000, 1240, 12_400].map(shortCount)).toEqual(['497', '1k', '1.2k', '12k']);
 });
 
-test("last week's downloads fill the npm button and show it, then come from the tab's cache", async () => {
+test("last month's downloads fill the npm button and show it, then come from the tab's cache", async () => {
   const { button, fetch } = setUp({ reply: async () => Response.json({ downloads: 1240, package: 'teamtrail' }) });
   await initNpmDownloads();
-  expect(fetch).toHaveBeenCalledWith('https://api.npmjs.org/downloads/point/last-week/teamtrail');
+  expect(fetch).toHaveBeenCalledWith('https://api.npmjs.org/downloads/point/last-month/teamtrail');
   expect(button.count.textContent).toBe('1.2k');
-  expect(button.attrs['aria-label']).toBe('Teamtrail on npm: 1240 downloads last week');
+  expect(button.attrs['aria-label']).toBe('Teamtrail on npm: 1240 downloads last month');
   expect(button.hidden).toBe(false);
   await initNpmDownloads();
   expect(fetch).toHaveBeenCalledTimes(1);

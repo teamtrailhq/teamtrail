@@ -2,7 +2,7 @@ import { NAV_ICONS } from './navIcons';
 import { SITE_LINKS } from './siteLinks';
 
 /**
- * The npm button: npm's wordmark and last week's downloads, opening the package's page. Hidden until a page fills
+ * The npm button: npm's wordmark and last month's downloads, opening the package's page. Hidden until a page fills
  * in the count (browser/initNpmDownloads.ts), so without it the GitHub button stands alone as before.
  */
 export function npmButton(o: { words: boolean }) {
