@@ -22,6 +22,17 @@ test('the nav lists the site, Product first, with the theme toggle and GitHub, a
   expect(html).not.toContain('site-btn--primary site-nav');
 });
 
+test('GitHub and npm share one box in the bar, two links, the npm half hidden until its count is in', () => {
+  const html = siteNav();
+  const bar = html.slice(html.indexOf('site-nav__cta'), html.indexOf('site-nav__burger'));
+  const repo = bar.slice(bar.indexOf('<span class="site-repo">'));
+  expect(repo.indexOf('github.com/teamtrailhq/teamtrail')).toBeLessThan(repo.indexOf('npmjs.com/package/teamtrail'));
+  expect(repo).toMatch(/<a class="site-btn site-btn--sm site-npm" [^>]*data-npm-downloads hidden>/);
+  const phone = html.slice(html.indexOf('site-nav__phone"'));
+  expect(phone).not.toContain('site-repo');
+  expect(phone).toMatch(/<a class="site-btn site-npm" href="https:\/\/www\.npmjs\.com\/package\/teamtrail"/);
+});
+
 test('Sign in is a bordered button first in the bar and a link in the phone menu, never the accent fill', () => {
   const html = siteNav({ signIn: { href: 'https://app.teamtrail.app/' } });
   const bar = html.slice(html.indexOf('site-nav__cta'), html.indexOf('site-nav__burger'));

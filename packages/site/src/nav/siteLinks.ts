@@ -18,4 +18,5 @@ export const SITE_LINKS = {
   install: { path: '/#install', label: 'Install' },
   privacy: { path: '/privacy/', label: 'Privacy' },
   repo: 'https://github.com/teamtrailhq/teamtrail',
+  npm: 'https://www.npmjs.com/package/teamtrail',
 } as const;

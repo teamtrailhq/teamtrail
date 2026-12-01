@@ -72,7 +72,8 @@
   justify-content: center;
   gap: 8px;
 }
-.site-nav__phone-cta .site-btn:last-child {
+/* Star on GitHub and npm: each across a row of its own, under the theme toggle and Install. */
+.site-nav__phone-cta > :nth-child(n + 3) {
   grid-column: 1 / -1;
 }
 @media (max-width: 860px) {
