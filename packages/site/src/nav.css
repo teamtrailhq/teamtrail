@@ -217,6 +217,41 @@
   height: 14px;
   color: var(--site-star);
 }
+/* npm: its wordmark in the text colour, like the GitHub mark, then last month's downloads. Hidden until the count
+   is in (browser/initNpmDownloads.ts). */
+.site-npm[hidden] {
+  display: none;
+}
+.site-npm-logo {
+  flex: none;
+  width: 36px;
+  height: 14px;
+  fill: currentColor;
+}
+.site-npm-count {
+  font-variant-numeric: tabular-nums;
+}
+/* GitHub and npm in the bar: one box in two halves. The halves share one border line, and the hovered half draws
+   its whole border on top. Without the npm half, the GitHub button is as it was. */
+.site-repo {
+  display: inline-flex;
+}
+.site-repo .site-btn {
+  position: relative;
+  gap: 8px;
+}
+.site-repo .site-btn + .site-btn {
+  margin-left: -1px;
+}
+.site-repo .site-btn:hover,
+.site-repo .site-btn:focus-visible {
+  z-index: 1;
+}
+.site-repo .site-gh-stars {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
 .site-theme {
   display: inline-grid;
   place-items: center;

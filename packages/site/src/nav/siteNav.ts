@@ -1,9 +1,9 @@
 import { escapeHtml } from '../html/escapeHtml';
-import { githubButton } from './githubButton';
 import { isCurrent } from './isCurrent';
 import { NAV_ICONS } from './navIcons';
 import { navLink } from './navLink';
 import { phoneMenu } from './phoneMenu';
+import { repoButtons } from './repoButtons';
 import { siteBrand } from './siteBrand';
 import { SITE_LINKS } from './siteLinks';
 import { themeSwitchButton } from './themeSwitchButton';
@@ -31,7 +31,7 @@ export function siteNav(o: SiteNavOptions = {}) {
     ? `<a class="site-btn site-btn--sm site-nav__signin" href="${escapeHtml(o.signIn.href)}">Sign in</a>`
     : '';
   const theme = themeSwitchButton({ cookieDomain: o.themeCookieDomain });
-  const cta = `<div class="site-nav__cta">${signIn}${theme}${githubButton({ words: false })}</div>`;
+  const cta = `<div class="site-nav__cta">${signIn}${theme}${repoButtons({ words: false })}</div>`;
   const links = `<nav class="site-nav__links" aria-label="Main">${productGroup({ base, path: o.path })}${main}</nav>`;
   const bar = `<div class="site-wrap site-nav__inner">${siteBrand({ base })}${links}${cta}${BURGER}</div>`;
   return `<header class="site-nav" id="site-nav" data-site-nav>${bar}${phoneMenu({ ...o, base })}</header>`;
