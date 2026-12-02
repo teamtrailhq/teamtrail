@@ -1,6 +1,18 @@
+import type { FlowStep } from '../model/flow';
 import type { VerificationLevel } from '../model/lifecycle';
 import type { TicketType } from '../model/types';
 import type { CheckResult } from '../model/verification';
+
+export {
+  FLOW_LIMITS,
+  FLOW_ROLES,
+  FLOW_STEP_KINDS,
+  type FlowRole,
+  type FlowStep,
+  type FlowStepKind,
+} from '../model/flow';
+export { flowStepLine, parseFlowLine } from './flowLine';
+export { flowProblem } from './flowProblem';
 
 /**
  * Acceptance criteria: what "done" means for a ticket, agreed before the work starts. Each criterion needs evidence
@@ -25,6 +37,8 @@ export interface Criterion {
   kind: CriterionKind;
   /** The knowledge entry it comes from, e.g. `K-3` for a business rule. */
   source?: string;
+  /** The steps Teamtrail walks in the running app to see it hold (model/flow.ts). */
+  flow?: FlowStep[];
 }
 
 export interface TicketCriteria {
@@ -98,6 +112,7 @@ export function numbered(items: Omit<Criterion, 'id'>[]): Criterion[] {
     text: c.text.trim(),
     kind: c.kind,
     ...(c.source ? { source: c.source } : {}),
+    ...(c.flow?.length ? { flow: c.flow } : {}),
   }));
 }
 

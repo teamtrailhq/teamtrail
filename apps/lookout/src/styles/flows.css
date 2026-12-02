@@ -1,0 +1,15 @@
+/* A criterion's user flow: the steps Teamtrail walks in the running app, under the criterion they check. */
+.flow-steps {
+  margin: var(--sp-4) 0 0 var(--sp-12);
+  padding-left: var(--sp-10);
+  border-left: 2px solid var(--line);
+  display: grid;
+  gap: var(--sp-2);
+}
+.flow-steps ol {
+  margin: 0;
+  padding-left: var(--sp-18);
+  font: var(--type-body);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}

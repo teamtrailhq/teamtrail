@@ -1,10 +1,12 @@
 import {
   CRITERION_KINDS,
+  flowProblem,
   criteriaRequired,
   numbered,
   OperationError,
   uncoveredRules,
   type CriterionKind,
+  type FlowStep,
   type MapSnapshot,
   type Ticket,
 } from '@teamtrail/core';
@@ -20,7 +22,7 @@ import type { AgentContext } from './agentContext';
 import { knowledgeFor } from './knowledge';
 import { assertOwnClaim } from './ownClaim';
 
-export type CriterionInput = { text: string; kind: CriterionKind; source?: string };
+export type CriterionInput = { text: string; kind: CriterionKind; source?: string; flow?: FlowStep[] };
 
 /** Writes a ticket's criteria, numbered AC-1, AC-2, … (replacing earlier ones and clearing the trail lead's confirm). */
 export function saveCriteria(root: string, map: { id: string; title: string }, t: Ticket, items: CriterionInput[]) {
@@ -35,6 +37,10 @@ function checkedCriteria(items: CriterionInput[]) {
   if (bad) throw new OperationError(`each criterion needs text and a kind (${CRITERION_KINDS.join(', ')})`);
   const source = items.find((c) => c.source !== undefined && !SOURCE.test(c.source.trim()));
   if (source) throw new OperationError(`a criterion's source is a knowledge entry id like K-3, not "${source.source}"`);
+  for (const [i, c] of items.entries()) {
+    const problem = c.flow?.length ? flowProblem(c.flow) : undefined;
+    if (problem) throw new OperationError(`criterion ${i + 1}'s flow: ${problem}`);
+  }
   return numbered(items.map((c) => ({ ...c, ...(c.source ? { source: c.source.trim() } : {}) })));
 }
 

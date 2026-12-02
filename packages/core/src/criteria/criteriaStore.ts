@@ -3,6 +3,7 @@ import path from 'node:path';
 import { contentHash, trustKey, trustLedger } from '../trust/trustLedger';
 import { CRITERIA_DIR, type Criterion, type TicketCriteria } from './criteria';
 import { parseCriteria, serializeCriteria } from './criteriaFile';
+import { flowStepLine } from './flowLine';
 
 const safe = (s: string) => s.replace(/[^\w.-]/g, '_');
 const file = (root: string, mapId: string) => path.join(root, CRITERIA_DIR, `${safe(mapId)}.md`);
@@ -22,7 +23,11 @@ export function readCriteriaFile(root: string, mapId: string): TicketCriteria[] 
 export const criteriaContent = (t: TicketCriteria) =>
   [
     `ticket ${t.ticketId}`,
-    ...t.criteria.map((c) => `${c.id} [${c.kind}${c.source ? `, ${c.source}` : ''}] ${c.text}`),
+    ...t.criteria.flatMap((c) => [
+      `${c.id} [${c.kind}${c.source ? `, ${c.source}` : ''}] ${c.text}`,
+      // a flow is part of what was agreed: editing it changes the hash, so it needs confirming again
+      ...(c.flow ?? []).map((s) => `  flow ${c.id}: ${flowStepLine(s)}`),
+    ]),
   ].join('\n');
 
 /**
