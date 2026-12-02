@@ -19,6 +19,7 @@ describe('summarizeGates', () => {
       { gate: 'independent-review', held: 0, wouldHold: 0, entries: [] },
       { gate: 'diff-rules', held: 0, wouldHold: 0, entries: [] },
       { gate: 'flaky', held: 0, wouldHold: 0, entries: [] },
+      { gate: 'user-flows', held: 0, wouldHold: 0, entries: [] },
     ]);
   });
 

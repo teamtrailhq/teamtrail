@@ -1,6 +1,7 @@
 import { guardReason } from '../checkGuard/guardReason';
 import { flakyReason } from '../flaky/flakyReason';
 import { heldAsFlaky } from '../flaky/heldAsFlaky';
+import { heldAsUnwalked, unwalkedReason } from '../flows/flowsGate';
 import type { VerificationLevel } from '../model/lifecycle';
 import type { MapSnapshot } from '../model/types';
 import type { VerificationAttempt, VerificationVerdict } from '../model/verification';
@@ -91,7 +92,8 @@ function heldPassReason(last: VerificationAttempt): string {
       ? `Checks passed, but the work changed what they run: ${guardReason(last.guard.findings)}`
       : '';
   const flaky = last.flaky && heldAsFlaky(last) ? `Passed only on retry: ${flakyReason(last.flaky.checks)}` : '';
-  return [guard, flaky].filter(Boolean).join('. ');
+  const unwalked = last.userFlows && heldAsUnwalked(last) ? `Passed, but ${unwalkedReason(last.userFlows)}` : '';
+  return [guard, flaky, unwalked].filter(Boolean).join('. ');
 }
 
 /**
