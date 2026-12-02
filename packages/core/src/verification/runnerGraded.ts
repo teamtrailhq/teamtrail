@@ -110,11 +110,7 @@ export async function runnerGraded(
     evidence: job.sub.criteria,
     waived: job.waived,
   };
-  const criteria = gradeCriteria(
-    at,
-    outcome.checks,
-    outcome.knownFailures?.map((k) => k.name),
-  );
+  const criteria = gradeCriteria(at, outcome.checks, { known: outcome.knownFailures?.map((k) => k.name) });
   const unmet = criteria ? [...criteria.missing, ...criteria.failed] : [];
   const setup = setupProposal({ root: env.root, mapId: job.mapId, ticket: job.ticket, configHash: run.config.hash });
   const graded = { ...outcome, git: setup ? markedSetup(read.git) : read.git, ...(criteria ? { criteria } : {}) };

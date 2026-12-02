@@ -16,6 +16,8 @@ export type AttemptScreenshot =
       type: ScreenshotType;
       bytes: number;
       sha256: string;
+      /** Taken by Teamtrail at the end of a user flow it walked (flows/), not handed over by the agent. */
+      by?: 'teamtrail';
     }
   | {
       criterion: string;

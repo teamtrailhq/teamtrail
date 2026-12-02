@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.82.0',
+    date: '2026-12-02',
+    items: [
+      "Teamtrail walks user flows: once a ticket's checks pass, it starts your app, walks each confirmed flow with your project's Playwright and keeps its own screenshot; a passing flow proves its criterion, a failing one sends the work back naming the step",
+    ],
+  },
+  {
     version: '0.81.0',
     date: '2026-12-02',
     items: [
@@ -177,13 +184,6 @@ export const RELEASES: Release[] = [
     version: '0.67.17',
     date: '2026-11-20',
     items: ["When Scout in Slack can't reach your Teamtrail, it tells you to start it with `npx teamtrail`"],
-  },
-  {
-    version: '0.67.16',
-    date: '2026-11-20',
-    items: [
-      'A long question from an agent leads with a one-line headline, with the question in full under it and its line breaks kept',
-    ],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

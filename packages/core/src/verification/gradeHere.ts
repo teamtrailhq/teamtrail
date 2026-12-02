@@ -2,6 +2,7 @@ import { withLocalGuard } from '../checkGuard/withLocalGuard';
 import { collectScreenshots } from '../criteria/screenshots';
 import { completionEvidence } from '../evidence/completionEvidence';
 import { trailKnownFailures } from '../mainChecks/withKnownFailures';
+import { APP_CHECK } from '../model/app';
 import type { ConfigRead } from './configFile';
 import { gradeAttempt } from './gradeAttempt';
 import { scopeChecks } from './scopeChecks';
@@ -64,6 +65,8 @@ export async function gradeHere(
     ...ruled.extra,
     ...(outOfScope.length ? { outOfScope } : {}),
   };
-  const guarded = [...ruled.info.checks, ...outOfScope.map((c) => c.name)];
+  // when flows were walked, what starts the app is read like a check: rewiring it would fake the walk
+  const app = outcome.flows?.results.length ? [APP_CHECK] : [];
+  const guarded = [...ruled.info.checks, ...outOfScope.map((c) => c.name), ...app];
   return withLocalGuard(graded, { root: env.root, job, run, checks: guarded }); // checkGuard/
 }

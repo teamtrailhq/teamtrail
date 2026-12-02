@@ -449,3 +449,9 @@
   justify-self: start;
   border: 1px solid var(--line);
 }
+.vf-flows .ok .vf-mark {
+  color: var(--st-decided);
+}
+.vf-flows .bad .vf-mark {
+  color: var(--urgent-ink);
+}

@@ -4,6 +4,7 @@ import { dur, hhmm } from '../../lib';
 import { RESULT_TEXT } from '../../lib/verification';
 import { AttemptScreenshots } from './AttemptScreenshots';
 import { CheckRow } from './CheckRow';
+import { FlowResults } from './FlowResults';
 import { GitEvidence } from './GitEvidence';
 import { GuardFindings } from './GuardFindings';
 import { OutOfScopeChecks } from './OutOfScopeChecks';
@@ -33,6 +34,7 @@ export function AttemptRow({ attempt: a, latest }: { attempt: VerificationAttemp
           ))}
         </ul>
       )}
+      <FlowResults attempt={a} />
       <AttemptScreenshots attempt={a} />
       <GitEvidence attempt={a} />
       {a.checks.map((c) => (

@@ -6,6 +6,7 @@ import type { WaivedCheck } from './checkWaiver';
 import type { AttemptRule, DiffRule } from './diffRule';
 import type { GitEvidence } from './evidence';
 import type { AttemptFlaky } from './flaky';
+import type { AttemptFlows } from './flowResult';
 import type { GateModes } from './gateMode';
 import type { AttemptGuide, ChecklistAnswer, GuideAnswers } from './guide';
 import type { VerificationLevel } from './lifecycle';
@@ -172,6 +173,8 @@ export interface VerificationAttempt {
   rules?: AttemptRule[];
   /** Screenshots the agent named as criteria evidence, copied at completion (criteria/screenshots.ts). */
   screenshots?: AttemptScreenshot[];
+  /** The user flows Teamtrail walked in the running app (flows/), or why it couldn't. */
+  flows?: AttemptFlows;
 }
 
 export type VerdictKind = 'PASS' | 'FAIL' | 'NEEDS_HUMAN';

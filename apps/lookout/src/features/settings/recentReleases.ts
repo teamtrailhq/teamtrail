@@ -3,6 +3,13 @@ import type { Release } from './releases';
 /** Releases 0.66.13–0.67.5, kept apart so `releases.ts` stays short (0.61–0.66.12 in `newerReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.16',
+    date: '2026-11-20',
+    items: [
+      'A long question from an agent leads with a one-line headline, with the question in full under it and its line breaks kept',
+    ],
+  },
+  {
     version: '0.67.15',
     date: '2026-11-20',
     items: ["A new logo: the t's path runs to a blaze cursor, the wordmark's own, in the browser tab too"],

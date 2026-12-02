@@ -4,8 +4,11 @@ import { MAX_SCREENSHOT_BYTES, sniffImage } from '../criteria/screenshots';
 import type { ScreenshotType } from '../model/screenshot';
 import { EVIDENCE_DIR } from './evidenceStore';
 
-/** Only the copies collectScreenshots writes: `.evidence/<map>/<ticket>/A-<n>/shots/AC-<n>.<ext>`. */
-const SHOT = /^\.evidence\/[^/]+\/[^/]+\/A-\d+\/shots\/AC-\d+\.(png|jpg|webp|gif)$/;
+/**
+ * Only the screenshots Teamtrail keeps with an attempt: the agent's, copied by collectScreenshots
+ * (`shots/AC-<n>.<ext>`), and the ones it took walking a user flow (`shots/flow-AC-<n>.png`, flows/keepShot.ts).
+ */
+const SHOT = /^\.evidence\/[^/]+\/[^/]+\/A-\d+\/shots\/(?:flow-)?AC-\d+\.(png|jpg|webp|gif)$/;
 
 /**
  * A screenshot kept with an attempt, for the Lookout: its type, read from its bytes again, and the bytes as base64,
