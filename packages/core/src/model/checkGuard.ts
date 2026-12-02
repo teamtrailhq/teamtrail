@@ -10,6 +10,8 @@
  * - `skipped`, `focused`: tests turned off (`it.skip`, `@pytest.mark.skip`, `t.Skip(`, `#[ignore]`) or narrowed
  *   (`it.only`) in a file that had them.
  * - `removed-tests`: fewer test cases in a file than before; `deleted-tests`: a test file deleted.
+ * - `suppressed`: lint, type or coverage suppressions added (`eslint-disable`, `@ts-ignore`, `# noqa`, `//nolint`,
+ *   `#[allow(…)]`, `@SuppressWarnings`), counted net per file, new files too.
  */
 export type GuardFindingKind =
   | 'script'
@@ -21,13 +23,14 @@ export type GuardFindingKind =
   | 'skipped'
   | 'focused'
   | 'removed-tests'
-  | 'deleted-tests';
+  | 'deleted-tests'
+  | 'suppressed';
 
 export interface GuardFinding {
   kind: GuardFindingKind;
   /** Repo-relative, `/` separators. */
   file: string;
-  /** The check it concerns; unset for test changes, which weaken whatever runs them. */
+  /** The check it concerns; unset for test changes and suppressions, which weaken whatever runs them. */
   check?: string;
   /** One plain line naming the file and what changed: "package.json scripts.test changed". */
   text: string;

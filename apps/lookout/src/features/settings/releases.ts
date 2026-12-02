@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.74.0',
+    date: '2026-12-02',
+    items: [
+      'The check guard holds a pass when the work added lint or type suppressions (eslint-disable, @ts-ignore, # noqa, //nolint, #[allow] and the like): a check told to look away passed for the wrong reason',
+    ],
+  },
+  {
     version: '0.73.0',
     date: '2026-11-22',
     items: [
@@ -175,22 +182,6 @@ export const RELEASES: Release[] = [
       'Settings → Project → Check variables lists the variables checks can read, the ones your tests seem to need and which they would not get; add a name there instead of TEAMTRAIL_CHECK_ENV (names only: values still come from your shell)',
       "A name that reads like a credential is added only after you confirm it: any code your checks run, agents' included, can read it",
       'Checks also get Go, Gradle, Maven, Rust, uv, pip, Poetry, Composer, .NET, mise, asdf and Cypress cache and toolchain folders',
-    ],
-  },
-  {
-    version: '0.67.7',
-    date: '2026-11-20',
-    items: [
-      'Field guide → Suggest build and test notes reads your repo and writes one note per package on how to install, build, test and run it',
-      'Once you confirm a note, every claim in that package carries it, with the setup and checks Teamtrail runs and what its tests need',
-    ],
-  },
-  {
-    version: '0.67.6',
-    date: '2026-11-20',
-    items: [
-      'Settings → Project → Repo readiness says whether Teamtrail can check work in your repo on this machine: checks, programs, installs, a browser, services and variable names, with a fix in one click where it is an approval',
-      'While something blocks, agents start no new implementation work until you fix it or start the trail anyway; research and reviews go on, and Undo is one click',
     ],
   },
   ...RECENT_RELEASES,

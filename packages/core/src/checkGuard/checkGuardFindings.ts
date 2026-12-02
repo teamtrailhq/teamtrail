@@ -2,6 +2,7 @@ import type { GuardFinding } from '../model/checkGuard';
 import type { CheckSpec } from '../model/verification';
 import { checkInputFindings } from './checkInputFindings';
 import { checkReach } from './checkReach';
+import { suppressFindings } from './suppressFindings';
 import { testFindings } from './testFindings';
 import type { GuardReaders } from './types';
 
@@ -9,8 +10,8 @@ import type { GuardReaders } from './types';
 const IGNORED = /(^|\/)(node_modules|\.git)\//;
 
 /**
- * Whether a completion changed what its approved checks run, or weakened the tests they run: one finding per file and
- * change, in a fixed order (each check's inputs in the order the checks run, then the tests). Pure apart from
+ * Whether a completion changed what its approved checks run, or weakened the tests they run or told their tools to look away: one finding per file and
+ * change, in a fixed order (each check's inputs in the order the checks run, then the tests, then suppressions). Pure apart from
  * reading files through `read`; the same repo and change always give the same findings.
  */
 export async function checkGuardFindings(o: {
@@ -34,5 +35,6 @@ export async function checkGuardFindings(o: {
     (await checkInputFindings({ reach, changed, read: o.read })).forEach(add);
   }
   (await testFindings({ changed, read: o.read })).forEach(add);
+  (await suppressFindings({ changed, read: o.read })).forEach(add);
   return out;
 }
