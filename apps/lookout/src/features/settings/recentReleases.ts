@@ -3,6 +3,22 @@ import type { Release } from './releases';
 /** Releases 0.66.13–0.67.5, kept apart so `releases.ts` stays short (0.61–0.66.12 in `newerReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.7',
+    date: '2026-11-20',
+    items: [
+      'Field guide → Suggest build and test notes reads your repo and writes one note per package on how to install, build, test and run it',
+      'Once you confirm a note, every claim in that package carries it, with the setup and checks Teamtrail runs and what its tests need',
+    ],
+  },
+  {
+    version: '0.67.6',
+    date: '2026-11-20',
+    items: [
+      'Settings → Project → Repo readiness says whether Teamtrail can check work in your repo on this machine: checks, programs, installs, a browser, services and variable names, with a fix in one click where it is an approval',
+      'While something blocks, agents start no new implementation work until you fix it or start the trail anyway; research and reviews go on, and Undo is one click',
+    ],
+  },
+  {
     version: '0.67.5',
     date: '2026-11-20',
     items: [
