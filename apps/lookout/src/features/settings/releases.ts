@@ -7,6 +7,7 @@ import { LATER_RELEASES } from './laterReleases';
 import { MID_RELEASES } from './midReleases';
 import { NEWER_RELEASES } from './newerReleases';
 import { OLDER_RELEASES } from './olderReleases';
+import { PAST_RELEASES } from './pastReleases';
 import { RECENT_RELEASES } from './recentReleases';
 
 export interface Release {
@@ -189,6 +190,7 @@ export const RELEASES: Release[] = [
     ],
   },
   ...RECENT_RELEASES,
+  ...PAST_RELEASES,
   ...NEWER_RELEASES,
   ...LATER_RELEASES,
   ...MID_RELEASES,
