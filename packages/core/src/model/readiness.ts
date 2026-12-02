@@ -15,7 +15,17 @@ export type ReadinessLevel = 'blocks' | 'warns' | 'info';
 
 /** What a finding is about. */
 export type ReadinessKind =
-  'checks' | 'check' | 'folder' | 'unit' | 'program' | 'version' | 'install' | 'browser' | 'service' | 'variable';
+  | 'checks'
+  | 'check'
+  | 'folder'
+  | 'unit'
+  | 'static'
+  | 'program'
+  | 'version'
+  | 'install'
+  | 'browser'
+  | 'service'
+  | 'variable';
 
 /** A check a fix would add: exactly as it would be written, argv and folder. */
 export interface ReadinessCheck {

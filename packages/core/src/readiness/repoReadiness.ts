@@ -4,6 +4,7 @@ import { coverageFindings } from './coverageFindings';
 import { installFindings } from './installFindings';
 import { needFindings } from './needFindings';
 import { programFindings } from './programFindings';
+import { staticFindings } from './staticFindings';
 import type { ReadinessInput } from './types';
 import { unitRows } from './unitRows';
 import { withFixHash } from './withFixHash';
@@ -15,6 +16,7 @@ const KINDS: ReadinessKind[] = [
   'program',
   'folder',
   'unit',
+  'static',
   'install',
   'version',
   'browser',
@@ -38,6 +40,7 @@ export function repoReadiness(input: ReadinessInput): RepoReadiness {
     ...checkFindings(input),
     ...programFindings(input),
     ...coverageFindings(input),
+    ...staticFindings(input),
     ...installFindings(input),
     ...needFindings(input),
   ]

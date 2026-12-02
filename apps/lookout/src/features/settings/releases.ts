@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.75.0',
+    date: '2026-12-02',
+    items: [
+      'Repo readiness notes a package whose tests are checked but not its lint or type check, with its own command as the check to add in one click',
+    ],
+  },
+  {
     version: '0.74.0',
     date: '2026-12-02',
     items: [
@@ -173,15 +180,6 @@ export const RELEASES: Release[] = [
     date: '2026-11-20',
     items: [
       'The guide catalog page has the new look: the teamtrail wordmark with its blaze cursor, Inter and blaze, by day and by night',
-    ],
-  },
-  {
-    version: '0.67.8',
-    date: '2026-11-20',
-    items: [
-      'Settings → Project → Check variables lists the variables checks can read, the ones your tests seem to need and which they would not get; add a name there instead of TEAMTRAIL_CHECK_ENV (names only: values still come from your shell)',
-      "A name that reads like a credential is added only after you confirm it: any code your checks run, agents' included, can read it",
-      'Checks also get Go, Gradle, Maven, Rust, uv, pip, Poetry, Composer, .NET, mise, asdf and Cypress cache and toolchain folders',
     ],
   },
   ...RECENT_RELEASES,
