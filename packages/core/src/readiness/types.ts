@@ -17,6 +17,8 @@ export interface ReadinessInput {
   suggestions: CheckSuggestion[];
   /** The repo's top folder as listed (readiness/newRepo.ts); missing when the files can't be listed. */
   top?: TopEntry[];
+  /** Criteria with a user flow across the project's trails (criteria/countFlows.ts). */
+  flows?: number;
   /** This machine's probes; missing where checks don't run here: nothing about the machine is said then. */
   probes?: LocalProbes;
   now: number;

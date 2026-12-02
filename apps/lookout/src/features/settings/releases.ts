@@ -7,6 +7,7 @@ import { LATER_RELEASES } from './laterReleases';
 import { MID_RELEASES } from './midReleases';
 import { NEWER_RELEASES } from './newerReleases';
 import { OLDER_RELEASES } from './olderReleases';
+import { PAST_RELEASES } from './pastReleases';
 import { RECENT_RELEASES } from './recentReleases';
 
 export interface Release {
@@ -23,6 +24,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 ];
 
 export const RELEASES: Release[] = [
+  {
+    version: '0.84.0',
+    date: '2026-12-02',
+    items: [
+      'Settings → Verification → Run the app: say how your app starts for user flows, saved and approved in one step',
+      "Repo readiness says when user flows can't be walked here: no app set, Playwright not installed, or no browser",
+    ],
+  },
   {
     version: '0.83.0',
     date: '2026-12-02',
@@ -180,14 +189,8 @@ export const RELEASES: Release[] = [
       'Starting a trail before any checks are set says so, with Set checks',
     ],
   },
-  {
-    version: '0.67.18',
-    date: '2026-11-20',
-    items: [
-      "The map's destination is a finish square: it fills green when the trail is verified, rose when its checks fail",
-    ],
-  },
   ...RECENT_RELEASES,
+  ...PAST_RELEASES,
   ...NEWER_RELEASES,
   ...LATER_RELEASES,
   ...MID_RELEASES,

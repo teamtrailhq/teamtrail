@@ -12,6 +12,7 @@ import { lookoutVia } from './lookoutVia';
 import type { RouteContext } from './routeContext';
 import { ELSEWHERE } from './thisMachineRoutes';
 import { crossSite } from './trackerErrors';
+import { putApp } from './verificationAppRoute';
 import { handleChecksConfig } from './verificationConfigRoute';
 import { handleGates } from './verificationGatesRoute';
 import { putScope } from './verificationScopeRoute';
@@ -19,6 +20,7 @@ import { putScope } from './verificationScopeRoute';
 /** Verification settings the trail lead sets from the Lookout, each approved as it's saved. */
 const SETTINGS = new Map([
   ['/verification/scope', putScope],
+  ['/verification/app', putApp],
   ['/verification/gates', handleGates],
 ]);
 const ACTIONS = new Set<OperatorAction>(['rerun', 'approve', 'accept', 'rework', 'unblock', 'level', 'verify-again']);
