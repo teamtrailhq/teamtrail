@@ -175,7 +175,7 @@ describe('repo readiness: this machine', () => {
   it('without probes nothing about the machine is said; the same input reads the same', async () => {
     const r = await readiness({ config: config(WEB) });
     expect(r.probed).toBe('skipped');
-    expect(r.findings.every((f) => ['unit', 'folder', 'check', 'checks'].includes(f.kind))).toBe(true);
+    expect(r.findings.every((f) => ['unit', 'static', 'folder', 'check', 'checks'].includes(f.kind))).toBe(true);
     const a = await readiness({ config: config(WEB), probes: allHere({ installed: { '': false } }) });
     const b = await readiness({ config: config(WEB), probes: allHere({ installed: { '': false } }) });
     expect(a).toEqual(b);

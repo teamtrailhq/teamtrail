@@ -23,6 +23,18 @@ function checkNeed(input: ReadinessInput, unit: RepoUnit, byId: Map<string, Read
   return need({ kind: 'unit', label: 'no check runs its tests', finding });
 }
 
+/** Lint and type checks, for a unit that has them and whose tests a check runs (staticFindings.ts). */
+function staticNeed(input: ReadinessInput, unit: RepoUnit, byId: Map<string, ReadinessFinding>): Need | undefined {
+  if (!unit.commands.some((c) => c.role === 'lint' || c.role === 'typecheck')) return undefined;
+  if (!unitChecked(unit, approvedChecks(input.config))) return undefined;
+  const finding = byId.get(`static:${unit.dir}`);
+  return need({
+    kind: 'static',
+    label: finding ? 'no check runs its lint or types' : 'lint and types checked',
+    finding,
+  });
+}
+
 function machineNeeds(input: ReadinessInput, unit: RepoUnit, byId: Map<string, ReadinessFinding>): Need[] {
   const probes = input.probes;
   if (!probes) return [];
@@ -48,6 +60,7 @@ export function unitRows(input: ReadinessInput, findings: ReadinessFinding[]): U
   const byId = new Map(findings.map((f) => [f.id, f]));
   return input.profile.units.map((unit) => {
     const check = checkNeed(input, unit, byId);
+    const lint = staticNeed(input, unit, byId);
     return {
       dir: unit.dir,
       ecosystem: unit.ecosystem,
@@ -56,7 +69,7 @@ export function unitRows(input: ReadinessInput, findings: ReadinessFinding[]): U
       ...(unit.lockfile ? { lockfile: unit.lockfile } : {}),
       ...(unit.memberOf !== undefined ? { memberOf: unit.memberOf } : {}),
       ...(unit.toolchain ? { toolchain: unit.toolchain } : {}),
-      needs: [...(check ? [check] : []), ...machineNeeds(input, unit, byId)],
+      needs: [...(check ? [check] : []), ...(lint ? [lint] : []), ...machineNeeds(input, unit, byId)],
     };
   });
 }
