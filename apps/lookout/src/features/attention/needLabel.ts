@@ -19,6 +19,7 @@ const CARD_TEXT: Partial<Record<AttentionKind, string>> = {
   'tracker-refused': 'not in tracker',
   'review-limit': 'review waits',
   escape: 'came back',
+  recurring: 'keeps coming up',
   criteria: 'confirm criteria',
 };
 
@@ -46,6 +47,7 @@ const CHIP_VERB: Partial<Record<AttentionKind, string>> = {
   'tracker-refused': 'Not sent',
   'review-limit': 'Review waits',
   escape: 'Came back',
+  recurring: 'Keeps coming up',
   criteria: 'Confirm criteria',
   readiness: 'Repo not ready',
 };

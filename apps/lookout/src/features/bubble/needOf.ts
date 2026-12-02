@@ -23,6 +23,7 @@ const LABEL: Partial<Record<AttentionKind, string>> = {
   'tracker-refused': 'The tracker refused a write',
   'review-limit': 'Review waits',
   escape: 'Verified, then came back',
+  recurring: 'Review keeps sending work back here',
   criteria: 'Confirm its criteria',
 };
 

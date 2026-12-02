@@ -28,6 +28,7 @@ export const KIND_LABEL: Record<AttentionKind, string> = {
   'trail-checks': 'Together',
   merge: 'Merge',
   escape: 'Came back',
+  recurring: 'Keeps coming up',
   criteria: 'Criteria',
   readiness: 'Readiness',
 };
@@ -60,6 +61,7 @@ export const KIND_PLURAL: Record<AttentionKind, string> = {
   'trail-checks': 'trails failing on main together',
   merge: 'pull requests ready to merge',
   escape: 'verified work that came back',
+  recurring: 'review feedback that keeps coming up',
   criteria: 'criteria to confirm',
   readiness: 'things that keep this repo from being checked',
 };

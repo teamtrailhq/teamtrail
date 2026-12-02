@@ -74,6 +74,7 @@ export function openItem(item: AttentionItem, h: AttentionHandlers) {
     case 'readiness':
       return h.openReadiness();
     case 'escape':
+    case 'recurring':
       return item.rule ? h.openRule(item.rule) : openTicketOrTrail(item, h);
     default:
       return openTicketOrTrail(item, h);

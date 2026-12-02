@@ -31,6 +31,7 @@ export const DEFAULT_WEIGHTS: Record<AttentionKind, number> = {
   'trail-checks': 50,
   merge: 45,
   escape: 40,
+  recurring: 30,
   criteria: 55,
   readiness: 60,
 };

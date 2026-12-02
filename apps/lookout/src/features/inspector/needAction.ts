@@ -32,6 +32,7 @@ const NEEDS: Partial<Record<AttentionKind, NeedAction>> = {
   'reroute-suggested': { ask: 'decide whether to reroute', act: { kind: 'dismiss', label: 'Carry on' } },
   trust: { ask: 'review what changed', act: open('Open Approvals') },
   escape: { ask: 'decide on a rule', act: open('Add a rule') },
+  recurring: { ask: 'decide on a rule', act: open('Add a rule') },
   criteria: { ask: 'confirm its criteria', act: { kind: 'menu', id: 'confirm-criteria' } },
   knowledge: { ask: 'review the field guide', act: open('Open the field guide') },
   guide: { ask: 'review the guide', act: open('Review the guide') },
