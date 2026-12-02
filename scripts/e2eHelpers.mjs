@@ -8,6 +8,16 @@ import path from 'node:path';
  * `const release = gate.hold('/user/repos')`, then `await gate.pass(req.url)` in the fake server, then `release()`.
  * Waits on state, never on time.
  */
+/**
+ * Clicks something after which the Lookout navigates itself (Connect switches the tracker by reloading the page), and
+ * waits until that page has loaded. Navigating before then races the app's own navigation, which Chrome interrupts.
+ */
+export async function clickAndWaitForReload(page, target) {
+  const loaded = page.waitForEvent('load', { timeout: 20_000 });
+  await target.click();
+  await loaded;
+}
+
 export function responseGate() {
   const held = new Map();
   return {
