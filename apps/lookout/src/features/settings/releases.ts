@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.81.0',
+    date: '2026-12-02',
+    items: [
+      'verification.json can say how to start your app for user flows (app: start, cwd, readyUrl), approved with your checks and shown in Approvals',
+    ],
+  },
+  {
     version: '0.80.0',
     date: '2026-12-02',
     items: [
@@ -177,16 +184,6 @@ export const RELEASES: Release[] = [
     items: [
       'A long question from an agent leads with a one-line headline, with the question in full under it and its line breaks kept',
     ],
-  },
-  {
-    version: '0.67.15',
-    date: '2026-11-20',
-    items: ["A new logo: the t's path runs to a blaze cursor, the wordmark's own, in the browser tab too"],
-  },
-  {
-    version: '0.67.14',
-    date: '2026-11-20',
-    items: ["Deleting an answer file can't put a later answer in its place: the question waits for you again"],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

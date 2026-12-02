@@ -1,6 +1,7 @@
 import { checkArgv, checkNotice } from '../guides/checkArgv';
 import { GATE_NAMES } from '../model/gateMode';
 import type { CheckSpec, VerificationConfig } from '../model/verification';
+import { appLines, appWarnings } from './appDiff';
 import { commandLine } from './commandLine';
 import { parseVerificationConfig } from './config';
 import { rulesDiff } from './rulesDiff';
@@ -58,6 +59,7 @@ export function checksDiff(approved: string | undefined, current: string | undef
   const after = config(current);
   const lines = [
     ...setupLines(before, after),
+    ...appLines(before, after),
     ...commandLines(before, after),
     ...rulesDiff(before, after),
     ...settingLines(before, after),
@@ -72,5 +74,10 @@ export function checksDiff(approved: string | undefined, current: string | undef
     const notice = checkNotice(spec);
     return notice ? [`${name}: ${notice}`] : [];
   });
-  return { lines, warnings: [...setupWarnings(after), ...warnings, ...unknown], unknown: unknown.length > 0 };
+  const app = appWarnings(after);
+  return {
+    lines,
+    warnings: [...setupWarnings(after), ...app.warnings, ...warnings, ...unknown],
+    unknown: unknown.length > 0 || app.unknown,
+  };
 }

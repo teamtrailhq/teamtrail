@@ -1,4 +1,5 @@
 import type { CriteriaResult } from '../criteria/criteria';
+import type { AppSpec } from './app';
 import type { AttemptGuard } from './checkGuard';
 import type { OutOfScopeCheck } from './checkScope';
 import type { WaivedCheck } from './checkWaiver';
@@ -48,6 +49,8 @@ export interface VerificationConfig {
   checks: Record<string, CheckSpec>;
   /** Frozen installs Teamtrail runs in the worktrees it prepares, before checks (model/setup.ts); none when absent. */
   setup?: Record<string, SetupSpec>;
+  /** How to run the app user flows are walked in (model/app.ts); none when absent. */
+  app?: AppSpec;
   /** Checks run on every completion, in order, unless a ticket names its own. */
   run: string[];
   failFast: boolean;

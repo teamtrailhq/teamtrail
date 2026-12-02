@@ -143,6 +143,19 @@ test('saving checks never approves setup steps nobody approved here; approved on
   assert.deepEqual(JSON.parse(readFileSync(file(root), 'utf8')).setup, setup);
 });
 
+test('saving checks never approves an app start nobody approved here; an approved one is kept', () => {
+  const root = tmpRoot();
+  const app = { start: ['npm', 'run', 'dev'], readyUrl: 'http://127.0.0.1:{port}/' };
+  writeFileSync(file(root), JSON.stringify({ v: 1, checks: {}, run: [], app }));
+  const base = checksApproval(root).hash;
+  const save = () => setChecks({ root, base, by: 'Ada', checks: [{ name: 'test', run: ['npm', 'test'] }] });
+  assert.throws(save, /starts the app in a way you haven't approved yet/);
+  assert.equal(checksApproval(root).state, 'first', 'nothing was approved');
+  approveChecksHere(root, 'Ada', readFileSync(file(root), 'utf8'));
+  assert.equal(save().state, 'approved');
+  assert.deepEqual(JSON.parse(readFileSync(file(root), 'utf8')).app, app);
+});
+
 test('paths: set with a check, kept when a later edit leaves them out, cleared with an empty list, refused out of the repo', () => {
   const root = tmpRoot();
   setChecks({

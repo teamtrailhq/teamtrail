@@ -3,6 +3,7 @@ import { VERIFICATION_LEVELS } from '../model/lifecycle';
 import { TICKET_TYPES, type TicketType } from '../model/types';
 import type { CheckSpec, VerificationConfig } from '../model/verification';
 import { checkGlobs, MAX_CHECK_GLOBS } from './checkGlobs';
+import { parseApp } from './parseApp';
 import { parseRules } from './parseRules';
 import { parseSetup } from './parseSetup';
 
@@ -26,8 +27,8 @@ export const DEFAULT_CONFIG: VerificationConfig = {
   github: { enabled: 'auto', requiredChecks: [], pollSec: 60 },
 };
 
-/** `setup` is optional: a config without it runs no installs (model/setup.ts). */
-const KEYS = new Set([...Object.keys(DEFAULT_CONFIG), 'setup']);
+/** `setup` and `app` are optional: without them no install runs and no user flow is walked. */
+const KEYS = new Set([...Object.keys(DEFAULT_CONFIG), 'setup', 'app']);
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
@@ -118,6 +119,8 @@ export function parseVerificationConfig(text: string): { config?: VerificationCo
   parseChecks(raw.checks, c, errors);
   const setup = parseSetup(raw.setup, errors);
   if (setup) c.setup = setup;
+  const app = parseApp(raw.app, errors);
+  if (app) c.app = app;
   take(raw.run, isStrings, (v) => (c.run = v), '"run" must list check names');
   for (const name of c.run) if (!c.checks[name]) errors.push(`"run" names unknown check "${name}"`);
   take(raw.failFast, isBool, (v) => (c.failFast = v), '"failFast" must be true or false');
