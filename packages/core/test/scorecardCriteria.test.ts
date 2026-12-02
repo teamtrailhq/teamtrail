@@ -26,6 +26,8 @@ describe('criteria proved by a check', () => {
   it("counts what a passing check proved, never the agent's word, a sign-off or what's missing", () => {
     const a = attempt({ lines: ['1', '2', '3', '4', '5'], claimed: ['AC-2'], manual: ['AC-3'], missing: ['AC-4'] });
     expect(criteriaProven(a)).toEqual({ checked: 2, total: 5 });
+    const signOff = attempt({ lines: ['1', '2', '3'], claimed: ['AC-1'], manual: ['AC-1'] });
+    expect(criteriaProven(signOff)).toEqual({ checked: 2, total: 3 });
   });
 
   it('says nothing for an attempt with no criteria, or from before claims were told apart', () => {
