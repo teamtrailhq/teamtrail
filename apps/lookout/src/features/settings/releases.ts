@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.78.0',
+    date: '2026-12-02',
+    items: [
+      'A decision in the Logbook about a folder offers Make it a rule…: the next change there gets a check or a question before review, instead of relying on someone remembering',
+    ],
+  },
+  {
     version: '0.77.0',
     date: '2026-12-02',
     items: [
@@ -178,11 +185,6 @@ export const RELEASES: Release[] = [
     items: [
       "A question answered in an agent's chat leaves Needs you, unless a HITL ticket or a high-risk call still needs your answer in the Lookout",
     ],
-  },
-  {
-    version: '0.67.11',
-    date: '2026-11-20',
-    items: ['The tracker line in Settings stops counting a refused write once you retry or discard it'],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

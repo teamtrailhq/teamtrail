@@ -154,6 +154,7 @@ export function DecisionsView(props: {
                 onSelect={setSel}
                 onOpenTicket={props.onOpenTicket}
                 onSupersede={api.actions.supersede}
+                memory={memory}
               />
             ) : (
               <Empty>No decision selected</Empty>
