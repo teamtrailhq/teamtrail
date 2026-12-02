@@ -8,14 +8,17 @@ import {
   webUrl,
 } from '@teamtrail/core';
 import { useState, useEffect, type FormEvent } from 'react';
-import { Pill, Meta, MetaLine, Button, Card, Field, Empty } from '../../components/ui';
+import { Pill, Meta, MetaLine, Button, Card, Field } from '../../components/ui';
 import type { LookoutApi } from '../../hooks';
 import { useNow } from '../../hooks/useNow';
-import { actorLabel, stamp, ago, day, deciderLabel, hm } from '../../lib';
+import { actorLabel, stamp, ago, day, deciderLabel } from '../../lib';
 import { PromoteButton } from '../knowledge';
 import { OutsideChangeNote } from '../signed-state';
 import { useSlackPeople } from '../slack';
+import { DecisionTranscript } from './DecisionTranscript';
+import { MakeRuleButton } from './MakeRuleButton';
 import { UnverifiedNote } from './UnverifiedNote';
+import type { DecisionMemory } from './useDecisionMemory';
 
 export function DecisionDetail(props: {
   d: AuditDecision;
@@ -24,6 +27,8 @@ export function DecisionDetail(props: {
   onSelect: (id: string) => void;
   onOpenTicket: (mapId: string, ticketId: string) => void;
   onSupersede: LookoutApi['actions']['supersede'];
+  /** Decision memory, for each decision's area: a folder offers Make it a rule. */
+  memory?: DecisionMemory | null;
 }) {
   const { d, snap } = props;
   const people = useSlackPeople();
@@ -141,6 +146,7 @@ export function DecisionDetail(props: {
             sources: [`decision:${d.id}`, ...(d.ticketKey ? [`ticket:${d.ticketKey}`] : [])],
           })}
         />
+        <MakeRuleButton d={d} memory={props.memory} />
         {status === 'active' && !d.postedBy && (
           <Button
             on={form}
@@ -184,23 +190,7 @@ export function DecisionDetail(props: {
         </Card>
       )}
 
-      <div className="dv-sec">
-        <h4 className="mono-label">
-          Transcript <span className="n">{d.transcript.length}</span>
-        </h4>
-        {d.transcript.length ? (
-          <div className="dv-transcript comms-log">
-            {d.transcript.map((m, i) => (
-              <div key={i} className={`msg from-${m.from} voice-${m.from === 'human' ? 'human' : 'agent'}`}>
-                <Meta parts={[actorLabel(m.author, people), hm(m.at)]} />
-                <div className="msg-text">{m.text}</div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Empty>None recorded</Empty>
-        )}
-      </div>
+      <DecisionTranscript d={d} people={people} />
     </div>
   );
 }
