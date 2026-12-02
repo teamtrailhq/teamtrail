@@ -7,6 +7,7 @@ import type { ScorecardSession, ScorecardTicket } from '../model/scorecard';
 import type { MapSnapshot, Ticket } from '../model/types';
 import type { CheckResult, VerificationAttempt } from '../model/verification';
 import { readAttempts, readVerdicts } from '../verification/evidenceStore';
+import { criteriaProven } from './criteriaProven';
 import { readEscapes } from './readEscapes';
 
 /** Session records kept for the scorecard: every one on disk, however old. */
@@ -22,6 +23,7 @@ function escapeFields(attempts: VerificationAttempt[], escape?: Escape) {
   return {
     ...(escape ? { escaped: true } : {}),
     ...(verified ? { passedChecks: verified.checks.filter(passed).map((c) => c.name) } : {}),
+    ...(criteriaProven(verified) ? { criteria: criteriaProven(verified) } : {}),
   };
 }
 

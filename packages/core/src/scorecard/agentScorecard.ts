@@ -1,6 +1,7 @@
 import { vendorOf } from '../agents/vendorOf';
 import type { Escape } from '../model/escape';
 import type { Scorecard, ScorecardRow, ScorecardSession, ScorecardTicket } from '../model/scorecard';
+import { sumProven } from './criteriaProven';
 import { escapesByCheck } from './escapesByCheck';
 
 /** Fewer tickets than this in a group and it is shown, never compared or suggested. */
@@ -46,6 +47,7 @@ function row(key: string, items: Credited[], minSample: number, extra: Partial<S
   const attempts = verified.reduce((n, i) => n + i.t.attempts.length, 0);
   const everVerified = items.filter((i) => i.t.verified || i.t.escaped).length;
   const escaped = items.filter((i) => i.t.escaped).length;
+  const criteria = sumProven(verified.map((i) => i.t.criteria));
   return {
     key,
     ...extra,
@@ -61,6 +63,7 @@ function row(key: string, items: Credited[], minSample: number, extra: Partial<S
     findings,
     escaped,
     escapeRate: everVerified ? round(escaped / everVerified, 3) : undefined,
+    ...(criteria ? { criteria } : {}),
     enough: items.length >= minSample,
   };
 }
@@ -111,9 +114,11 @@ export function agentScorecard(input: {
       const model = (first.sessionId && sessions.get(first.sessionId)?.model) || UNKNOWN_MODEL;
       return { t, agent: first.agent, model, costUsd: shares.get(`${t.mapId}/${t.ticketId}`) ?? 0 };
     });
+  const criteria = sumProven(items.filter((i) => i.t.verified).map((i) => i.t.criteria));
   return {
     minSample,
     tickets: items.length,
+    ...(criteria ? { criteria } : {}),
     byTypeAndModel: grouped(
       items,
       (i) => `${i.t.type} · ${i.model}`,

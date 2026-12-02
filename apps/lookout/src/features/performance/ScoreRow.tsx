@@ -29,6 +29,7 @@ export function ScoreRow({ r, minSample }: { r: ScorecardRow; minSample: number 
             usd(r.costPerVerifiedUsd),
             r.medianLeadMs !== undefined && durationLabel(r.medianLeadMs),
             !!r.escaped && `${r.escaped} came back`,
+            r.criteria && `${pct(r.criteria.rate)} of criteria proved by a check`,
           ]}
         />
       }
