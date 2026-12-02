@@ -1,7 +1,9 @@
 import type { FlowStep } from '../model/flow';
+import type { FlowResult } from '../model/flowResult';
 import type { VerificationLevel } from '../model/lifecycle';
 import type { TicketType } from '../model/types';
 import type { CheckResult } from '../model/verification';
+import { flowGrade } from './flowGrade';
 
 export {
   FLOW_LIMITS,
@@ -93,6 +95,8 @@ export interface CriteriaResult {
   claimed?: string[];
   /** Whether the trail lead had confirmed the criteria this was checked against. */
   confirmed?: boolean;
+  /** Criteria with a user flow Teamtrail didn't walk (no app set, it didn't start, no Playwright): graded as before. */
+  unwalked?: string[];
   evidence: CriterionEvidence[];
 }
 
@@ -134,6 +138,8 @@ export interface UnprovenChecks {
   waived?: string[];
   /** Known failures on main this attempt repeated, which the trail lead accepted for the trail. */
   known?: string[];
+  /** The user flows Teamtrail walked for this attempt (flows/): a criterion's own flow decides it before any evidence. */
+  flows?: FlowResult[];
 }
 
 /** Why a `check:` evidence proves nothing here, when it doesn't. */
@@ -144,6 +150,9 @@ function unproven(name: string, skip: UnprovenChecks) {
 }
 
 function grade(c: Criterion, e: CriterionEvidence | undefined, checks: CheckResult[], skip: UnprovenChecks): Graded {
+  // a flow Teamtrail walked is the proof: passed, nothing the agent says is needed; failed, nothing it says helps
+  const walked = c.flow?.length ? flowGrade(c.id, skip.flows) : undefined;
+  if (walked) return walked;
   const ev = e?.evidence.trim();
   if (!ev) return { kind: 'missing' };
   const name = ev.startsWith('check:') ? ev.slice(6).trim() : undefined;
@@ -179,6 +188,7 @@ export function checkCriteria(
   for (const c of criteria) {
     const e = byId.get(c.id);
     const g = grade(c, e, checks, skip);
+    if (c.flow?.length && !skip.flows?.some((f) => f.criterion === c.id)) (out.unwalked ??= []).push(c.id);
     if (e && g.kind !== 'missing') out.evidence.push(e);
     const note = e?.note ? ` (${e.note})` : '';
     switch (g.kind) {

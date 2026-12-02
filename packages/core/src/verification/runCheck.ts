@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { killTree } from '../lib/killTree';
 import type { CheckResult, CheckSpec } from '../model/verification';
 import { checkEnv, withheldNote } from './checkEnv';
 import { redact, tailOf } from './redact';
@@ -30,23 +31,13 @@ export interface CheckRun {
 const safe = (s: string) => s.replace(/[^\w.-]/g, '_');
 
 /** `spec.cwd` resolved through symlinks, or undefined when it leaves the repo. */
-function confinedCwd(repoRoot: string, cwd = '.') {
+export function confinedCwd(repoRoot: string, cwd = '.') {
   try {
     const root = realpathSync(repoRoot);
     const dir = realpathSync(path.resolve(root, cwd));
     return dir === root || dir.startsWith(root + path.sep) ? dir : undefined;
   } catch {
     return undefined;
-  }
-}
-
-/** Kills the check and everything it started: its process group on POSIX, its tree on Windows. */
-function killTree(pid: number, sig: NodeJS.Signals) {
-  try {
-    if (process.platform === 'win32') spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
-    else process.kill(-pid, sig);
-  } catch {
-    // already gone
   }
 }
 
