@@ -2,6 +2,7 @@ import { guardReason } from '../checkGuard/guardReason';
 import { evidenceLines } from '../evidence/evidenceSummary';
 import { flakyReason } from '../flaky/flakyReason';
 import { heldAsFlaky } from '../flaky/heldAsFlaky';
+import { heldAsUnwalked, unwalkedReason } from '../flows/flowsGate';
 import type { LifecycleEvent, TicketPhase } from '../model/lifecycle';
 import type { CheckResult, VerificationAttempt } from '../model/verification';
 
@@ -100,6 +101,7 @@ function heldPass(a: VerificationAttempt): string[] {
   return [
     ...(a.guard?.mode === 'enforce' ? [`the work changed what its checks run: ${guardReason(a.guard.findings)}`] : []),
     ...(a.flaky && heldAsFlaky(a) ? [`only on retry: ${flakyReason(a.flaky.checks)}`] : []),
+    ...(a.userFlows && heldAsUnwalked(a) ? [unwalkedReason(a.userFlows)] : []),
   ];
 }
 

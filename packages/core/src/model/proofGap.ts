@@ -14,6 +14,7 @@ export type ProofGapKind =
   | 'waived-check'
   | 'retried'
   | 'check-guard'
+  | 'criteria-unwalked'
   | 'criteria-missing-evidence'
   | 'criteria-failed'
   | 'criteria-unconfirmed'

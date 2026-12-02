@@ -14,10 +14,17 @@ export const GATE_MODES: readonly GateMode[] = ['off', 'observe', 'enforce'];
  * - `independent-review`: a review by an agent on the same model as the work's author.
  * - `diff-rules`: a rule whose files the change touched was left unanswered.
  * - `flaky`: a check failed and then passed on the same commit.
+ * - `user-flows`: a criterion a user can see (`e2e`) that Teamtrail didn't walk in the running app.
  */
-export type GateName = 'check-guard' | 'independent-review' | 'diff-rules' | 'flaky';
+export type GateName = 'check-guard' | 'independent-review' | 'diff-rules' | 'flaky' | 'user-flows';
 
-export const GATE_NAMES: readonly GateName[] = ['check-guard', 'independent-review', 'diff-rules', 'flaky'];
+export const GATE_NAMES: readonly GateName[] = [
+  'check-guard',
+  'independent-review',
+  'diff-rules',
+  'flaky',
+  'user-flows',
+];
 
 export type GateModes = Record<GateName, GateMode>;
 
@@ -27,6 +34,7 @@ export const DEFAULT_GATES: GateModes = {
   'independent-review': 'observe',
   'diff-rules': 'enforce',
   flaky: 'enforce',
+  'user-flows': 'observe',
 };
 
 /**

@@ -3,6 +3,11 @@ import type { Release } from './releases';
 /** Releases 0.66.13–0.67.5, kept apart so `releases.ts` stays short (0.61–0.66.12 in `newerReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.17',
+    date: '2026-11-20',
+    items: ["When Scout in Slack can't reach your Teamtrail, it tells you to start it with `npx teamtrail`"],
+  },
+  {
     version: '0.67.16',
     date: '2026-11-20',
     items: [

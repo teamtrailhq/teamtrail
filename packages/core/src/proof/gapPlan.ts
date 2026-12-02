@@ -42,7 +42,7 @@ const fixedByRework: Judge = (c) => {
   }
 };
 
-/** A pass held by the flaky gate or the check guard: counting it is the human's call. */
+/** A pass held by the flaky gate, the check guard or the user-flows gate: counting it is the human's call. */
 const heldPass: Judge = (c) =>
   c.phase === 'blocked'
     ? you('Needs you: count the pass, or send it back to fix the cause.', 'accept-pass')
@@ -107,6 +107,7 @@ const JUDGES: Record<ProofGapKind, Judge> = {
   }),
   retried: heldPass,
   'check-guard': heldPass,
+  'criteria-unwalked': heldPass,
   'criteria-unconfirmed': unconfirmed,
   'rule-unanswered': ruleUnanswered,
   'rule-waived': (c) => accepted(c, 'Accepted without an answer.'),

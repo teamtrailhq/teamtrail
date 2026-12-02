@@ -1,6 +1,7 @@
 import { guardReason } from '../checkGuard/guardReason';
 import { flakyLine } from '../flaky/flakyReason';
 import { heldAsFlaky } from '../flaky/heldAsFlaky';
+import { heldAsUnwalked, unwalkedReason } from '../flows/flowsGate';
 import type { ProofReview } from '../model/proof';
 import type { ProofGapItem, ProofGapKind } from '../model/proofGap';
 import type { VerificationAttempt } from '../model/verification';
@@ -47,6 +48,13 @@ function noIndependentReview(reviews: ProofReview[]): string {
   return `No independent review passed it: ${held.by} reviewed it${on}, the model that did the work.`;
 }
 
+/** A pass the user-flows gate held because e2e criteria weren't walked, until the trail lead accepts it. */
+function unwalkedGap(a: VerificationAttempt, reviews: ProofReview[]): string[] {
+  if (!a.userFlows || !heldAsUnwalked(a)) return [];
+  if (reviews.some((r) => r.byKind === 'trail lead' && r.verdict === 'PASS')) return [];
+  return [`${unwalkedReason(a.userFlows)}.`];
+}
+
 /** A diff rule's question nobody answered, or that the trail lead let the work go without. */
 const ruleGaps = (a: VerificationAttempt): ProofGapItem[] =>
   (a.rules ?? []).flatMap((r) => {
@@ -65,6 +73,7 @@ function attemptGaps(attempt: VerificationAttempt, reviews: ProofReview[]): Proo
   for (const w of attempt.waived ?? [])
     gaps.push(gap('waived-check', `${w.name} didn't run: ${w.by} accepted the work without it.`));
   gaps.push(...all('retried', retriedGaps(attempt, reviews)), ...all('check-guard', guardGap(attempt, reviews)));
+  gaps.push(...all('criteria-unwalked', unwalkedGap(attempt, reviews)));
   const c = attempt.criteria;
   if (c?.missing.length)
     gaps.push(gap('criteria-missing-evidence', `Criteria with no evidence: ${c.missing.join(', ')}.`));

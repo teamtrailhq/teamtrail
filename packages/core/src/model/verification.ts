@@ -175,6 +175,8 @@ export interface VerificationAttempt {
   screenshots?: AttemptScreenshot[];
   /** The user flows Teamtrail walked in the running app (flows/), or why it couldn't. */
   flows?: AttemptFlows;
+  /** The `user-flows` gate: e2e criteria Teamtrail didn't walk and pass, and why (flows/flowsGate.ts). */
+  userFlows?: { mode: 'observe' | 'enforce'; criteria: string[]; why?: string };
 }
 
 export type VerdictKind = 'PASS' | 'FAIL' | 'NEEDS_HUMAN';

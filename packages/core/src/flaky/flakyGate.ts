@@ -1,3 +1,4 @@
+import { withFlowsGate } from '../flows/flowsGate';
 import type { VerificationAttempt, VerificationConfig } from '../model/verification';
 import { readAttempts, writeAttempt } from '../verification/evidenceStore';
 import { gateModeFor } from '../verification/gateModeFor';
@@ -32,9 +33,9 @@ export function withFlakyGate(
   return { ...a, flaky: { mode, checks } };
 }
 
-/** Writes a finished attempt once, with the flaky gate applied, and returns it as written. */
+/** Writes a finished attempt once, with the flaky and user-flows gates applied, and returns it as written. */
 export function writeGated(root: string, a: VerificationAttempt, config: VerificationConfig | undefined) {
-  const gated = withFlakyGate(root, a, config);
+  const gated = withFlowsGate(root, withFlakyGate(root, a, config), config);
   writeAttempt(root, gated);
   return gated;
 }

@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.83.0',
+    date: '2026-12-02',
+    items: [
+      "A new gate, User flows (Settings → This trail → Gates): it notes criteria a user can see that Teamtrail didn't walk in the running app, and in enforce holds the pass for you",
+    ],
+  },
+  {
     version: '0.82.0',
     date: '2026-12-02',
     items: [
@@ -179,11 +186,6 @@ export const RELEASES: Release[] = [
     items: [
       "The map's destination is a finish square: it fills green when the trail is verified, rose when its checks fail",
     ],
-  },
-  {
-    version: '0.67.17',
-    date: '2026-11-20',
-    items: ["When Scout in Slack can't reach your Teamtrail, it tells you to start it with `npx teamtrail`"],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

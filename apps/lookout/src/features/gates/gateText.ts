@@ -18,6 +18,10 @@ const GATES: Record<GateName, { title: string; about: string }> = {
     title: 'Flaky checks',
     about: 'A check that failed, then passed on the same commit, needs you before the pass counts.',
   },
+  'user-flows': {
+    title: 'User flows',
+    about: 'A criterion a user can see counts only once Teamtrail walked it in the running app.',
+  },
 };
 
 export const isKnownGate = (gate: string): gate is GateName => GATE_NAMES.includes(gate as GateName);
