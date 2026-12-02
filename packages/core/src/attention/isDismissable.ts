@@ -1,7 +1,7 @@
 import type { AttentionItem } from '../model/attention';
 
 /** Kinds that can be set aside whatever their urgency. */
-const SET_ASIDE = new Set<AttentionItem['kind']>(['policy', 'escape', 'tracker-refused']);
+const SET_ASIDE = new Set<AttentionItem['kind']>(['policy', 'escape', 'recurring', 'tracker-refused']);
 
 /**
  * `fyi` items can be set aside, and so can a policy flag once the human has looked at the change, an escape's

@@ -19,6 +19,7 @@ import { policySource } from './policySource';
 import { precedentSource } from './precedentSource';
 import { questionSource } from './questionSource';
 import { readinessSource } from './readinessSource';
+import { recurringSource } from './recurringSource';
 import { rerouteSource } from './rerouteSource';
 import { rerouteSuggestedSource } from './rerouteSuggestedSource';
 import { reviewLimitSource } from './reviewLimitSource';
@@ -59,6 +60,7 @@ export const ATTENTION_SOURCES: AttentionSource[] = [
   trailChecksSource,
   mergeSource,
   escapeSource,
+  recurringSource,
   criteriaSource,
   readinessSource,
 ];

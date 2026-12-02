@@ -12,6 +12,7 @@ import type { InstalledGuide } from '../model/guide';
 import type { MainChecksView } from '../model/mainChecks';
 import type { TicketSync } from '../model/prEvidence';
 import type { RepoReadiness, TrailReadiness } from '../model/readiness';
+import type { RecurringFeedback } from '../model/recurring';
 import type { RerouteProposal } from '../model/reroute';
 import type { TrailChecksView } from '../model/trailChecks';
 import type { MapSnapshot, PendingQuestion, SessionInfo } from '../model/types';
@@ -47,6 +48,8 @@ export interface AttentionInput {
   precedentConflicts?: PrecedentConflict[];
   /** Verified work that came back: reopened or reverted (scorecard/findEscapes.ts). Missing: none. */
   escapes?: Escape[];
+  /** Review feedback that keeps coming back in one folder (scorecard/findRecurring.ts). Missing: none. */
+  recurring?: RecurringFeedback[];
   /** Active claim branches that changed the same files (workspaces/scanIntegrations.ts). Missing: none. */
   integrations?: IntegrationOverlap[];
   /** Checks on main per active trail (mainChecks/). Missing: none. */

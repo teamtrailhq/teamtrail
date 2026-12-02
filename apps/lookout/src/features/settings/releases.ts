@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.76.0',
+    date: '2026-12-02',
+    items: [
+      'When review sends work back on three tickets in the same folder, Needs you suggests a diff rule there, prefilled, so the next agent hears it before review does',
+    ],
+  },
+  {
     version: '0.75.0',
     date: '2026-12-02',
     items: [
@@ -174,13 +181,6 @@ export const RELEASES: Release[] = [
     version: '0.67.10',
     date: '2026-11-20',
     items: [],
-  },
-  {
-    version: '0.67.9',
-    date: '2026-11-20',
-    items: [
-      'The guide catalog page has the new look: the teamtrail wordmark with its blaze cursor, Inter and blaze, by day and by night',
-    ],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

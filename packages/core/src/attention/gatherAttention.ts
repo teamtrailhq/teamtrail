@@ -18,6 +18,7 @@ import type { InstalledGuide } from '../model/guide';
 import type { ReadinessHost } from '../model/readiness';
 import { readinessForTrails } from '../readiness/readinessForTrails';
 import { readEscapes } from '../scorecard/readEscapes';
+import { readRecurring } from '../scorecard/readRecurring';
 import { trackerPin, trackerTargetKey, trackerTargetLabel } from '../server/trackerPin';
 import { readTrailChecks } from '../trailChecks/readTrailChecks';
 import { pendingTrust } from '../trust/pendingTrust';
@@ -68,6 +69,7 @@ export async function gatherAttention(input: {
     violations: await readViolations({ root, adapter, snaps, docs }),
     precedentConflicts: await readPrecedentConflicts({ root, adapter, snaps }),
     escapes: await readEscapes(root, snaps),
+    recurring: readRecurring(root, snaps, now),
     integrations: integrationsOf(root),
     mainChecks: await Promise.all(snaps.map((s) => readMainChecks({ root }, s.map.id))),
     trailChecks: await Promise.all(snaps.map((s) => readTrailChecks({ root }, s))),

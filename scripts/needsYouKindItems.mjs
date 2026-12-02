@@ -117,6 +117,14 @@ export function builtItems(now) {
       rule: { when: ['src/sync/**', 'migrations/**'], why: 'reverted after verification' },
     }),
     at({
+      kind: 'recurring',
+      ref: 'src/sync/**:V-3',
+      ticketId: '24',
+      title: 'Review sent back 3 tickets in src/sync/**: add a rule?',
+      reasons: ['sent back: #5, #19, #24', '“Retries the queue without a backoff”'],
+      rule: { when: ['src/sync/**'], why: 'Review sent back #5, #19, #24 here: Retries the queue without a backoff' },
+    }),
+    at({
       kind: 'delivery',
       mapId: '',
       ref: 'slack',

@@ -36,6 +36,7 @@ export type AttentionKind =
   | 'trail-checks'
   | 'merge'
   | 'escape'
+  | 'recurring'
   | 'criteria'
   | 'readiness';
 

@@ -3,6 +3,13 @@ import type { Release } from './releases';
 /** Releases 0.66.13–0.67.5, kept apart so `releases.ts` stays short (0.61–0.66.12 in `newerReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.9',
+    date: '2026-11-20',
+    items: [
+      'The guide catalog page has the new look: the teamtrail wordmark with its blaze cursor, Inter and blaze, by day and by night',
+    ],
+  },
+  {
     version: '0.67.8',
     date: '2026-11-20',
     items: [
