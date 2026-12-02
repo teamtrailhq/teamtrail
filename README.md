@@ -12,12 +12,12 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/teamtrailhq/teamtrail?style=social)](https://github.com/teamtrailhq/teamtrail/stargazers)
 
-**[teamtrail.app](https://teamtrail.app)** · [Docs](https://teamtrail.app/docs/) · [Try it: `npx teamtrail`](https://www.npmjs.com/package/teamtrail)
+**[teamtrail.app](https://teamtrail.app)** · [Docs](https://teamtrail.app/docs/) · [How it works, on one page](https://claude.ai/artifact/4qqWGFL9Ecf2w2EcmJyzkX) · [Try it: `npx teamtrail`](https://www.npmjs.com/package/teamtrail)
 
-Teamtrail gives you verified work from AI coding agents. It breaks big work into decision tickets that Claude Code, Codex or any MCP agent picks up, sends you only the calls that are yours, and counts nothing as done until it's verified: your checks, run by Teamtrail, a review by an agent on another model, the whole trail checked again on main, and a signed proof for every finished ticket. You steer from the Lookout, a web app on your machine, where Scout briefs you on what changed while you were away.
+Teamtrail gives you verified work from AI coding agents. It breaks big work into decision tickets that Claude Code, Codex or any MCP agent picks up, sends you only the calls that are yours, and counts nothing as done until it's verified: your checks, run by Teamtrail, your app walked like a user, a review by an agent on another model, the whole trail checked again on main, and a signed proof for every finished ticket. You steer from the Lookout, a web app on your machine, where Scout briefs you on what changed while you were away.
 
 - **Your calls, by rule:** a risk policy in your repo sets what always comes to you (database changes, logins, billing, deleting data). Agents can't record those decisions themselves; it's enforced in code, not in a prompt.
-- **Done means proven:** acceptance criteria agreed up front, your tests run by Teamtrail itself, a review by an agent on another model, and the whole trail verified together on main once it's merged.
+- **Done means proven:** acceptance criteria agreed up front, your tests run by Teamtrail itself, your app walked like a user with Teamtrail's own screenshot, a review by an agent on another model, and the whole trail verified together on main once it's merged.
 - **Every call on the record:** each decision keeps the question, your words, the alternatives and who made it, long after the agent's session is gone.
 - **One queue for what needs you:** every question and approval from every agent and repo, ranked with a reason, with focus hours and Slack.
 - **Your data stays yours:** trails are plain markdown in `./.teamtrail/` in your repo. Nothing leaves your machine unless you connect Slack.
