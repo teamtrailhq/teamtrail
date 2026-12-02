@@ -1,4 +1,5 @@
 import { withLocalGuard } from '../checkGuard/withLocalGuard';
+import { collectScreenshots } from '../criteria/screenshots';
 import { completionEvidence } from '../evidence/completionEvidence';
 import { trailKnownFailures } from '../mainChecks/withKnownFailures';
 import type { ConfigRead } from './configFile';
@@ -47,8 +48,17 @@ export async function gradeHere(
     waived: job.waived,
     signal: env.signal,
   });
+  const screenshots = collectScreenshots({
+    root: env.root,
+    repoRoot: run.checkout,
+    mapId,
+    ticketId: t.id,
+    attemptId: run.id,
+    evidence: sub.criteria,
+  });
   const graded = {
     ...outcome,
+    ...(screenshots.length ? { screenshots } : {}),
     git,
     ...(criteria ? { criteria } : {}),
     ...ruled.extra,

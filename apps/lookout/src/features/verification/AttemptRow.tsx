@@ -2,6 +2,7 @@ import type { VerificationAttempt } from '@teamtrail/core';
 import { MetaLine, Pill } from '../../components/ui';
 import { dur, hhmm } from '../../lib';
 import { RESULT_TEXT } from '../../lib/verification';
+import { AttemptScreenshots } from './AttemptScreenshots';
 import { CheckRow } from './CheckRow';
 import { GitEvidence } from './GitEvidence';
 import { GuardFindings } from './GuardFindings';
@@ -32,6 +33,7 @@ export function AttemptRow({ attempt: a, latest }: { attempt: VerificationAttemp
           ))}
         </ul>
       )}
+      <AttemptScreenshots attempt={a} />
       <GitEvidence attempt={a} />
       {a.checks.map((c) => (
         <CheckRow key={c.name} check={c} />

@@ -4,8 +4,9 @@ import { levelOf } from '../model/lifecycle';
 import { OperationError } from '../planning/operations/operationError';
 import { approvalItems } from '../verification/approvals';
 import { operatorAction, type OperatorAction, type OperatorRequest } from '../verification/operatorActions';
-import { readEvidenceLog, ticketEvidence } from '../verification/ticketEvidence';
+import { ticketEvidence } from '../verification/ticketEvidence';
 import { levelFor } from '../verification/verifyCompletion';
+import { handleEvidenceFile } from './evidenceFileRoutes';
 import { BadRequest, readJson, sendJson } from './http';
 import { lookoutVia } from './lookoutVia';
 import type { RouteContext } from './routeContext';
@@ -46,6 +47,7 @@ function request(b: Record<string, unknown>): OperatorRequest {
  *                                                 lead approved its commands on this machine (`approval`)
  *   GET  /verification/ticket?mapId=&ticketId=    level, attempts and verdicts (newest first), the run in progress
  *   GET  /verification/log?path=                  the end of a check log under `.evidence/`
+ *   GET  /verification/screenshot?path=           a screenshot kept with an attempt, `{ type, data }` (base64)
  *   GET  /verification/inbox                      tickets waiting on the trail lead (ApprovalItem[]), every trail
  *   POST /verification/action                     OperatorRequest → `{ attemptId? }`
  *   PUT  /verification/config                     `{checks: [{name, run}], base, acknowledged?}`: the trail lead
@@ -82,12 +84,7 @@ export async function handleVerification(
     sendJson(res, 200, { items: snaps.flatMap((s) => approvalItems(root, s)).sort((a, b) => a.at - b.at) });
     return true;
   }
-  if (p === '/verification/log' && req.method === 'GET') {
-    const log = readEvidenceLog(root, q('path'));
-    if (!log) return (sendJson(res, 404, { error: 'no such log' }), true);
-    sendJson(res, 200, log);
-    return true;
-  }
+  if (req.method === 'GET' && handleEvidenceFile(root, p, q('path'), res)) return true;
   if (p === '/verification/action' && req.method === 'POST') {
     if (crossSite(req)) return (sendJson(res, 403, { error: 'cross-site request refused' }), true);
     // Given in the Lookout: this route says how, whatever the body says (lookoutVia.ts).

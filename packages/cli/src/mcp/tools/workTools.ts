@@ -31,7 +31,7 @@ const completion = {
         evidence: z
           .string()
           .describe(
-            'check:<name> (run and verified here), test:<name>, command:<cmd> or pr (recorded as claimed, not verified), or manual (the human signs off).',
+            'check:<name> (run and verified here), test:<name>, command:<cmd>, pr or screenshot:<repo path to a PNG, JPEG, WebP or GIF> (recorded as claimed, not verified; a screenshot is copied for the human to see), or manual (the human signs off).',
           ),
         note: z.string().optional(),
       }),

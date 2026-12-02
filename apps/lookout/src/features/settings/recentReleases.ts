@@ -3,6 +3,13 @@ import type { Release } from './releases';
 /** Releases 0.66.13–0.67.5, kept apart so `releases.ts` stays short (0.61–0.66.12 in `newerReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.12',
+    date: '2026-11-20',
+    items: [
+      "A question answered in an agent's chat leaves Needs you, unless a HITL ticket or a high-risk call still needs your answer in the Lookout",
+    ],
+  },
+  {
     version: '0.67.11',
     date: '2026-11-20',
     items: ['The tracker line in Settings stops counting a refused write once you retry or discard it'],
