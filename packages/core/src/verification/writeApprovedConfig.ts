@@ -24,6 +24,15 @@ function unseenSetup(root: string, text: string, shown: string[] = []) {
   return `${VERIFICATION_FILE} has setup steps you haven't approved yet: approve them in Settings → Approvals first`;
 }
 
+const appOf = (text: string | undefined) =>
+  JSON.stringify((text ? parseVerificationConfig(text).config?.app : undefined) ?? null);
+
+/** The same for how the app starts: it runs the work's code, so only an app the person was shown rides along. */
+function unseenApp(root: string, text: string, shown?: boolean) {
+  if (shown || appOf(text) === appOf(checksApproval(root).approved?.content || undefined)) return undefined;
+  return `${VERIFICATION_FILE} starts the app in a way you haven't approved yet: approve it in Settings → Approvals first`;
+}
+
 /**
  * Writes verification.json as the trail lead set it in the Lookout and approves it on this machine in the same step,
  * journaled under `_trust`: refused when the text wouldn't parse, and never through a symbolic link (written to a
@@ -36,10 +45,12 @@ export function writeApprovedConfig(o: {
   by: string;
   subject: string;
   shownSetup?: string[];
+  /** The person was shown the `app` this text sets (Settings → Verification → Run the app). */
+  shownApp?: boolean;
 }) {
   const { errors } = parseVerificationConfig(o.text);
   if (errors.length) throw new OperationError(`${VERIFICATION_FILE} would be invalid: ${errors.join('; ')}`);
-  const unseen = unseenSetup(o.root, o.text, o.shownSetup);
+  const unseen = unseenSetup(o.root, o.text, o.shownSetup) ?? unseenApp(o.root, o.text, o.shownApp);
   if (unseen) throw new OperationError(unseen);
   const file = path.join(o.root, VERIFICATION_FILE);
   if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink())

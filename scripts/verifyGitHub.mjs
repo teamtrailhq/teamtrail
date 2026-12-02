@@ -13,7 +13,15 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { handsOn, lookoutLinks, responseGate, sessionHeaders, shootThemes, signInWith } from './e2eHelpers.mjs';
+import {
+  clickAndWaitForReload,
+  handsOn,
+  lookoutLinks,
+  responseGate,
+  sessionHeaders,
+  shootThemes,
+  signInWith,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -136,8 +144,7 @@ async function pickerSteps({ browser, cli, shots, top, fake }) {
     await dialog.getByLabel('Search repositories').fill('tracker');
     await rows.filter({ hasText: 'octo-org/tracker' }).locator('.ds-row-main').click();
     await dialog.getByText('Will use octo-org/tracker as octo-dev (GITHUB_TOKEN)').waitFor();
-    await connect.click();
-    await dialog.waitFor({ state: 'detached', timeout: 20_000 });
+    await clickAndWaitForReload(page, connect);
     // Settings is a full page: `?settings=tracker` opens its Project group at Tracker.
     await page.goto(`${url}?settings=tracker`);
     await page.locator('.settings-page').waitFor({ timeout: 15_000 });
@@ -222,8 +229,7 @@ async function signInSteps({ browser, cli, shots, top, fake }) {
     const mode = fs.statSync(credFile).mode & 0o777;
     const insideRepo = fs.readdirSync(path.join(repo, '.teamtrail')).some((f) => f.includes('credential'));
 
-    await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
-    await dialog.waitFor({ state: 'detached', timeout: 20_000 });
+    await clickAndWaitForReload(page, dialog.getByRole('button', { name: 'Connect', exact: true }));
     await page.goto(`${url}?settings=tracker`);
     const who = page.locator('.connector .c-who');
     await who.waitFor({ timeout: 15_000 });

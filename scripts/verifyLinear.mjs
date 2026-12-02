@@ -10,7 +10,15 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { handsOn, lookoutLinks, responseGate, sessionHeaders, shootThemes, signInWith } from './e2eHelpers.mjs';
+import {
+  clickAndWaitForReload,
+  handsOn,
+  lookoutLinks,
+  responseGate,
+  sessionHeaders,
+  shootThemes,
+  signInWith,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -137,8 +145,7 @@ export async function verifyLinear({ browser, cli, log, shots }) {
     await projectsLoading.waitFor({ state: 'detached', timeout: 15_000 });
     const loadingOk = skeletons === 3 && disabledLoadingTeams && disabledLoadingProjects && (await connect.isEnabled());
     await dialog.getByText('Will use Engineering in Octo Inc as Ada Ops (LINEAR_API_KEY)').waitFor();
-    await connect.click();
-    await dialog.waitFor({ state: 'detached', timeout: 20_000 });
+    await clickAndWaitForReload(page, connect);
     await page.goto(`${url}?settings=tracker`);
     await page.locator('.settings-page').waitFor({ timeout: 15_000 });
     const who = page.locator('.connector .c-who');
