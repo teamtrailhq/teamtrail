@@ -24,6 +24,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.84.0',
+    date: '2026-12-02',
+    items: [
+      'Settings → Verification → Run the app: say how your app starts for user flows, saved and approved in one step',
+      "Repo readiness says when user flows can't be walked here: no app set, Playwright not installed, or no browser",
+    ],
+  },
+  {
     version: '0.83.0',
     date: '2026-12-02',
     items: [
@@ -178,13 +186,6 @@ export const RELEASES: Release[] = [
       "Teamtrail Cloud: Scout's Get started keeps its own corner, so it never covers Send or a button again",
       "In Hands-off, the full ticket has Back, and Esc and your browser's Back return you where you were",
       'Starting a trail before any checks are set says so, with Set checks',
-    ],
-  },
-  {
-    version: '0.67.18',
-    date: '2026-11-20',
-    items: [
-      "The map's destination is a finish square: it fills green when the trail is verified, rose when its checks fail",
     ],
   },
   ...RECENT_RELEASES,

@@ -20,6 +20,7 @@ export type ReadinessKind =
   | 'folder'
   | 'unit'
   | 'static'
+  | 'app'
   | 'program'
   | 'version'
   | 'install'
@@ -144,6 +145,8 @@ export interface LocalProbes {
   installed: Record<string, boolean>;
   /** A browser the checks can start: where, when found. */
   browser: { found: boolean; where?: string };
+  /** With `app` set: whether the project's Playwright is installed where the app runs (flows/playwrightInstall.ts). */
+  playwright?: boolean;
   /** By service name: reachable on 127.0.0.1 (Docker: its socket). */
   services: Record<string, boolean>;
   /** Variable names the checks would get, and names set here that they wouldn't. Never values. */

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { countFlows } from '../criteria/countFlows';
 import type { RepoFiles } from '../model/checkScreening';
 import type { ReadinessHost, ReadinessProbe, RepoReadiness } from '../model/readiness';
 import { detectRepoProfile } from '../repoProfile/detectRepoProfile';
@@ -50,6 +51,7 @@ async function compute(o: { root: string; files: RepoFiles; probe: Probe; now: n
     suggestions: suggestChecks(profile),
     ...(top ? { top: top.map((e) => ({ name: e.name, kind: e.kind })) } : {}),
     probes,
+    flows: countFlows(o.root),
     now: o.now,
   });
 }

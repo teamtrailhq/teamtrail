@@ -1,4 +1,5 @@
 import type { ReadinessFinding, ReadinessKind, ReadinessLevel, RepoReadiness } from '../model/readiness';
+import { appFindings } from './appFindings';
 import { checkFindings } from './checkFindings';
 import { coverageFindings } from './coverageFindings';
 import { installFindings } from './installFindings';
@@ -17,6 +18,7 @@ const KINDS: ReadinessKind[] = [
   'folder',
   'unit',
   'static',
+  'app',
   'install',
   'version',
   'browser',
@@ -41,6 +43,7 @@ export function repoReadiness(input: ReadinessInput): RepoReadiness {
     ...programFindings(input),
     ...coverageFindings(input),
     ...staticFindings(input),
+    ...appFindings(input),
     ...installFindings(input),
     ...needFindings(input),
   ]

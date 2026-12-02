@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { playwrightInstall } from '../flows/playwrightInstall';
 import type { RepoFiles } from '../model/checkScreening';
 import type { LocalProbes } from '../model/readiness';
 import type { RepoProfile } from '../model/repoProfile';
@@ -73,6 +75,15 @@ function variables(profile: RepoProfile, source: NodeJS.ProcessEnv) {
   };
 }
 
+/** The project's Playwright where the app runs, read without running anything. */
+function hasPlaywright(repoRoot: string, cwd = '') {
+  try {
+    return !!playwrightInstall(repoRoot, path.join(repoRoot, cwd));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * What this machine has for the repo's checks: the programs they start on the checks' PATH, the toolchains the repo
  * pins (and their versions: `<program> --version` for a binary outside the repo only, programVersion.ts), the
@@ -97,7 +108,8 @@ export async function probeLocal(o: {
     programs,
     toolchains: await toolchains({ profile: o.profile, repoRoot: o.repoRoot, env }),
     installed: await installed(o.profile, o.files),
-    browser: profileNeeds(o.profile, 'browser').length ? findBrowser(env) : { found: false },
+    browser: profileNeeds(o.profile, 'browser').length || o.config?.app ? findBrowser(env) : { found: false },
+    ...(o.config?.app ? { playwright: hasPlaywright(o.repoRoot, o.config.app.cwd) } : {}),
     services: await services(o.profile, env),
     variables: variables(o.profile, source),
   };
