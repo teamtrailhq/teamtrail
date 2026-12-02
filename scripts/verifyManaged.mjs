@@ -68,12 +68,26 @@ const overlap = (a, b) =>
   !!a && !!b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /** Nothing of `selector` (visible ones) under the guide. */
-async function clearOfGuide(page, selector) {
+async function clearOnce(page, selector) {
   const guide = await page.locator('.setup-guide').boundingBox();
   const boxes = await page
     .locator(selector)
     .evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().toJSON()));
   return boxes.length > 0 && boxes.every((b) => !overlap(b, guide));
+}
+
+/**
+ * Whether the guide covers none of `selector`, once the layout has settled: the page reserves the guide's strip from
+ * a resize observer, a frame or two after the window changes size, so one measurement right after a resize can catch
+ * it before. Up to five seconds; a real overlap still fails.
+ */
+async function clearOfGuide(page, selector) {
+  const until = Date.now() + 5_000;
+  for (;;) {
+    if (await clearOnce(page, selector)) return true;
+    if (Date.now() > until) return false;
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  }
 }
 
 /** The guide: open at first, folded by a press outside it; Send and the rows of Needs you never under it. */

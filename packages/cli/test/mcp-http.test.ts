@@ -18,6 +18,7 @@ import {
 } from '@teamtrail/core/agents';
 import { nodeMarkdownFs } from '@teamtrail/core/node';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { criteriaShownText, setCriteriaConfirmed } from '../../core/src/criteria/setCriteriaConfirmed';
 import { submissionOf } from '../../core/src/verification/resubmit';
 import { TrailAgent } from '../src/mcp/agent';
 import { createMcpHttp } from '../src/mcp/http/createMcpHttp';
@@ -859,6 +860,43 @@ describe("MCP over HTTP: the embedding server's check runner", () => {
     });
     expect(a.git?.tree?.head).toBe(SHA);
     expect(a.git?.stats).toEqual({ files: 1, add: 3, del: 1 });
+  });
+
+  it('sends the confirmed user flows with the app to the runner, and counts the walk it reports', async () => {
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(16, 1)]);
+    const { runner, asked } = fakeRunner((job) => ({
+      checks: job.checks.map((c) => ({ name: c.name, exitCode: 0, timedOut: false, durationMs: 5, output: 'ok\n' })),
+      git: {
+        head: SHA,
+        branch: 'teamtrail/x/1',
+        base: { head: 'b'.repeat(40), branch: 'main' },
+        changed: [{ path: 'src/a.ts', add: 1, del: 0 }],
+      },
+      flows: (job.flows?.flows ?? []).map((f) => ({
+        criterion: f.criterion,
+        passed: true,
+        durationMs: 30,
+        shot: { type: 'image/png', data: png.toString('base64') },
+      })),
+    }));
+    const { call, m, attempt } = await setUp(runner);
+    const app = { start: ['npm', 'run', 'dev'], readyUrl: 'http://127.0.0.1:{port}/' };
+    const config = JSON.parse(fs.readFileSync(path.join(root, 'verification.json'), 'utf8'));
+    fs.writeFileSync(path.join(root, 'verification.json'), JSON.stringify({ ...config, app }));
+    approveAllHere(root);
+    const flow = [
+      { kind: 'goto', path: '/changelog' },
+      { kind: 'expect-text', text: 'Release 2.0' },
+    ];
+    await call('set_criteria', { ticket: m.tickets[0].key, criteria: [{ text: 'Shows 2.0', kind: 'e2e', flow }] });
+    const ticket = { id: m.tickets[0].key.replace('#', ''), key: m.tickets[0].key };
+    const content = criteriaShownText(root, m.trail.id, ticket.id);
+    setCriteriaConfirmed({ root, map: { id: m.trail.id, title: 'Changelog' }, ticket, confirmed: true, content });
+    await call('close_ticket', { resolution: 'Built it', paths: ['src/a.ts'] });
+    expect(asked[0].flows).toEqual({ app: expect.objectContaining(app), flows: [{ criterion: 'AC-1', steps: flow }] });
+    const a = attempt();
+    expect(a.flows?.results).toMatchObject([{ criterion: 'AC-1', status: 'passed', shot: { by: 'teamtrail' } }]);
+    expect(a.criteria?.lines[0]).toBe('AC-1 ✓ walked by Teamtrail · Shows 2.0');
   });
 
   it('its evidence never reads as stale here, and a re-run of it stays remote', async () => {
