@@ -6,8 +6,10 @@ import { gateOutcome } from '../evidence/completionEvidence';
 import { markedSetup, setupProposal } from '../evidence/setupProposal';
 import { ensureLocalDir } from '../lib/ensureLocalDir';
 import { trailKnownFailures, withKnownFailures } from '../mainChecks/withKnownFailures';
+import { APP_CHECK } from '../model/app';
 import type { AttemptGuard } from '../model/checkGuard';
 import type { GitEvidence } from '../model/evidence';
+import type { AttemptFlows } from '../model/flowResult';
 import type { AttemptKnownFailure, CheckResult } from '../model/verification';
 import type { CheckRunJob, CheckRunner, RunnerReport } from './checkRunner';
 import type { ConfigRead } from './configFile';
@@ -16,11 +18,14 @@ import { gradeCriteria } from './gradeCriteria';
 import { redact } from './redact';
 import { checkPassed } from './runCheck';
 import type { ChecksOutcome } from './runChecks';
+import { runnerFlowsOf } from './runnerFlowsOf';
+import { runnerJob } from './runnerJob';
 import { readRunnerReport } from './runnerReport';
 import type { VerifyJob } from './verifyCompletion';
 
 type Graded = ChecksOutcome & {
   git?: GitEvidence;
+  flows?: AttemptFlows;
   criteria?: CriteriaResult;
   knownFailures?: AttemptKnownFailure[];
   guard?: AttemptGuard;
@@ -71,20 +76,15 @@ export async function runnerGraded(
   if (unknown.length) return { checks: [], result: 'error', note: `unknown check ${unknown.join(', ')}` };
   const asked = job.info.checks.map((name) => ({ name, spec: config.checks[name] }));
   const known = trailKnownFailures(env.root, job.mapId);
-  const runJob: CheckRunJob = {
-    mapId: job.mapId,
-    ticketId: job.ticket.id,
-    ticketKey: job.ticket.key,
+  const { runJob, walk } = runnerJob({
+    root: env.root,
+    job,
     attemptId: run.id,
-    checks: asked,
-    totalTimeoutSec: config.totalTimeoutSec,
-    // a known failure on main must not stop the checks after it
-    failFast: config.failFast && !known.length,
-    ...(job.sub.origin ? { origin: job.sub.origin } : {}),
-    ...(job.sub.pr ? { pr: job.sub.pr } : {}),
-    ...(job.sub.declaredPaths ? { declaredPaths: job.sub.declaredPaths } : {}),
+    config,
+    asked,
+    known,
     signal: env.signal,
-  };
+  });
   const report = await ask(env.checkRunner, runJob, config.totalTimeoutSec * 1000 + RUNNER_MARGIN_MS);
   if (typeof report === 'string') return { checks: [], result: 'error', note: report };
   const rel = evidencePaths.logs(job.mapId, job.ticket.id, run.id);
@@ -110,17 +110,34 @@ export async function runnerGraded(
     evidence: job.sub.criteria,
     waived: job.waived,
   };
-  const criteria = gradeCriteria(at, outcome.checks, { known: outcome.knownFailures?.map((k) => k.name) });
+  // flows count only for work whose checks passed, as when they are walked here
+  const flows = runnerFlowsOf({
+    walk,
+    asked: runJob.flows,
+    pass: outcome.result === 'pass',
+    report,
+    at: { root: env.root, mapId: job.mapId, ticketId: job.ticket.id, attemptId: run.id },
+    runner: env.checkRunner.name,
+  });
+  const criteria = gradeCriteria(at, outcome.checks, {
+    known: outcome.knownFailures?.map((k) => k.name),
+    flows: flows?.results,
+  });
   const unmet = criteria ? [...criteria.missing, ...criteria.failed] : [];
   const setup = setupProposal({ root: env.root, mapId: job.mapId, ticket: job.ticket, configHash: run.config.hash });
-  const graded = { ...outcome, git: setup ? markedSetup(read.git) : read.git, ...(criteria ? { criteria } : {}) };
+  const graded = {
+    ...outcome,
+    git: setup ? markedSetup(read.git) : read.git,
+    ...(criteria ? { criteria } : {}),
+    ...(flows ? { flows } : {}),
+  };
   // the check guard: did the work change what these checks run (checkGuard/)
   const repoRoot = env.repoRoot ?? path.dirname(env.root);
   const guard = setup
     ? undefined
     : await runnerGuard({
         config,
-        checks: job.info.checks,
+        checks: [...job.info.checks, ...(flows?.results.length ? [APP_CHECK] : [])],
         git: read.git,
         runner: env.checkRunner,
         repoRoot,

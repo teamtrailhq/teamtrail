@@ -3,6 +3,15 @@ import type { Release } from './releases';
 /** Releases 0.66.22–0.67.18, kept apart so `releases.ts` stays short (0.66.13–0.66.21 in `pastReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.19',
+    date: '2026-11-20',
+    items: [
+      "Teamtrail Cloud: Scout's Get started keeps its own corner, so it never covers Send or a button again",
+      "In Hands-off, the full ticket has Back, and Esc and your browser's Back return you where you were",
+      'Starting a trail before any checks are set says so, with Set checks',
+    ],
+  },
+  {
     version: '0.67.18',
     date: '2026-11-20',
     items: [

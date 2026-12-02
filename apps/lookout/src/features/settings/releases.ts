@@ -25,6 +25,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.85.0',
+    date: '2026-12-02',
+    items: [
+      "User flows work for remote agents too: the server's check runner (Teamtrail Cloud) walks the confirmed flows where the work is and sends back each result with its screenshot",
+    ],
+  },
+  {
     version: '0.84.0',
     date: '2026-12-02',
     items: [
@@ -178,15 +185,6 @@ export const RELEASES: Release[] = [
     items: [
       "Teamtrail Cloud: a done ticket's bubble offers Approve and merge, or Merge anyway, as its next step",
       'A ticket finished while no checks were set says so, with Set checks, instead of "no completion was submitted"',
-    ],
-  },
-  {
-    version: '0.67.19',
-    date: '2026-11-20',
-    items: [
-      "Teamtrail Cloud: Scout's Get started keeps its own corner, so it never covers Send or a button again",
-      "In Hands-off, the full ticket has Back, and Esc and your browser's Back return you where you were",
-      'Starting a trail before any checks are set says so, with Set checks',
     ],
   },
   ...RECENT_RELEASES,

@@ -1,4 +1,6 @@
+import type { AppSpec } from '../model/app';
 import type { ChangedFile } from '../model/evidence';
+import type { FlowStep } from '../model/flow';
 import type { CheckSpec } from '../model/verification';
 
 /** One check a runner is asked to run: the name and the command as the approved config defines it. */
@@ -22,7 +24,33 @@ export interface CheckRunJob {
   /** The pull request the agent named, and the files it says it changed: its word, for the runner to check. */
   pr?: number;
   declaredPaths?: string[];
+  /**
+   * User flows to walk once every check passed (model/flow.ts): start the app as `app` says where the work is, on a
+   * free port (`{port}`, also `PORT`), walk each criterion's steps in a browser, take a full-page PNG at the end, stop
+   * the app, and report each in `flows`. Steps are data: a runner turns them into browser actions itself and never
+   * runs them as code. A runner that can't walk them leaves `flows` out and may say why in `flowsNotRun`.
+   */
+  flows?: RunnerFlows;
   signal?: AbortSignal;
+}
+
+/** What a runner walks: how the app starts, and each confirmed criterion's steps. */
+export interface RunnerFlows {
+  app: AppSpec;
+  flows: { criterion: string; steps: FlowStep[] }[];
+}
+
+/** One flow as the runner walked it. */
+export interface RunnerFlowResult {
+  criterion: string;
+  passed: boolean;
+  /** The step it stopped at, 1-based, when it failed at one. */
+  step?: number;
+  /** What the browser said, one line. */
+  error?: string;
+  durationMs: number;
+  /** The screenshot taken at the end of the flow: a PNG, base64, at most 4 MB. */
+  shot?: { type: string; data: string };
 }
 
 /** One check as the runner ran it. */
@@ -52,6 +80,10 @@ export interface RunnerReport {
   error?: string;
   /** For a run with `contains`: those of the commits asked for that the commit it ran on contains. */
   contains?: string[];
+  /** The user flows it walked, when the job asked for them (`flows`); only those asked count. */
+  flows?: RunnerFlowResult[];
+  /** Why it walked none of the flows asked: the app didn't start, no browser. */
+  flowsNotRun?: string;
 }
 
 /** What a runner is asked for checks on main: the approved checks on the default branch's head, before work starts. */
