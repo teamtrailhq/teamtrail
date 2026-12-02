@@ -43,6 +43,12 @@ export function scorecardMarkdown(s: Scorecard, title = 'Agent scorecard'): stri
     `## ${plain(title)}`,
     '',
     `${s.tickets} tickets with a completion, measured by Teamtrail on this repo. Groups under ${s.minSample} tickets are marked too few and aren't compared.`,
+    ...(s.criteria
+      ? [
+          '',
+          `${pct(s.criteria.rate)} of verified work's acceptance criteria were proved by a check (${s.criteria.checked} of ${s.criteria.total}); the rest were the agent's word.`,
+        ]
+      : []),
     '',
     ...table(s.byTypeAndModel, 'Ticket type · model'),
     '',

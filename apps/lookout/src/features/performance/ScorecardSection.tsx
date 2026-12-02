@@ -40,6 +40,12 @@ export function ScorecardSection() {
         made its first completion. Groups under {card.minSample} tickets show as too few and aren&apos;t compared. Came
         back: verified, then reopened or reverted on main.
       </p>
+      {card.criteria && (
+        <p className="t-meta" title="The rest were the agent's word: a named test, a command or a note">
+          {Math.round(card.criteria.rate * 100)}% of verified work's criteria were proved by a check (
+          {card.criteria.checked} of {card.criteria.total})
+        </p>
+      )}
       <div className="choice-row compact">
         {GROUPS.map((g) => (
           <Choice key={g.id} on={group === g.id} title={g.title} onClick={() => setGroup(g.id)} />

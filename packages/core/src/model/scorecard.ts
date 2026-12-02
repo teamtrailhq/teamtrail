@@ -20,6 +20,8 @@ export interface ScorecardTicket {
   escaped?: boolean;
   /** The checks that passed on its verified attempt (the one that came back, when it did). */
   passedChecks?: string[];
+  /** Its verified attempt's criteria a check proved, of how many (scorecard/criteriaProven.ts). */
+  criteria?: { checked: number; total: number };
 }
 
 /** A session's model and spend, as its session record has them. */
@@ -53,6 +55,8 @@ export interface ScorecardRow {
   escaped: number;
   /** escaped / tickets ever verified, 0–1; missing with none verified. */
   escapeRate?: number;
+  /** Of the verified tickets' criteria, how many a check proved rather than the agent's word; missing with none. */
+  criteria?: { checked: number; total: number; rate: number };
   /** At least `minSample` tickets: only these are compared or suggested. */
   enough: boolean;
 }
@@ -71,6 +75,8 @@ export interface EscapeCheckRow {
 export interface Scorecard {
   minSample: number;
   tickets: number;
+  /** Every verified ticket's criteria: how many a check proved, of how many. Missing with none, or from older servers. */
+  criteria?: { checked: number; total: number; rate: number };
   byTypeAndModel: ScorecardRow[];
   byModel: ScorecardRow[];
   byAgent: ScorecardRow[];
