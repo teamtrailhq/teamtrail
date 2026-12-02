@@ -92,6 +92,8 @@ export const verificationApi = {
       (r) => (r.ok ? (r.json() as Promise<{ items: ApprovalItem[] }>).then((b) => b.items) : []),
       () => [] as ApprovalItem[],
     ),
+  screenshot: (path: string) =>
+    fetch(`${api}/screenshot?path=${encodeURIComponent(path)}`).then((r) => json<{ type: string; data: string }>(r)),
   log: (path: string) =>
     fetch(`${api}/log?path=${encodeURIComponent(path)}`).then((r) => json<{ text: string; clipped: boolean }>(r)),
   waive: (req: WaiveRequest) =>

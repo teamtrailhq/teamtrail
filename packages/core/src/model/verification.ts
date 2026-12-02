@@ -8,8 +8,11 @@ import type { AttemptFlaky } from './flaky';
 import type { GateModes } from './gateMode';
 import type { AttemptGuide, ChecklistAnswer, GuideAnswers } from './guide';
 import type { VerificationLevel } from './lifecycle';
+import type { AttemptScreenshot } from './screenshot';
 import type { SetupSpec } from './setup';
 import type { TicketType } from './types';
+
+export type { AttemptScreenshot, ScreenshotType } from './screenshot';
 
 export type { OutOfScopeCheck } from './checkScope';
 export type { AttemptRule, DiffRule, HeldRules, RuleAnswer, RuleWaiver, RuleWaiverEntry } from './diffRule';
@@ -164,6 +167,8 @@ export interface VerificationAttempt {
   guard?: AttemptGuard;
   /** The diff rules the changed files matched, with the agent's answers. Missing when none matched. */
   rules?: AttemptRule[];
+  /** Screenshots the agent named as criteria evidence, copied at completion (criteria/screenshots.ts). */
+  screenshots?: AttemptScreenshot[];
 }
 
 export type VerdictKind = 'PASS' | 'FAIL' | 'NEEDS_HUMAN';

@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.79.0',
+    date: '2026-12-02',
+    items: [
+      "Agents can give a screenshot as evidence for a criterion (screenshot:<path>): it's kept with the attempt and shown in the ticket on a click, marked as the agent's word",
+    ],
+  },
+  {
     version: '0.78.0',
     date: '2026-12-02',
     items: [
@@ -178,13 +185,6 @@ export const RELEASES: Release[] = [
     version: '0.67.13',
     date: '2026-11-20',
     items: ['Checkboxes are their usual size again, in the reroute dialog too'],
-  },
-  {
-    version: '0.67.12',
-    date: '2026-11-20',
-    items: [
-      "A question answered in an agent's chat leaves Needs you, unless a HITL ticket or a high-risk call still needs your answer in the Lookout",
-    ],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

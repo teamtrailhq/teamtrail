@@ -53,7 +53,10 @@ export interface CriteriaProposal {
   at: number;
 }
 
-/** Evidence an agent gives for one criterion: `check:<name>`, `test:<name>`, `command:<cmd>`, `pr`, or `manual`. */
+/**
+ * Evidence an agent gives for one criterion: `check:<name>`, `test:<name>`, `command:<cmd>`, `pr`,
+ * `screenshot:<path>` (criteria/screenshots.ts), or `manual`.
+ */
 export interface CriterionEvidence {
   id: string;
   evidence: string;
