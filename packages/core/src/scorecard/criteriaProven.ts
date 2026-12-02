@@ -15,7 +15,9 @@ export function criteriaProven(a: VerificationAttempt | undefined): CriteriaProv
   const c = a?.criteria;
   if (!c?.lines.length || c.claimed === undefined) return undefined;
   const total = c.lines.length;
-  const checked = total - c.missing.length - c.failed.length - c.manual.length - c.claimed.length;
+  // a claim that also needs sign-off is listed as both: count each criterion once
+  const unproved = new Set([...c.missing, ...c.failed, ...c.manual, ...c.claimed]);
+  const checked = total - unproved.size;
   return { checked: Math.max(0, checked), total };
 }
 
