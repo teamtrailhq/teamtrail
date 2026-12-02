@@ -3,6 +3,11 @@ import type { Release } from './releases';
 /** Releases 0.66.13–0.67.5, kept apart so `releases.ts` stays short (0.61–0.66.12 in `newerReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
   {
+    version: '0.67.13',
+    date: '2026-11-20',
+    items: ['Checkboxes are their usual size again, in the reroute dialog too'],
+  },
+  {
     version: '0.67.12',
     date: '2026-11-20',
     items: [

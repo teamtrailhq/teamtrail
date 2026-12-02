@@ -24,6 +24,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.80.0',
+    date: '2026-12-02',
+    items: [
+      'Acceptance criteria a user can see can carry a user flow: the steps a person takes in the running app, written before the work and confirmed with the criteria',
+    ],
+  },
+  {
     version: '0.79.0',
     date: '2026-12-02',
     items: [
@@ -180,11 +187,6 @@ export const RELEASES: Release[] = [
     version: '0.67.14',
     date: '2026-11-20',
     items: ["Deleting an answer file can't put a later answer in its place: the question waits for you again"],
-  },
-  {
-    version: '0.67.13',
-    date: '2026-11-20',
-    items: ['Checkboxes are their usual size again, in the reroute dialog too'],
   },
   ...RECENT_RELEASES,
   ...NEWER_RELEASES,

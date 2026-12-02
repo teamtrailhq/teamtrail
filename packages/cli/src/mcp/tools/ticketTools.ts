@@ -1,15 +1,30 @@
-import { CRITERION_KINDS, type CriterionKind } from '@teamtrail/core';
+import { CRITERION_KINDS, FLOW_LIMITS, FLOW_ROLES, type CriterionKind } from '@teamtrail/core';
 import { z } from 'zod';
 import type { TrailAgent } from '../agent';
 import { text } from '../lineSafety';
 import { type DefineTool, guideId, guidesFilter, trail, ticket, ticketType, waitControl } from '../toolKit';
 
 /** Ticket tools: pick, claim, release and add tickets. */
+const flowStep = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('goto'), path: z.string().describe('A path in the app, like /changelog') }),
+  z.object({ kind: z.literal('click'), role: z.enum(FLOW_ROLES), name: z.string().describe('Its visible name') }),
+  z.object({ kind: z.literal('fill'), label: z.string().describe("The field's label"), text: z.string() }),
+  z.object({ kind: z.literal('press'), key: z.string().describe('Enter, Escape, Control+A…') }),
+  z.object({ kind: z.literal('expect-text'), text: z.string().describe('Text the page shows') }),
+  z.object({ kind: z.literal('expect-url'), path: z.string().describe("The page's path, like /changelog?q=v2") }),
+]);
+const flowInput = z.array(flowStep).max(FLOW_LIMITS.steps);
+
 const criteriaInput = z.array(
   z.object({
     text: z.string().min(1),
     kind: z.enum(CRITERION_KINDS as [CriterionKind, ...CriterionKind[]]),
     source: z.string().optional().describe('The knowledge entry it comes from: its id, e.g. K-3.'),
+    flow: flowInput
+      .optional()
+      .describe(
+        'For a criterion a user can see (kind e2e): the steps Teamtrail walks in the running app to check it, written now, before the work. Starts with goto, ends with what the user sees (expect-text or expect-url). The agent that builds the ticket must pass it and cannot change it.',
+      ),
   }),
 );
 
