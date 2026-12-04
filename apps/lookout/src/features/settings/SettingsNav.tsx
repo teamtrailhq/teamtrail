@@ -1,11 +1,11 @@
-import { Cursor, LabelLine } from '../../components/ui';
+import { LabelLine } from '../../components/ui';
 import { cx } from '../../lib';
 import { SETTINGS_GROUPS } from './settingsGroups';
 import type { SettingsGroupId, SettingsSectionId } from './types';
 
 /**
- * The Settings side nav: the groups as quiet mono labels; the open one carries the blaze cursor and lists its
- * sections, the one a link asked for marked. On a phone it is the whole first screen, one row per group (its name,
+ * The Settings side nav: the groups as headings, each with a chevron that says it opens; the open one lists its
+ * sections under it, smaller and indented, the one a link asked for marked. On a phone it is the whole first screen, one row per group (its name,
  * how many sections, one line on what it's for) drilling into the group.
  */
 export function SettingsNav(props: {
@@ -45,10 +45,13 @@ export function SettingsNav(props: {
                 type="button"
                 className={cx('sp-grp', on && 'on')}
                 aria-current={on ? 'page' : undefined}
+                aria-expanded={on}
                 onClick={() => props.onPick(g.id)}
               >
+                <span className="sp-chev" aria-hidden="true">
+                  ›
+                </span>
                 {g.label}
-                {on && <Cursor still />}
               </button>
               {on && (
                 <ul className="sp-subs">

@@ -25,6 +25,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.88.0',
+    date: '2026-12-04',
+    items: [
+      'Setup connects Claude Code or Codex with one click, and gives you one command that opens it with your first idea.',
+      'Settings: the groups read as headings with a chevron, their sections smaller under them.',
+    ],
+  },
+  {
     version: '0.87.0',
     date: '2026-12-04',
     items: ['Click any step in setup to see and change what you chose, also once it is green.'],
@@ -170,21 +178,6 @@ export const RELEASES: Release[] = [
     version: '0.69.0',
     date: '2026-11-21',
     items: ['A new logo: six block cursors around an open centre, on a transparent background, in the browser tab too'],
-  },
-  {
-    version: '0.68.1',
-    date: '2026-11-21',
-    items: [],
-  },
-  {
-    version: '0.68.0',
-    date: '2026-11-21',
-    items: [
-      'A new look across the Lookout: the map, Needs you, the ticket bubble and its proof, Plan, Activity, the Logbook and Settings now read the same way, what needs you first',
-      "Activity shows each agent's lane with its milestones instead of a raw log",
-      "The Logbook lets you keep an agent's own decision or overrule it in place",
-      'Settings says when a change was saved and journaled, and approvals show what changed line by line',
-    ],
   },
   ...RECENT_RELEASES,
   ...PAST_RELEASES,

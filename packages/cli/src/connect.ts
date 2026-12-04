@@ -35,7 +35,7 @@ export interface ConnectOptions {
 
 const runCli = (cwd: string): RunCli => {
   return (bin, args) => {
-    const r = spawnSync(bin, args, { cwd, encoding: 'utf8' });
+    const r = spawnSync(bin, args, { cwd, encoding: 'utf8', timeout: 60_000 });
     const missing = (r.error as NodeJS.ErrnoException | undefined)?.code === 'ENOENT';
     return { status: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim(), missing };
   };
@@ -52,8 +52,11 @@ function versionLine(self: SelfCommand, target: ConnectTarget) {
   return `  Version         pinned to ${self.pinned}: agents start exactly this version, not the newest on npm. To update, run connect again with the one you want: npx -y ${BRAND.npm}@<version> connect ${target}`;
 }
 
+/** How connecting went: `missing` when the agent's own CLI isn't on PATH, so nothing was registered with it. */
+export type ConnectOutcome = 'registered' | 'missing' | 'failed';
+
 /** `teamtrail connect claude|codex`: register the MCP server with the agent and install the `/scout` command. */
-export function runConnect(target: ConnectTarget, opts: ConnectOptions) {
+export function runConnect(target: ConnectTarget, opts: ConnectOptions): ConnectOutcome {
   const print = opts.print ?? ((s: string) => process.stdout.write(`${s}\n`));
   const project = autoRegister({
     configDir: configDir(),
@@ -62,8 +65,7 @@ export function runConnect(target: ConnectTarget, opts: ConnectOptions) {
   });
   if (project) print(`  Project         ${project.name} · listed in the Lookout's All projects (${project.id})`);
   const o = { ...opts, print, run: opts.run ?? runCli(opts.cwd) };
-  if (target === 'claude') connectClaude(o);
-  else connectCodex(o);
+  const outcome = target === 'claude' ? connectClaude(o) : connectCodex(o);
   print(versionLine(opts.self, target));
   const guarded = protectConfig(target, { print, enabled: opts.protectConfig });
   if (target === 'claude' && guarded !== undefined) {
@@ -73,36 +75,40 @@ export function runConnect(target: ConnectTarget, opts: ConnectOptions) {
   const prefix = target === 'claude' ? '/scout' : '/prompts:scout';
   const where = target === 'claude' ? 'Claude Code' : 'Codex';
   print(`\n  In ${where}: ${prefix} new "<idea>", ${prefix} resume, ${prefix} status, ${prefix} inbox`);
+  return outcome;
 }
 
 type Ready = ConnectOptions & { print: Print; run: RunCli };
 
 /** Registers the server with Claude Code; an earlier registration (an older version) is replaced. */
-function registerClaude(o: Ready, server: string[]) {
+function registerClaude(o: Ready, server: string[]): { line: string; outcome: ConnectOutcome } {
   const add = ['mcp', 'add', BRAND.slug, '--', ...server];
   const shown = `claude mcp add ${BRAND.slug} -- ${shellLine(server)}`;
   const first = o.run('claude', add);
-  if (first.missing) return `Claude Code not found on PATH. Run: ${shown}`;
-  if (first.status === 0) return `registered · ${shown}`;
+  if (first.missing) return { line: `Claude Code not found on PATH. Run: ${shown}`, outcome: 'missing' };
+  if (first.status === 0) return { line: `registered · ${shown}`, outcome: 'registered' };
   if (!/already exists/i.test(first.out))
-    return `not registered (${first.out || `exit ${first.status}`}). Run: ${shown}`;
+    return { line: `not registered (${first.out || `exit ${first.status}`}). Run: ${shown}`, outcome: 'failed' };
   o.run('claude', ['mcp', 'remove', BRAND.slug]);
   const again = o.run('claude', add);
-  if (again.status === 0) return `updated · ${shown}`;
-  return `not updated (${again.out || `exit ${again.status}`}). Run: claude mcp remove ${BRAND.slug}, then ${shown}`;
+  if (again.status === 0) return { line: `updated · ${shown}`, outcome: 'registered' };
+  const line = `not updated (${again.out || `exit ${again.status}`}). Run: claude mcp remove ${BRAND.slug}, then ${shown}`;
+  return { line, outcome: 'failed' };
 }
 
-function connectClaude(o: Ready) {
+function connectClaude(o: Ready): ConnectOutcome {
   const file = path.join(o.cwd, '.claude', 'commands', 'scout.md');
   o.print(`  /scout command   ${writeIfChanged(file, SCOUT_COMMAND)} · ${path.relative(o.cwd, file)}`);
-  o.print(`  MCP server      ${registerClaude(o, serverCommand(o.self, o.dir))}`);
+  const registered = registerClaude(o, serverCommand(o.self, o.dir));
+  o.print(`  MCP server      ${registered.line}`);
   const settings = claudeLocalSettings(o.cwd);
   o.print(
     `  Usage hook      ${installClaudeHook(settings, o.dir, o.self)} · ${path.relative(o.cwd, settings)} (SessionStart: tokens and cost come from the session transcript)`,
   );
+  return registered.outcome;
 }
 
-function connectCodex(o: Ready) {
+function connectCodex(o: Ready): ConnectOutcome {
   const home = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
   const file = path.join(home, 'prompts', 'scout.md');
   o.print(`  /scout prompt    ${writeIfChanged(file, SCOUT_COMMAND)} · ${file}`);
@@ -120,4 +126,6 @@ function connectCodex(o: Ready) {
     `\n  [mcp_servers.${BRAND.slug}]\n  command = ${JSON.stringify(command)}\n  args = [${args.map((a) => JSON.stringify(a)).join(', ')}]\n  tool_timeout_sec = 900` +
       (process.env.CODEX_HOME ? `\n  env = { CODEX_HOME = ${JSON.stringify(process.env.CODEX_HOME)} }` : ''),
   );
+  if (r.missing) return 'missing';
+  return r.status === 0 ? 'registered' : 'failed';
 }
