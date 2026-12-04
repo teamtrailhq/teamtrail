@@ -27,6 +27,7 @@ import { verifyCheckGuard } from './verifyCheckGuard.mjs';
 import { verifyCheckSuggestions } from './verifyCheckSuggestions.mjs';
 import { verifyCheckVariables } from './verifyCheckVariables.mjs';
 import { verifyCommandNotes } from './verifyCommandNotes.mjs';
+import { verifyConnectAgent } from './verifyConnectAgent.mjs';
 import { verifyEscapes } from './verifyEscapes.mjs';
 import { verifyFlaky } from './verifyFlaky.mjs';
 import { verifyGates } from './verifyGates.mjs';
@@ -716,6 +717,8 @@ const commandNotesOk = await verifyCommandNotes({ browser, cli, log, shots });
 const readinessOk = await verifyReadiness({ browser, cli, log, shots });
 // A new repo: the setup ticket first, its proposed checks approved in Settings, run on its work; then the feature.
 const newRepoOk = await verifyNewRepo({ browser, cli, log, shots });
+// Setup's Connect: Teamtrail registered with a fake Claude Code from the Lookout, and one command to open it.
+const connectAgentOk = await verifyConnectAgent({ browser, cli, log, shots });
 const waiverOk = await verifyWaiver({ browser, cli, log, shots });
 // Live views: an approval in a second browser and evidence alone changing reach an open page without a reload.
 const liveViewsOk = await verifyLiveViews({ browser, cli, log, shots });
@@ -875,6 +878,7 @@ if (
   !commandNotesOk ||
   !readinessOk ||
   !newRepoOk ||
+  !connectAgentOk ||
   !waiverOk ||
   !liveViewsOk ||
   !proofGapsOk ||

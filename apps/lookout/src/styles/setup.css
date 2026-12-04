@@ -63,3 +63,20 @@
   cursor: default;
   text-decoration: none;
 }
+.setup-connect,
+.setup-start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+.setup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-6);
+  font-size: var(--fs-body);
+  color: var(--text);
+  cursor: pointer;
+}
+.setup-live.bad {
+  color: var(--text-hi);
+}

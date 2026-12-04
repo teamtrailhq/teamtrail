@@ -49,6 +49,9 @@ const WRITES: RegExp[] = [
   /^\/file\/number$/,
   // Repo readiness: its fixes write verification.json and approve it; Start anyway lets held work start.
   /^\/repo\/readiness\/(fix|start-anyway)$/,
+  // Connecting a coding agent from setup: it registers Teamtrail with the agent and writes its settings (the CLI's
+  // connectAgentPlugin.ts).
+  /^\/connect-agent$/,
   // The projects this Lookout supervises.
   /^\/projects$/,
   /^\/projects\/settings$/,

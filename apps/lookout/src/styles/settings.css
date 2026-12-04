@@ -26,29 +26,42 @@
   margin: 0;
   padding: 0;
 }
-/* The groups as quiet mono labels; the open one with the blaze cursor and its sections under it. */
+/* The groups as headings with a chevron that turns when open; their sections under them, smaller and indented. */
 .sp-grp {
   display: flex;
   align-items: center;
+  gap: var(--sp-8);
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 var(--sp-14);
   border: 0;
   background: none;
   text-align: left;
-  font: 400 var(--fs-scene-label) / 1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--faint);
+  font: 600 var(--fs-title) / 1.2 var(--sans);
+  color: var(--text);
   cursor: pointer;
 }
 .sp-grp:hover,
 .sp-grp.on {
   color: var(--text-hi);
 }
+.sp-chev {
+  display: inline-block;
+  width: 10px;
+  color: var(--dim);
+  transition: transform 0.12s ease;
+}
+.sp-grp.on .sp-chev {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-chev {
+    transition: none;
+  }
+}
 .sp-subs {
-  margin: 0 0 var(--sp-6);
-  padding: 0 0 0 var(--sp-14);
+  margin: var(--sp-2) 0 var(--sp-10);
+  padding: 0 0 0 calc(var(--sp-14) + 14px);
 }
 .sp-sub {
   display: block;

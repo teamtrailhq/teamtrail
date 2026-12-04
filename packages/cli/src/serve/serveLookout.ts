@@ -19,7 +19,9 @@ import { endpointUrl } from '../mcp/http/endpointUrl';
 import { remoteAgentOpener } from '../mcp/http/remoteAgentOpener';
 import { tokenFileAuth } from '../mcp/http/tokenFileAuth';
 import { printGreeting } from '../printGreeting';
+import { selfCommand } from '../selfCommand';
 import { agentVersionWarnings } from './agentVersionWarnings';
+import { connectAgentPlugin } from './connectAgent/connectAgentPlugin';
 import { keepServing } from './keepServing';
 import { lanUrls } from './lanUrls';
 import { listen, type Listening } from './listen';
@@ -66,8 +68,10 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
   }
   const { port, servers, addresses } = listening;
   const url = lookoutUrl(port);
+  // setup's Connect button runs `connect` as this same CLI, so agents start the version serving the Lookout
+  const self = selfCommand({ version: __VERSION__, file: fileURLToPath(import.meta.url) });
   const bridge = createTrackerBridge(root, {
-    plugins: [slackPlugin()],
+    plugins: [slackPlugin(), connectAgentPlugin({ cwd: process.cwd(), self })],
     url: () => url,
   });
   // Every API route needs a paired browser; the link below pairs the one this command opens.
@@ -81,7 +85,12 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
   hub = createProjectsHub({
     signIn,
     home: bridge,
-    openBridge: (p) => createTrackerBridge(p.root, { cwd: p.path, url: () => url }),
+    openBridge: (p) =>
+      createTrackerBridge(p.root, {
+        cwd: p.path,
+        url: () => url,
+        plugins: [connectAgentPlugin({ cwd: p.path, self })],
+      }),
     url: () => url,
   });
   keepServing();
