@@ -10,7 +10,14 @@ import http from 'node:http';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { approveSkipInLookout, clickNode, lookoutLinks, openFullTicket, signInWith } from './e2eHelpers.mjs';
+import {
+  approveSkipInLookout,
+  clickNode,
+  lookoutLinks,
+  openFullTicket,
+  signInWith,
+  getStarted,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { PERF, verifyOwnGuides } from './verifyOwnGuides.mjs';
 import { verifyTrailGuides } from './verifyTrailGuides.mjs';
@@ -180,11 +187,8 @@ async function addInLookout({ page, url, shot }) {
   // verification.json came with the repo: the trail lead approves it on this machine first (Settings → Approvals).
   // A fresh browser shows onboarding over it first: wait for it rather than race it.
   await page.goto(`${url}?settings=approvals`);
-  const onboarding = page.getByRole('button', { name: 'Get started' });
   const checksRow = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
-  await Promise.race([onboarding.waitFor({ timeout: 15_000 }), checksRow.waitFor({ timeout: 15_000 })]);
-  if (await onboarding.isVisible()) await onboarding.click();
-  await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
+  await getStarted(page);
   await checksRow.getByRole('button', { name: 'Approve' }).click({ timeout: 15_000 });
   // so did guides.json: its catalogs are fetched only once approved here, each shown with its host
   const catalogsRow = page.locator('.ap-row', { hasText: 'Guide catalogs in guides.json' });

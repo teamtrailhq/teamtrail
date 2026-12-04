@@ -1,4 +1,5 @@
 import { SettingsPage } from '../features/settings';
+import { SETUP_STEPS } from '../features/setup';
 import type { Breakpoint, LookoutApi, LookoutModeApi } from '../hooks';
 import type { Prefs, Runtime } from '../lib';
 import type { useSettingsPage } from './useSettingsPage';
@@ -33,6 +34,10 @@ export function AppSettings(props: {
         answered: api.activity.answered,
         onModelMatching: api.actions.setModelMatching,
         lookoutMode: { mode: props.mode.mode, setMode: props.mode.setMode },
+        onOpenSetup: () => {
+          props.update({ setupStep: SETUP_STEPS[0] });
+          settings.close();
+        },
         onOpenTicket: (mapId, ticketId) => {
           settings.dismiss();
           props.openTicket(mapId, ticketId);

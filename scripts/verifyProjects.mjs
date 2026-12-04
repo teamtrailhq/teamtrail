@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { approveSkipInLookout, handsOn, lookoutLinks, signInWith } from './e2eHelpers.mjs';
+import { approveSkipInLookout, handsOn, lookoutLinks, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 function repo(top, name) {
@@ -74,7 +74,7 @@ export async function verifyProjects({ browser, cli, log, shots }) {
     await signInWith(page, pair);
     await page.goto(`${url}?projects`);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     const cards = page.locator('.projects-view .project-card');
     await page.locator('.projects-view .pj-item.k-question').nth(1).waitFor({ timeout: 20_000 });
     const cardCount = await cards.count();

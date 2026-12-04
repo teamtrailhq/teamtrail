@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { approveSkipInLookout, lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { approveSkipInLookout, lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
@@ -93,7 +93,7 @@ export async function verifyCommandNotes({ browser, cli, log, shots }) {
   try {
     await signInWith(page, lookout.pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
     const started = await approveSkipInLookout({
       started: await one.call('start_trail', {

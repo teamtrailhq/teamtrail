@@ -9,7 +9,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { answeringChecklists, approveSkipInLookout, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { answeringChecklists, approveSkipInLookout, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
@@ -142,7 +142,7 @@ export async function verifyRemote({ browser, cli, log, shots }) {
 
     await page.goto(`${lookout.url}?settings=remote-agents`);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     const section = page.locator('#settings-remote-agents');
     await section.getByText('No tokens, so the endpoint is closed').waitFor({ timeout: 15_000 });
     await section.getByText(endpoint).waitFor();

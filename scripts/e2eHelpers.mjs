@@ -215,3 +215,52 @@ export function handsOn(configDir) {
   fs.mkdirSync(configDir, { recursive: true });
   fs.writeFileSync(file, JSON.stringify({ ...was, mode: 'hands-on' }));
 }
+
+/** Whether this browser is past the first run (the tracker, then the setup wizard), as the page saved it. */
+const firstRunDone = (page) =>
+  page.evaluate(() => {
+    try {
+      const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
+      return prefs.onboarded === true && prefs.setupStep === undefined;
+    } catch {
+      return false;
+    }
+  });
+
+/** The wizard waits while Settings is open: a step that opened the page straight on `?settings=` never sees it. */
+const waitsBehindSettings = (page) =>
+  page
+    .evaluate(() => {
+      const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
+      return prefs.onboarded === true && !!prefs.setupStep && new URLSearchParams(location.search).has('settings');
+    })
+    .catch(() => false);
+
+/** Finish later for a wizard waiting behind Settings: saved as the page would, then the same page loaded again. */
+async function finishSetupBehindSettings(page) {
+  await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
+    delete prefs.setupStep;
+    localStorage.setItem('teamtrail.prefs', JSON.stringify(prefs));
+  });
+  await page.reload();
+}
+
+/**
+ * The first run as a person who sets things up later passes it: Get started (when it shows), then Finish later in
+ * the setup wizard. Waits on the saved prefs, so steps that set checks, branches or Slack themselves afterwards find
+ * no dialog in the way. Safe to call again after a reload that came before the page saved them.
+ */
+export async function getStarted(page) {
+  const start = page.getByRole('button', { name: 'Get started' });
+  const later = page.locator('.setup-wizard').getByRole('button', { name: 'Finish later' });
+  const deadline = Date.now() + 20_000;
+  while (!(await firstRunDone(page).catch(() => false))) {
+    if (Date.now() > deadline) throw new Error('the first run never finished');
+    if (await later.isVisible().catch(() => false)) await later.click().catch(() => {});
+    else if (await start.isVisible().catch(() => false)) await start.click().catch(() => {});
+    else if (await waitsBehindSettings(page)) await finishSetupBehindSettings(page);
+    else await page.waitForTimeout(100);
+  }
+  await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
+}

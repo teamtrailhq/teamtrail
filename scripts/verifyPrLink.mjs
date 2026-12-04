@@ -11,7 +11,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { build } from 'esbuild';
-import { approveSkipInLookout, clickNode, lookoutLinks, openFullTicket, signInWith } from './e2eHelpers.mjs';
+import {
+  approveSkipInLookout,
+  clickNode,
+  lookoutLinks,
+  openFullTicket,
+  signInWith,
+  getStarted,
+} from './e2eHelpers.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -153,8 +160,7 @@ export async function verifyPrLink({ browser, cli, log, shots }) {
   const one = await agent(cli, top, env);
   try {
     await signInWith(page, lookout.pair);
-    const onboarding = page.getByRole('button', { name: 'Get started' });
-    if (await seen(onboarding, 5_000)) await onboarding.click();
+    await getStarted(page);
     const started = await one.call('start_trail', {
       discovery: false,
       title: 'Export',

@@ -1,7 +1,29 @@
 import type { Release } from './releases';
 
-/** Releases 0.66.22–0.67.18, kept apart so `releases.ts` stays short (0.66.13–0.66.21 in `pastReleases.ts`). Newest first. */
+/** Releases 0.66.22–0.67.22, kept apart so `releases.ts` stays short (0.66.13–0.66.21 in `pastReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
+  {
+    version: '0.67.22',
+    date: '2026-11-20',
+    items: [
+      "Teamtrail Cloud: Get started's strip says Powered by Teamtrail on its left, so it no longer reads as empty",
+    ],
+  },
+  {
+    version: '0.67.21',
+    date: '2026-11-20',
+    items: [
+      "Teamtrail Cloud: Merge anyway works on a ticket finished with no checks set, at the pull request's head you see; if it gets new commits first, you're asked to review again",
+    ],
+  },
+  {
+    version: '0.67.20',
+    date: '2026-11-20',
+    items: [
+      "Teamtrail Cloud: a done ticket's bubble offers Approve and merge, or Merge anyway, as its next step",
+      'A ticket finished while no checks were set says so, with Set checks, instead of "no completion was submitted"',
+    ],
+  },
   {
     version: '0.67.19',
     date: '2026-11-20',

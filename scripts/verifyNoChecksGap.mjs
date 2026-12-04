@@ -16,6 +16,7 @@ import {
   shootThemes,
   signInWith,
   ticketAction,
+  getStarted,
 } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
@@ -75,7 +76,7 @@ export async function verifyNoChecksGap({ browser, cli, log, shots }) {
   const one = await agent(cli, top);
   try {
     await signInWith(page, lookout.pair);
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
     const started = await one.call('start_trail', {
       discovery: false,

@@ -9,7 +9,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { approveSkipInLookout, closeNeedsList, lookoutLinks, openNeedsList, signInWith } from './e2eHelpers.mjs';
+import {
+  approveSkipInLookout,
+  closeNeedsList,
+  lookoutLinks,
+  openNeedsList,
+  signInWith,
+  getStarted,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { verifyReviewModels } from './verifyReviewModels.mjs';
 
@@ -165,7 +172,7 @@ export async function verifyModels({ browser, cli, log, shots }) {
   try {
     await signInWith(page, pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await approveSkipInLookout({
       started: await fast.call('start_trail', {
         discovery: false,

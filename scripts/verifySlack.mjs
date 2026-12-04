@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { approveSkipInLookout, handsOn, lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { approveSkipInLookout, handsOn, lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
@@ -91,7 +91,7 @@ export async function verifySlack({ browser, cli, log, shots }) {
     // Add Scout to Slack: through the service and Slack's consent screen, back to Settings → Slack, connected.
     await page.goto(`${lookout.url}?settings=slack`);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     const card = page.locator('.slack-settings');
     await card.getByRole('button', { name: 'Add Scout to Slack' }).click();
     // Back from Slack: nothing is saved until the trail lead has seen whose account it is.

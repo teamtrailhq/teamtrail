@@ -5,7 +5,14 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { approveSkipInLookout, openNeedsList, sessionHeaders, shootThemes, signInWith } from './e2eHelpers.mjs';
+import {
+  approveSkipInLookout,
+  openNeedsList,
+  sessionHeaders,
+  shootThemes,
+  signInWith,
+  getStarted,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 import { mainChecksAgent, startMainChecksServer } from './verifyMainChecks.mjs';
@@ -66,7 +73,7 @@ export async function verifyReadiness({ browser, cli, log, shots }) {
   const agent = await mainChecksAgent(cli, top);
   try {
     await signInWith(page, pair);
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached' });
     const started = await approveSkipInLookout({
       started: await agent.call('start_trail', {

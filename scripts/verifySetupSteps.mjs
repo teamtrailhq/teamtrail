@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { approveSkipInLookout, signInWith } from './e2eHelpers.mjs';
+import { approveSkipInLookout, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { mainChecksAgent, startMainChecksServer } from './verifyMainChecks.mjs';
 
@@ -60,8 +60,7 @@ async function approveWithSetup(page, url) {
   await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=approvals`);
   const row = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
   await row.waitFor({ timeout: 15_000 });
-  const again = page.getByRole('button', { name: 'Get started' });
-  if (await again.isVisible()) await again.click();
+  await getStarted(page);
   // not committed here, but check commands always show as their diff: the setup step by name, its exact argv as a
   // command line, never the raw file
   const lines = await row.locator('.ap-lines').innerText();
@@ -82,7 +81,7 @@ export async function verifySetupSteps({ browser, cli, log, shots }) {
   try {
     await signInWith(page, pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     const shown = await approveWithSetup(page, url);
     const started = await approveSkipInLookout({
       started: await one.call('start_trail', {

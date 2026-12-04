@@ -7,7 +7,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
@@ -64,7 +64,7 @@ export async function verifyCheckVariables({ browser, cli, log, shots }) {
     await signInWith(page, lookout.pair);
     await page.locator('.dialog.onboarding').waitFor();
     await page.goto(`${lookout.url}${lookout.url.includes('?') ? '&' : '?'}settings=check-variables`);
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
     const section = page.locator('#settings-check-variables');
     const db = section.locator('.ds-row', { hasText: 'DATABASE_URL' });

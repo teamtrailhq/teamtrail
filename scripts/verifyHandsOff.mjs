@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { needsYouFits } from './verifyNeedsYouFit.mjs';
 
@@ -163,7 +163,7 @@ export async function verifyHandsOff({ browser, cli, log, shots }) {
   const { client, call } = await agent(cli, repo, env);
   try {
     await signInWith(page, pair);
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached' });
     const { invite, asked } = await chart(call);
     // the brief's "research is done" dialog is Hands-on's way in; here the plan is a row

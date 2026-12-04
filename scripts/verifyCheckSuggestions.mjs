@@ -7,7 +7,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 /** Starts the built Lookout in `cwd` and resolves with its address and sign-in link. */
@@ -51,7 +51,7 @@ function scratchMonorepo() {
 async function openVerification(page, url) {
   await page.locator('.dialog.onboarding').waitFor();
   await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=verification`);
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await getStarted(page);
   await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
 }
 

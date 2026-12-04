@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { build } from 'esbuild';
-import { lookoutLinks, signInWith } from './e2eHelpers.mjs';
+import { lookoutLinks, signInWith, getStarted } from './e2eHelpers.mjs';
 import { measureNeed } from './measureNeed.mjs';
 import { builtItems, SEEDED_KINDS } from './needsYouKindItems.mjs';
 
@@ -161,7 +161,7 @@ export async function verifyNeedsYouKinds({ browser, cli, log, shots }) {
   let agent;
   try {
     await signInWith(page, pair);
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached' });
     agent = await askingAgent(cli, repo, env);
     await page.locator('.home-need', { hasText: QUESTION.slice(0, 48) }).waitFor({ timeout: 20_000 });

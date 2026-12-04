@@ -7,7 +7,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { lookoutLinks } from './e2eHelpers.mjs';
+import { lookoutLinks, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 const CODE = /#pair=([A-Za-z0-9_-]{43})/;
@@ -75,7 +75,7 @@ async function signInFrom(browser, url) {
     await page.getByRole('button', { name: 'Sign in this browser' }).click();
     await page.locator('.dialog.onboarding').waitFor({ timeout: 15_000 });
     const signedIn = await page.evaluate(() => !!localStorage.getItem('teamtrail.session'));
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.goto(`${landed}?settings=devices`);
     await page.locator('#settings-devices .ra-row').first().waitFor({ timeout: 15_000 });
     const devices = await page.locator('#settings-devices').innerText();
