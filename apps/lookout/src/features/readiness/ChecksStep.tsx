@@ -21,9 +21,12 @@ export function ChecksStep(props: { openSettings: (section: string) => void }) {
     <>
       <MetaLine parts={summaryParts(view.readiness)} />
       {blocking.length === 0 ? (
-        <p className="setup-live ok" role="status">
-          Ready: your checks can run here.
-        </p>
+        <div className="setup-places">
+          <p className="setup-live ok" role="status">
+            Ready: your checks can run here.
+          </p>
+          <Button onClick={() => props.openSettings('verification')}>Edit checks</Button>
+        </div>
       ) : (
         <p className="t-body">
           {BRAND.name} runs these checks itself whenever an agent finishes a ticket, so done means verified.

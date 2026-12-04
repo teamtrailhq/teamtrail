@@ -30,7 +30,8 @@ const QUESTIONS: Record<SetupStep, string> = {
 
 /**
  * The setup wizard after the tracker: checks, branches, the agent and Slack, one at a time. Nothing here is
- * required: Next moves on whatever was chosen, Finish later closes it, and Settings → Project → Setup opens it again.
+ * required: Next moves on whatever was chosen, any step's name opens it again to change it, Finish later closes it,
+ * and Settings → Project → Setup opens it again.
  */
 export function SetupWizard(props: SetupWizardProps) {
   const { step, go } = props;
@@ -49,12 +50,17 @@ export function SetupWizard(props: SetupWizardProps) {
         <div className="onb-brand">
           <Wordmark className="onb-title" />
         </div>
-        <SetupStepper step={step} done={done} />
+        <SetupStepper
+          step={step}
+          done={done}
+          onStep={(s) => (s === 'tracker' ? props.openSettings('tracker') : go(s))}
+        />
         <h2 className="onb-question t-heading">
           <ScoutBadge className="voice-badge" size={22} />
           {QUESTIONS[step]}
         </h2>
         <div className="setup-body">{body[step]}</div>
+        {!next && <p className="t-meta">Change any step later: click its name above, or Settings → Project → Setup.</p>}
         <footer>
           <Button variant="ghost" className="setup-later" onClick={() => go(undefined)}>
             Finish later
