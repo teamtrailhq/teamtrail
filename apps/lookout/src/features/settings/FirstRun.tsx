@@ -1,17 +1,20 @@
 import type { Prefs, TrackerChoice } from '../../lib';
 import { managedSignIn } from '../../lib/managedSignIn';
-import { knownStep, SetupWizard } from '../setup';
+import { SetupWizard, setupPatch, setupStepFor } from '../setup';
 import { Onboarding } from './Onboarding';
 
 /**
  * First run: where trails live (Onboarding), then the setup wizard (checks, branches, the agent, Slack). A server that
  * keeps the trails itself (managed.tracker) asks neither: it has its own setup guide. The wizard waits while Settings
- * is open (`covered`), so a step that sends someone there comes back when they close it.
+ * is open (`covered`), so a step that sends someone there comes back when they close it. It opens in every project
+ * this browser hasn't finished or put setup off in, the first run's or not.
  */
 export function FirstRun(props: {
   prefs: Prefs;
   update: (p: Partial<Prefs>) => void;
   activeTracker: TrackerChoice;
+  /** The project on screen; the wizard waits until it is known, since setup is kept per project. */
+  project: string | undefined;
   connected: boolean;
   covered: boolean;
   openSettings: (section: string) => void;
@@ -19,12 +22,13 @@ export function FirstRun(props: {
   const { prefs, update } = props;
   if (managedSignIn()?.tracker) return null;
   if (!prefs.onboarded) return <Onboarding prefs={prefs} update={update} activeTracker={props.activeTracker} />;
-  const step = knownStep(prefs.setupStep);
-  if (!step || props.covered) return null;
+  const { project } = props;
+  const step = setupStepFor(prefs, project);
+  if (!project || !step || props.covered) return null;
   return (
     <SetupWizard
       step={step}
-      go={(setupStep) => update({ setupStep })}
+      go={(next) => update(setupPatch(prefs, project, next))}
       agent={prefs.agent}
       onAgent={(agent) => update({ agent })}
       connected={props.connected}

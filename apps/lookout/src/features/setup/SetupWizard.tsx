@@ -7,6 +7,7 @@ import { BranchesStep } from './BranchesStep';
 import { SetupStepper } from './SetupStepper';
 import { type SetupStep, stepAfter, stepBefore } from './setupSteps';
 import { SlackStep } from './SlackStep';
+import { useSetupDone } from './useSetupDone';
 
 export interface SetupWizardProps {
   step: SetupStep;
@@ -35,6 +36,7 @@ export function SetupWizard(props: SetupWizardProps) {
   const { step, go } = props;
   const next = stepAfter(step);
   const back = stepBefore(step);
+  const done = useSetupDone(props.connected);
   const body: Record<SetupStep, ReactNode> = {
     checks: <ChecksStep openSettings={props.openSettings} />,
     branches: <BranchesStep />,
@@ -47,7 +49,7 @@ export function SetupWizard(props: SetupWizardProps) {
         <div className="onb-brand">
           <Wordmark className="onb-title" />
         </div>
-        <SetupStepper step={step} />
+        <SetupStepper step={step} done={done} />
         <h2 className="onb-question t-heading">
           <ScoutBadge className="voice-badge" size={22} />
           {QUESTIONS[step]}

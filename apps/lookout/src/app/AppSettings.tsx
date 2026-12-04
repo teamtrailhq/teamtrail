@@ -1,5 +1,5 @@
 import { SettingsPage } from '../features/settings';
-import { SETUP_STEPS } from '../features/setup';
+import { SETUP_STEPS, setupPatch } from '../features/setup';
 import type { Breakpoint, LookoutApi, LookoutModeApi } from '../hooks';
 import type { Prefs, Runtime } from '../lib';
 import type { useSettingsPage } from './useSettingsPage';
@@ -14,6 +14,8 @@ export function AppSettings(props: {
   settings: ReturnType<typeof useSettingsPage>;
   openTicket: (mapId: string, ticketId: string) => void;
   mode: LookoutModeApi;
+  /** The project on screen, whose setup Open setup starts again. */
+  project: string | undefined;
 }) {
   const { rt, api, settings } = props;
   if (!settings.route) return null;
@@ -35,7 +37,7 @@ export function AppSettings(props: {
         onModelMatching: api.actions.setModelMatching,
         lookoutMode: { mode: props.mode.mode, setMode: props.mode.setMode },
         onOpenSetup: () => {
-          props.update({ setupStep: SETUP_STEPS[0] });
+          if (props.project) props.update(setupPatch(props.prefs, props.project, SETUP_STEPS[0]));
           settings.close();
         },
         onOpenTicket: (mapId, ticketId) => {
