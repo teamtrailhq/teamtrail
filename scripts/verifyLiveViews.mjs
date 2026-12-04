@@ -9,7 +9,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { answeringChecklists, approveSkipInLookout, lookoutLinks, pairLink, signInWith } from './e2eHelpers.mjs';
+import {
+  answeringChecklists,
+  approveSkipInLookout,
+  lookoutLinks,
+  pairLink,
+  signInWith,
+  getStarted,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
@@ -78,10 +85,7 @@ const settingsUrl = (url, section) => `${url}${url.includes('?') ? '&' : '?'}set
 
 /** Past the first-run dialog, when this browser shows it. */
 async function pastOnboarding(page) {
-  const start = page.getByRole('button', { name: 'Get started' });
-  await start.waitFor({ timeout: 5_000 }).catch(() => {});
-  if (await start.isVisible()) await start.click();
-  await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
+  await getStarted(page);
 }
 
 /** Approves one row of Settings → Approvals. */

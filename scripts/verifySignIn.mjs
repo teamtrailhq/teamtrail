@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { handsOn, lookoutLinks, pairLink, sessionHeaders, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { handsOn, lookoutLinks, pairLink, sessionHeaders, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { verifyLoopback } from './verifyLoopback.mjs';
 import { verifyOpenSignedIn } from './verifyOpenSignedIn.mjs';
@@ -124,11 +124,6 @@ async function squatterGetsNothing({ cli, top, env, server, url, page, shots }) 
   const said = `a server on the stopped Lookout's port got ${leaked ? 'THE SESSION' : 'no session'} from the open tab (shown: isn't running here); its page read ${stolen ? 'the stored session' : 'NOTHING (unexpected)'}, refused (${replay.status}) once the Lookout restarted`;
   return { ok, said, server: restarted.server };
 }
-
-const getStarted = async (page) => {
-  await page.locator('.dialog.onboarding').waitFor({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Get started' }).click();
-};
 
 /** A phone on the network pairs with the code from Settings; it can read, never change this machine's settings. */
 async function devicePairing({ browser, page, shots }) {

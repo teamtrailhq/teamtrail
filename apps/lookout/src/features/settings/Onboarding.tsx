@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Panel, ScoutBadge, Wordmark, Choice, Button, Loading } from '../../components/ui';
 import type { Prefs, TrackerChoice } from '../../lib';
+import { SETUP_STEPS } from '../setup';
 import { GitHubSetup, LinearSetup, useTrackerSettings, trackerApi, switchTracker } from '../trackers';
 import { onboardingChoices } from './onboardingChoices';
 import { SettingsSection } from './SettingsSection';
@@ -29,7 +30,7 @@ export function Onboarding(props: { prefs: Prefs; update: (p: Partial<Prefs>) =>
   const connectedHere = remote && trackers?.active === prefs.tracker;
   const needsSetup = remote && !connectedHere;
   const finish = (tracker: TrackerChoice) => {
-    update({ onboarded: true });
+    update({ onboarded: true, setupStep: SETUP_STEPS[0] });
     switchTracker(update, tracker);
   };
   const start = async () => {
@@ -37,7 +38,7 @@ export function Onboarding(props: { prefs: Prefs; update: (p: Partial<Prefs>) =>
     // Local files here never rewrite the team's trackers.json: that choice is made in Settings → Approvals.
     const ownFile = trackers && !trackers.pending;
     if (prefs.tracker === 'markdown' && ownFile) await trackerApi.connect({ active: 'markdown' }).catch(() => {});
-    update({ onboarded: true });
+    update({ onboarded: true, setupStep: SETUP_STEPS[0] });
     if (prefs.tracker !== props.activeTracker) switchTracker(update, prefs.tracker);
   };
   return (

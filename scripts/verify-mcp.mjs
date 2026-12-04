@@ -19,6 +19,7 @@ import {
   sessionHeaders,
   signInWith,
   ticketAction,
+  getStarted,
 } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { verifyBubbleMerge, verifyBubbleMergeAtHead } from './verifyBubbleMerge.mjs';
@@ -119,7 +120,7 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 // The link `teamtrail` printed signs this browser in and opens the Lookout, as it does for a person.
 await signInWith(page, pair);
 await page.locator('.dialog.onboarding').waitFor();
-await page.getByRole('button', { name: 'Get started' }).click();
+await getStarted(page);
 const shot = async (name) => {
   await page.waitForTimeout(700);
   if (shots) await page.screenshot({ path: path.join(shots, `${name}.png`) });
@@ -131,8 +132,7 @@ await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=approvals`);
 const checksRow = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
 await checksRow.waitFor({ timeout: 15_000 });
 // the reload can come before onboarding's "done" is saved: dismiss it again rather than race its scrim
-const again = page.getByRole('button', { name: 'Get started' });
-if (await again.isVisible()) await again.click();
+await getStarted(page);
 await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
 const argvShown = await checksRow.locator('.ap-lines').innerText();
 if (!argvShown.includes('npm run --silent check')) throw new Error(`approvals show: ${argvShown}`);

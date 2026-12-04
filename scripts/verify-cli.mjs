@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { getStarted } from './e2eHelpers.mjs';
 
 const [url = 'http://127.0.0.1:7420/', dir, shotPath] = process.argv.slice(2);
 if (!dir) throw new Error('usage: verify-cli.mjs <sign-in link> <trackerDir> [screenshot.png]');
@@ -16,7 +17,7 @@ page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
 await page.goto(url);
 await page.locator('.dialog.onboarding').waitFor();
-await page.getByRole('button', { name: 'Get started' }).click();
+await getStarted(page);
 await page.getByRole('button', { name: 'New trail' }).click();
 await page.locator('.dialog textarea').first().fill('Ship a changelog page for the CLI');
 await page.locator('.dialog footer .btn.primary').click();

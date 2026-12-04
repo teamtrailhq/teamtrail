@@ -6,6 +6,11 @@ export type TrackerChoice = 'markdown' | 'github' | 'linear';
 
 export interface Prefs {
   onboarded: boolean;
+  /**
+   * Where the setup wizard after the tracker stands (checks, branches, agent, slack): set when the tracker is chosen,
+   * cleared when setup is done or put off. Missing for anyone onboarded before the wizard, who isn't asked again.
+   */
+  setupStep?: string;
   tracker: TrackerChoice;
   hitlTranscript: HitlTranscriptMode;
   agent: string;

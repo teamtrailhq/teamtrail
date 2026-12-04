@@ -1,0 +1,43 @@
+/* The setup wizard after the tracker (features/setup/). */
+.setup-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6) var(--sp-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-body);
+  color: var(--dim);
+}
+.setup-stepper li.done {
+  color: var(--text);
+}
+.setup-stepper li.on {
+  color: var(--text-hi);
+  font-weight: 600;
+}
+.setup-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+}
+.setup-body .t-body,
+.setup-body .t-meta {
+  margin: 0;
+}
+.setup-live {
+  margin: 0;
+  color: var(--dim);
+}
+.setup-live.ok {
+  color: rgb(var(--decided-rgb));
+}
+.setup-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-8);
+}
+.setup-wizard footer .setup-later {
+  margin-right: auto;
+}

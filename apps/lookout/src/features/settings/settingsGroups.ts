@@ -23,6 +23,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Project',
     intro: 'Where this repo keeps its trails, and the rules every agent working in it follows.',
     sections: [
+      { id: 'setup', title: 'Setup', decides: 'The first-run steps, again' },
       { id: 'approvals', title: 'Approvals', decides: 'What this machine trusts from the repo' },
       { id: 'readiness', title: 'Repo readiness', decides: 'Whether checks can run in this repo' },
       { id: 'tracker', title: 'Tracker', decides: 'Where trails and tickets are kept' },

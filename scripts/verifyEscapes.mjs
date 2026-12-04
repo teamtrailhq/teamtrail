@@ -7,7 +7,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { answeringChecklists, approveSkipInLookout, lookoutLinks, openNeedsList, signInWith } from './e2eHelpers.mjs';
+import {
+  answeringChecklists,
+  approveSkipInLookout,
+  lookoutLinks,
+  openNeedsList,
+  signInWith,
+  getStarted,
+} from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 const git = (cwd, ...args) =>
@@ -67,12 +74,11 @@ async function agent(cli, cwd) {
 /** The first run: Get started, then the check commands approved in Settings → Approvals. */
 async function firstRun(page, url) {
   await page.locator('.dialog.onboarding').waitFor();
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await getStarted(page);
   await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=approvals`);
   const row = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
   await row.waitFor({ timeout: 15_000 });
-  const again = page.getByRole('button', { name: 'Get started' });
-  if (await again.isVisible()) await again.click();
+  await getStarted(page);
   await row.getByRole('button', { name: 'Approve' }).click();
   await page.locator('.ap-none').waitFor({ timeout: 15_000 });
   await page.goto(url);

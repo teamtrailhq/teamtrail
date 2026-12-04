@@ -3,6 +3,7 @@ import {
   AppBody,
   AppBriefing,
   AppBubble,
+  AppFirstRun,
   AppHeader,
   AppHome,
   AppModeSwitch,
@@ -29,7 +30,7 @@ import {
 import { SetupGuide } from './features/guide';
 import { KnowledgeContext, KnowledgeView, useKnowledgeStore } from './features/knowledge';
 import { PhoneProjects, ProjectSwitcher } from './features/projects';
-import { FirstRun, openRulePrefilled } from './features/settings';
+import { openRulePrefilled } from './features/settings';
 import { useBriefing, useBreakpoint, useLookout, useLookoutMode, useThemedPrefs } from './hooks';
 import { createRuntime, trackerKind } from './lib';
 
@@ -200,7 +201,7 @@ export function App() {
         {!mode.handsOff && trail.announce}
         {api.error && <div className="error-toast">{api.error}</div>}
         {newTrail.dialog}
-        {!prefs.onboarded && <FirstRun prefs={prefs} update={updatePrefs} activeTracker={rt.kind} />}
+        <AppFirstRun rt={rt} api={api} prefs={prefs} update={updatePrefs} settings={settings} />
         <KnowledgeView />
         <SetupGuide />
       </div>

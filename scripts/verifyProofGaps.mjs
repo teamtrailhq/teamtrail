@@ -18,6 +18,7 @@ import {
   shootThemes,
   signInWith,
   ticketAction,
+  getStarted,
 } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
@@ -78,12 +79,11 @@ async function agent(cli, cwd, name) {
 /** The first run on this machine: the check command approved once in Settings → Approvals. */
 async function approveChecks(page, url) {
   await page.locator('.dialog.onboarding').waitFor();
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await getStarted(page);
   await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=approvals`);
   const row = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
   await row.waitFor({ timeout: 15_000 });
-  const again = page.getByRole('button', { name: 'Get started' });
-  if (await again.isVisible()) await again.click();
+  await getStarted(page);
   await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
   await row.getByRole('button', { name: 'Approve' }).click();
   await page.locator('.ap-none').waitFor({ timeout: 15_000 });

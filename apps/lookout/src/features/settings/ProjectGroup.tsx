@@ -10,6 +10,7 @@ import { CheckVariablesSection } from './CheckVariablesSection';
 import { RiskPolicySection } from './RiskPolicySection';
 import { SettingsSection } from './SettingsSection';
 import { SettingsSlot } from './SettingsSlot';
+import { SetupAgainSection } from './SetupAgainSection';
 import type { SettingsData, SettingsRoute } from './types';
 import { WorkspacesSection } from './WorkspacesSection';
 
@@ -17,6 +18,9 @@ import { WorkspacesSection } from './WorkspacesSection';
 export function ProjectGroup({ data, route }: { data: SettingsData; route: SettingsRoute }) {
   return (
     <>
+      <SettingsSlot id="setup" storage="browser">
+        <SetupAgainSection onOpen={data.onOpenSetup} />
+      </SettingsSlot>
       <SettingsSlot id="approvals" storage="machine">
         <ApprovalsSection />
       </SettingsSlot>

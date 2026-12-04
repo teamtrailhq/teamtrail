@@ -6,6 +6,7 @@ export { AppHome } from './AppHome';
 export { AppModeSwitch } from './AppModeSwitch';
 export { AppNewTrail } from './AppNewTrail';
 export { AppSettings } from './AppSettings';
+export { AppFirstRun } from './AppFirstRun';
 export { AppTicketDrawer } from './AppTicketDrawer';
 export { AppTrailBar } from './AppTrailBar';
 export { useNewTrail } from './useNewTrail';

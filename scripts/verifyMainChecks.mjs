@@ -15,6 +15,7 @@ import {
   openNeedsList,
   sessionHeaders,
   signInWith,
+  getStarted,
 } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
@@ -81,8 +82,7 @@ async function approveChecks(page, url) {
   await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=approvals`);
   const row = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
   await row.waitFor({ timeout: 15_000 });
-  const again = page.getByRole('button', { name: 'Get started' });
-  if (await again.isVisible()) await again.click();
+  await getStarted(page);
   await row.getByRole('button', { name: 'Approve' }).click();
   await page.locator('.ap-none').waitFor({ timeout: 15_000 });
   await page.goto(url);
@@ -119,7 +119,7 @@ export async function verifyMainChecks({ browser, cli, log, shots }) {
   try {
     await signInWith(page, pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await approveChecks(page, url);
     const first = await trail(one.call, page, url, 'Title');
 

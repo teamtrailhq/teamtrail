@@ -6,7 +6,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 import { stopProcess } from './stopProcess.mjs';
 
@@ -56,11 +56,10 @@ export async function verifyScreening({ browser, cli, log, shots }) {
   try {
     await signInWith(page, lookout.pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.goto(`${lookout.url}${lookout.url.includes('?') ? '&' : '?'}settings=verification`);
     // the reload can come before onboarding's "done" is saved: dismiss it again rather than race its scrim
-    const again = page.getByRole('button', { name: 'Get started' });
-    if (await again.isVisible()) await again.click();
+    await getStarted(page);
     await page.locator('.dialog.onboarding').waitFor({ state: 'detached', timeout: 15_000 });
     const editor = page.locator('.vf-editor');
     const rows = editor.locator('.vf-edit-check');

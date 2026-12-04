@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handsOn, lookoutLinks, shootThemes, signInWith } from './e2eHelpers.mjs';
+import { handsOn, lookoutLinks, shootThemes, signInWith, getStarted } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -95,7 +95,7 @@ export async function verifyNewTrail({ browser, cli, log, shots }) {
   try {
     await signInWith(page, pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await page.getByRole('button', { name: 'New trail' }).first().click();
     const filled = await fillDialog(page);
     await shootThemes(page, shots, 'new-trail-preview');

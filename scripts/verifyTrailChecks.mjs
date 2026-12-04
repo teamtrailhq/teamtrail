@@ -16,6 +16,7 @@ import {
   closeNeedsList,
   openNeedsList,
   signInWith,
+  getStarted,
 } from './e2eHelpers.mjs';
 import { e2eTemp } from './e2eTemp.mjs';
 
@@ -82,10 +83,7 @@ async function approveChecks(page, url) {
   const row = page.locator('.ap-row', { hasText: 'Check commands in verification.json' });
   await row.waitFor({ timeout: 15_000 });
   // the reload can come before onboarding's "done" is saved: dismiss it again rather than race its scrim
-  await page
-    .getByRole('button', { name: 'Get started' })
-    .click({ timeout: 3_000 })
-    .catch(() => undefined);
+  await getStarted(page);
   await row.getByRole('button', { name: 'Approve' }).click();
   await page.locator('.ap-none').waitFor({ timeout: 15_000 });
   await page.goto(url);
@@ -126,7 +124,7 @@ export async function verifyTrailChecks({ browser, cli, log, shots }) {
   try {
     await signInWith(page, pair);
     await page.locator('.dialog.onboarding').waitFor();
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await getStarted(page);
     await approveChecks(page, url);
     const started = await approveSkipInLookout({
       started: await one.call('start_trail', {

@@ -25,6 +25,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.86.0',
+    date: '2026-12-04',
+    items: [
+      'Setup walks you through everything once, right after you pick a tracker: what done must pass, a branch per ticket, connecting your agent and Slack',
+      'Every step can be skipped, and Settings → Project → Setup opens it again',
+    ],
+  },
+  {
     version: '0.85.0',
     date: '2026-12-02',
     items: [
@@ -163,28 +171,6 @@ export const RELEASES: Release[] = [
       "Activity shows each agent's lane with its milestones instead of a raw log",
       "The Logbook lets you keep an agent's own decision or overrule it in place",
       'Settings says when a change was saved and journaled, and approvals show what changed line by line',
-    ],
-  },
-  {
-    version: '0.67.22',
-    date: '2026-11-20',
-    items: [
-      "Teamtrail Cloud: Get started's strip says Powered by Teamtrail on its left, so it no longer reads as empty",
-    ],
-  },
-  {
-    version: '0.67.21',
-    date: '2026-11-20',
-    items: [
-      "Teamtrail Cloud: Merge anyway works on a ticket finished with no checks set, at the pull request's head you see; if it gets new commits first, you're asked to review again",
-    ],
-  },
-  {
-    version: '0.67.20',
-    date: '2026-11-20',
-    items: [
-      "Teamtrail Cloud: a done ticket's bubble offers Approve and merge, or Merge anyway, as its next step",
-      'A ticket finished while no checks were set says so, with Set checks, instead of "no completion was submitted"',
     ],
   },
   ...RECENT_RELEASES,
