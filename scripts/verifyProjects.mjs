@@ -108,6 +108,8 @@ export async function verifyProjects({ browser, cli, log, shots }) {
     await ticketItem.locator('.ds-row-main').click({ timeout: 20_000 });
     await page.locator('.bubble', { hasText: 'Which currency ships first?' }).waitFor({ timeout: 20_000 });
     await page.locator('.header .repo', { hasText: 'billing' }).waitFor({ timeout: 15_000 });
+    // setup is kept per project: billing asks once too
+    await getStarted(page);
     const ticketLink = visited.find((u) => /[?&]project=[0-9a-f]+/.test(u) && /[?&]item=/.test(u)) ?? '';
     const ticketOpened = !!ticketLink && !/[?&]item=/.test(page.url());
     if (shots) await page.screenshot({ path: path.join(shots, '18-project-b.png') });

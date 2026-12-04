@@ -216,16 +216,26 @@ export function handsOn(configDir) {
   fs.writeFileSync(file, JSON.stringify({ ...was, mode: 'hands-on' }));
 }
 
-/** Whether this browser is past the first run (the tracker, then the setup wizard), as the page saved it. */
+/**
+ * The setup record of the project on screen, as the page keys it (`?project=`, else home from `/projects`), read
+ * through the page's own fetch so the session goes with it.
+ */
+const SETUP_OF_PROJECT = async () => {
+  const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
+  let project = new URLSearchParams(location.search).get('project');
+  if (!project) {
+    const r = await fetch('/__teamtrail/projects');
+    project = r.ok ? (await r.json()).home : undefined;
+  }
+  return { prefs, project, step: project ? prefs.setup?.[project] : undefined };
+};
+
+/** Whether this browser is past the first run here (the tracker, then setup for this project), as the page saved it. */
 const firstRunDone = (page) =>
-  page.evaluate(() => {
-    try {
-      const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
-      return prefs.onboarded === true && prefs.setupStep === undefined;
-    } catch {
-      return false;
-    }
-  });
+  page
+    .evaluate(`(${SETUP_OF_PROJECT})()`)
+    .then(({ prefs, step }) => prefs.onboarded === true && step === 'done')
+    .catch(() => false);
 
 /** Where the page stands, for a first run that never finished: its address, saved prefs and open dialogs. */
 const firstRunState = (page) =>
@@ -242,25 +252,26 @@ const firstRunState = (page) =>
 /** The wizard waits while Settings is open: a step that opened the page straight on `?settings=` never sees it. */
 const waitsBehindSettings = (page) =>
   page
-    .evaluate(() => {
-      const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
-      return prefs.onboarded === true && !!prefs.setupStep && new URLSearchParams(location.search).has('settings');
-    })
+    .evaluate(`(${SETUP_OF_PROJECT})()`)
+    .then(
+      ({ prefs, project, step }) =>
+        prefs.onboarded === true && !!project && step !== 'done' && page.url().includes('settings='),
+    )
     .catch(() => false);
 
 /** Finish later for a wizard waiting behind Settings: saved as the page would, then the same page loaded again. */
 async function finishSetupBehindSettings(page) {
-  await page.evaluate(() => {
-    const prefs = JSON.parse(localStorage.getItem('teamtrail.prefs') ?? '{}');
+  await page.evaluate(`(${SETUP_OF_PROJECT})().then(({ prefs, project }) => {
+    prefs.setup = { ...prefs.setup, [project]: 'done' };
     delete prefs.setupStep;
     localStorage.setItem('teamtrail.prefs', JSON.stringify(prefs));
-  });
+  })`);
   await page.reload();
 }
 
 /**
  * The first run as a person who sets things up later passes it: Get started (when it shows), then Finish later in
- * the setup wizard. Waits on the saved prefs, so steps that set checks, branches or Slack themselves afterwards find
+ * the setup wizard, for the project on screen (each project asks once). Waits on the saved prefs, so steps that set checks, branches or Slack themselves afterwards find
  * no dialog in the way. Safe to call again after a reload that came before the page saved them.
  */
 export async function getStarted(page) {

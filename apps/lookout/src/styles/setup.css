@@ -9,9 +9,6 @@
   font-size: var(--fs-body);
   color: var(--dim);
 }
-.setup-stepper li.done {
-  color: var(--text);
-}
 .setup-stepper li.on {
   color: var(--text-hi);
   font-weight: 600;
@@ -40,4 +37,13 @@
 }
 .setup-wizard footer .setup-later {
   margin-right: auto;
+}
+.setup-stepper li.passed {
+  color: var(--text);
+}
+.setup-stepper li.set {
+  color: rgb(var(--decided-rgb));
+}
+.setup-stepper .setup-tick {
+  margin-right: var(--sp-4);
 }

@@ -10,6 +10,7 @@ export function AppFirstRun(props: {
   prefs: Prefs;
   update: (p: Partial<Prefs>) => void;
   settings: ReturnType<typeof useSettingsPage>;
+  project: string | undefined;
 }) {
   const { settings } = props;
   return (
@@ -17,6 +18,7 @@ export function AppFirstRun(props: {
       prefs={props.prefs}
       update={props.update}
       activeTracker={props.rt.kind}
+      project={props.project}
       connected={props.api.activity.sessions.some(isRunning)}
       covered={!!settings.route}
       openSettings={settings.open}

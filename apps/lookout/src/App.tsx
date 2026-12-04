@@ -78,19 +78,9 @@ export function App() {
   const brief = useBriefing(rt, api, mode.briefing(prefs.briefing), view?.items);
   const live = useLiveTrail({ snap, sessions: scoped.sessions, view });
   const main = useMainMark(api.mapId, live.items);
-  const { projects, overview, openOverview, closeOverview } = useProjectsUi(bp, nav, attn.link.request);
-  const settingsPage = settings.route && (
-    <AppSettings
-      rt={rt}
-      api={api}
-      bp={bp}
-      prefs={prefs}
-      update={updatePrefs}
-      settings={settings}
-      openTicket={nav.openTicket}
-      mode={mode}
-    />
-  );
+  const { projects, project, overview, openOverview, closeOverview } = useProjectsUi(bp, nav, attn.link.request);
+  const setup = { rt, api, prefs, update: updatePrefs, settings, project };
+  const settingsPage = settings.route && <AppSettings {...setup} bp={bp} openTicket={nav.openTicket} mode={mode} />;
   const records = (nav.statsOpen || nav.page) && (
     <RecordViews api={api} bp={bp} nav={nav} scoped={scoped} done={trail.done} attn={attn} />
   );
@@ -201,7 +191,7 @@ export function App() {
         {!mode.handsOff && trail.announce}
         {api.error && <div className="error-toast">{api.error}</div>}
         {newTrail.dialog}
-        <AppFirstRun rt={rt} api={api} prefs={prefs} update={updatePrefs} settings={settings} />
+        <AppFirstRun {...setup} />
         <KnowledgeView />
         <SetupGuide />
       </div>

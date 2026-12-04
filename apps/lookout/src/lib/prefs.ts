@@ -7,9 +7,11 @@ export type TrackerChoice = 'markdown' | 'github' | 'linear';
 export interface Prefs {
   onboarded: boolean;
   /**
-   * Where the setup wizard after the tracker stands (checks, branches, agent, slack): set when the tracker is chosen,
-   * cleared when setup is done or put off. Missing for anyone onboarded before the wizard, who isn't asked again.
+   * Where the setup wizard stands in each project, by project id: a step, or `done` once finished or put off there.
+   * A project with no entry gets the wizard (features/setup/setupFor.ts).
    */
+  setup?: Record<string, string>;
+  /** 0.86.0's single wizard step for every project; read for a project with no `setup` entry, cleared on any move. */
   setupStep?: string;
   tracker: TrackerChoice;
   hitlTranscript: HitlTranscriptMode;
