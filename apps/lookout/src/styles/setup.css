@@ -47,3 +47,19 @@
 .setup-stepper .setup-tick {
   margin-right: var(--sp-4);
 }
+.setup-stepper button {
+  padding: var(--sp-4) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.setup-stepper button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.setup-stepper button[aria-current='step'] {
+  cursor: default;
+  text-decoration: none;
+}

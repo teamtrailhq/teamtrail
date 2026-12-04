@@ -25,6 +25,11 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.87.0',
+    date: '2026-12-04',
+    items: ['Click any step in setup to see and change what you chose, also once it is green.'],
+  },
+  {
     version: '0.86.1',
     date: '2026-12-04',
     items: [

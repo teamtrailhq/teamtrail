@@ -8,9 +8,12 @@ export function SlackStep(props: { openSlack: () => void }) {
   if (!s) return <p className="t-body">Slack can be connected later in Settings → Slack.</p>;
   if (s.connected)
     return (
-      <p className="setup-live ok" role="status">
-        Connected to {s.workspace?.name ?? 'Slack'}. Questions and approvals reach you there too.
-      </p>
+      <div className="setup-places">
+        <p className="setup-live ok" role="status">
+          Connected to {s.workspace?.name ?? 'Slack'}. Questions and approvals reach you there too.
+        </p>
+        <Button onClick={props.openSlack}>Slack settings</Button>
+      </div>
     );
   return (
     <>
