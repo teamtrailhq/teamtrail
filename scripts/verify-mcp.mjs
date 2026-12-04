@@ -116,7 +116,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+// a failed load names its URL, so an error that shows only once says where it came from
+page.on('console', (m) => m.type() === 'error' && errors.push([m.text(), m.location()?.url].filter(Boolean).join(' ')));
 // The link `teamtrail` printed signs this browser in and opens the Lookout, as it does for a person.
 await signInWith(page, pair);
 await page.locator('.dialog.onboarding').waitFor();
