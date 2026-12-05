@@ -230,11 +230,14 @@ const SETUP_OF_PROJECT = async () => {
   return { prefs, project, step: project ? prefs.setup?.[project] : undefined };
 };
 
+/** Setup closed for the project: finished, or put off while it had nothing set up (setupFor.ts). */
+const CLOSED = ['done', 'put-off'];
+
 /** Whether this browser is past the first run here (the tracker, then setup for this project), as the page saved it. */
 const firstRunDone = (page) =>
   page
     .evaluate(`(${SETUP_OF_PROJECT})()`)
-    .then(({ prefs, step }) => prefs.onboarded === true && step === 'done')
+    .then(({ prefs, step }) => prefs.onboarded === true && CLOSED.includes(step))
     .catch(() => false);
 
 /** Where the page stands, for a first run that never finished: its address, saved prefs and open dialogs. */
@@ -255,14 +258,17 @@ const waitsBehindSettings = (page) =>
     .evaluate(`(${SETUP_OF_PROJECT})()`)
     .then(
       ({ prefs, project, step }) =>
-        prefs.onboarded === true && !!project && step !== 'done' && page.url().includes('settings='),
+        prefs.onboarded === true && !!project && !CLOSED.includes(step) && page.url().includes('settings='),
     )
     .catch(() => false);
 
-/** Finish later for a wizard waiting behind Settings: saved as the page would, then the same page loaded again. */
+/**
+ * Finish later for a wizard waiting behind Settings: saved as the page would, then the same page loaded again. Put
+ * off, which stays closed: `done` opens setup again in a project with no trails and no checks file.
+ */
 async function finishSetupBehindSettings(page) {
   await page.evaluate(`(${SETUP_OF_PROJECT})().then(({ prefs, project }) => {
-    prefs.setup = { ...prefs.setup, [project]: 'done' };
+    prefs.setup = { ...prefs.setup, [project]: 'put-off' };
     delete prefs.setupStep;
     localStorage.setItem('teamtrail.prefs', JSON.stringify(prefs));
   })`);
