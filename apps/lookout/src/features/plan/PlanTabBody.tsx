@@ -1,6 +1,7 @@
 import type { ActivityState, MapSnapshot } from '@teamtrail/core';
 import { Empty, Markdown, MetaLine, Row } from '../../components/ui';
 import type { Selection } from '../../lib';
+import { TrailSources } from '../sources/TrailSources';
 import { splitPlanItem } from './splitPlanItem';
 import { TrailReport } from './TrailReport';
 import type { Tab } from './types';
@@ -80,6 +81,8 @@ export function PlanTabBody({
     case 'destination':
       if (!s.destination.trim()) return <Empty>No destination yet</Empty>;
       return <Markdown className="plan-doc" text={s.destination} />;
+    case 'sources':
+      return <TrailSources mapId={snap.map.id} />;
     case 'notes':
       if (!s.notes.trim()) return <Empty>No notes yet</Empty>;
       return <Markdown className="plan-doc" text={s.notes} />;

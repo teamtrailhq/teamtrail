@@ -35,11 +35,12 @@ async function startServer(cli, cwd, env) {
   return { server, ...links };
 }
 
-/** Fills New trail: the destination typed, the notes typed then replaced by the file, three assumptions. */
+/** Fills New trail: the goal typed, the notes behind More details, the notes typed then replaced by the file, three assumptions. */
 async function fillDialog(page) {
   const dialog = page.locator('.dialog.new-trail');
   await dialog.locator('.new-trail-title input').fill('Offline sync');
   await dialog.locator('.doc-destination textarea').fill(DESTINATION);
+  await dialog.getByRole('button', { name: 'More details: notes and assumptions' }).click();
   await dialog.locator('.doc-notes textarea').fill('A first draft.');
   await dialog.locator('.doc-notes input[type=file]').setInputFiles(NOTES_FILE);
   await dialog.locator('.doc-load-prompt').waitFor();
@@ -101,7 +102,7 @@ export async function verifyNewTrail({ browser, cli, log, shots }) {
     await shootThemes(page, shots, 'new-trail-preview');
     await page.getByRole('button', { name: 'Create trail' }).click();
     await page.getByText(/is on the map/).waitFor({ timeout: 20_000 });
-    await page.locator('.new-trail-buttons').getByRole('button', { name: 'Close' }).click();
+    await page.locator('.new-trail-buttons').getByRole('button', { name: 'Go to the trail' }).click();
     const shown = await shownTrail(page);
     await shootThemes(page, shots, 'new-trail-plan-notes');
     const map = fs.readFileSync(path.join(top, '.teamtrail', 'offline-sync', 'map.md'), 'utf8');

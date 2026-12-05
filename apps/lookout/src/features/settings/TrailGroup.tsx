@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { Empty } from '../../components/ui';
 import { RulesSection } from '../diff-rules';
 import { GatesSection } from '../gates';
@@ -6,12 +7,14 @@ import { ModeChoice } from '../trail';
 import { ModelMatchingSection } from './ModelMatchingSection';
 import { SettingsSection } from './SettingsSection';
 import { SettingsSlot } from './SettingsSlot';
+import { OnlySection } from './slotContext';
 import type { SettingsData } from './types';
 import { VerificationSection } from './VerificationSection';
 
 /** Settings → This trail: the trail on screen's mode, verification, gates, model matching and guides by type. */
 export function TrailGroup({ data }: { data: SettingsData }) {
   const { map } = data;
+  const only = useContext(OnlySection);
   return (
     <>
       {map ? (
@@ -21,7 +24,7 @@ export function TrailGroup({ data }: { data: SettingsData }) {
           </SettingsSection>
         </SettingsSlot>
       ) : (
-        <Empty>Chart or pick a trail to set its mode, model matching and guides.</Empty>
+        !only && <Empty>Chart or pick a trail to set its mode, model matching and guides.</Empty>
       )}
       <SettingsSlot id="verification" storage="repo">
         <VerificationSection map={map} />

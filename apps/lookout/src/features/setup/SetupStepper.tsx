@@ -2,26 +2,20 @@ import { SETUP_STEPS, STEP_NAMES, type SetupStep } from './setupSteps';
 import type { SetupDone } from './useSetupDone';
 
 /**
- * The wizard's place: every step by name, the current one marked, and a green tick on each step that is set up
- * in this repo now. A step only clicked past stays plain: Next is not the same as done. Every step is a button, so
- * any choice can be seen and changed again: a setup step opens in place, the tracker in Settings.
+ * The wizard's place: a bar per step (the current one in the accent, a set-up one green) and its name under it,
+ * ticked when it is set up in this repo now. Each name is a button, so any step can be seen and changed again.
  */
-export function SetupStepper(props: {
-  step: SetupStep;
-  done: SetupDone;
-  onStep: (step: SetupStep | 'tracker') => void;
-}) {
+export function SetupStepper(props: { step: SetupStep; done: SetupDone; onStep: (step: SetupStep) => void }) {
   const { step, done } = props;
-  const all = ['tracker', ...SETUP_STEPS] as const;
-  const at = all.indexOf(step);
+  const at = SETUP_STEPS.indexOf(step);
   return (
-    <ol className="setup-stepper" aria-label={`Step ${at + 1} of ${all.length}`}>
-      {all.map((s, i) => (
-        <li key={s} className={classOf(i, at, done[s])}>
+    <ol className="setup-stepper" aria-label={`Step ${at + 1} of ${SETUP_STEPS.length}`}>
+      {SETUP_STEPS.map((s, i) => (
+        <li key={s} className={classOf(i === at, done[s])}>
+          <span className="setup-bar" aria-hidden="true" />
           <button
             type="button"
             aria-current={i === at ? 'step' : undefined}
-            title={s === 'tracker' ? 'Change the tracker in Settings' : undefined}
             onClick={() => i !== at && props.onStep(s)}
           >
             {done[s] && (
@@ -37,7 +31,4 @@ export function SetupStepper(props: {
   );
 }
 
-function classOf(i: number, at: number, set: boolean): string | undefined {
-  const names = [set && 'set', i < at && 'passed', i === at && 'on'].filter(Boolean);
-  return names.length ? names.join(' ') : undefined;
-}
+const classOf = (on: boolean, set: boolean) => [on && 'on', set && 'set'].filter(Boolean).join(' ') || undefined;

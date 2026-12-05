@@ -2,7 +2,7 @@ import type { AnsweredQuestion, LookoutMode, MapDoc, MapMode, MapSnapshot, Model
 import type { Prefs, TrackerChoice } from '../../lib';
 
 /** The groups of the Settings page, in side-nav order. */
-export type SettingsGroupId = 'trail' | 'project' | 'alerts' | 'you' | 'projects';
+export type SettingsGroupId = 'basics' | 'advanced' | 'trail' | 'project' | 'alerts' | 'you' | 'projects';
 
 /** One section inside a group; `?settings=<section>` opens its group scrolled to it. */
 export type SettingsSectionId =
@@ -54,6 +54,8 @@ export interface SettingsGroup {
 export interface SettingsRoute {
   group?: SettingsGroupId;
   section?: SettingsSectionId;
+  /** The section is shown on its own, opened from Basics or Advanced, with a way back there. */
+  from?: 'basics' | 'advanced';
 }
 
 /** What the sections need from the app: preferences, the tracker, the trail on screen and its actions. */
@@ -70,8 +72,10 @@ export interface SettingsData {
   onModelMatching: (value: ModelMatching) => void;
   /** This person's Hands-off or Hands-on, and switching it. */
   lookoutMode: { mode: LookoutMode; setMode: (mode: LookoutMode) => void };
-  /** Opens the setup wizard from its first step, leaving Settings. */
-  onOpenSetup: () => void;
+  /** Opens the setup wizard at a step (its first by default), leaving Settings. */
+  onOpenSetup: (step?: 'checks' | 'agent' | 'trail') => void;
+  /** An agent is working with this Lookout now. */
+  agentConnected: boolean;
   /** Opens a ticket on the map, leaving Settings. */
   onOpenTicket: (mapId: string, ticketId: string) => void;
 }

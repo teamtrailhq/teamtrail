@@ -1,7 +1,7 @@
 import { SettingsPage } from '../features/settings';
 import { SETUP_STEPS, setupPatch } from '../features/setup';
 import type { Breakpoint, LookoutApi, LookoutModeApi } from '../hooks';
-import type { Prefs, Runtime } from '../lib';
+import { isRunning, type Prefs, type Runtime } from '../lib';
 import type { useSettingsPage } from './useSettingsPage';
 
 /** The Settings page for the active runtime, when open; it covers the zones and keeps the header. */
@@ -36,8 +36,9 @@ export function AppSettings(props: {
         answered: api.activity.answered,
         onModelMatching: api.actions.setModelMatching,
         lookoutMode: { mode: props.mode.mode, setMode: props.mode.setMode },
-        onOpenSetup: () => {
-          if (props.project) props.update(setupPatch(props.prefs, props.project, SETUP_STEPS[0]));
+        agentConnected: api.activity.sessions.some(isRunning),
+        onOpenSetup: (step) => {
+          if (props.project) props.update(setupPatch(props.prefs, props.project, step ?? SETUP_STEPS[0]));
           settings.close();
         },
         onOpenTicket: (mapId, ticketId) => {

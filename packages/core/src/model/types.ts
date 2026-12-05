@@ -327,3 +327,5 @@ export type { ChatMessage } from './chatMessage';
 export type { PendingQuestion, QuestionGuidance } from './pendingQuestion';
 export { questionHeadline, QUESTION_SUMMARY_MAX, type QuestionHeadline } from './questionHeadline';
 export type { AnsweredQuestion } from './answeredQuestion';
+export type { SourceKind, TrailSource } from './trailSource';
+export { SOURCE_LIMITS } from '../sources/sourceLimits';

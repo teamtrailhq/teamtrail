@@ -10,6 +10,7 @@ import {
   renameSync,
   rmSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import http from 'node:http';
@@ -475,8 +476,9 @@ test('C: a folder swapped for a link between the check and the write: nothing la
     trackerWriteHooks.afterCheck = undefined;
   }
   assert.deepEqual(readdirSync(outside), [], 'what went through the link was removed');
-  // and removal: a folder swapped the same way never deletes outside the repo
-  rmSync(tickets);
+  // and removal: a folder swapped the same way never deletes outside the repo (the link goes with unlink: rmSync
+  // refuses a link to a folder on some Node versions)
+  unlinkSync(tickets);
   renameSync(`${tickets}.moved`, tickets);
   writeFileSync(path.join(outside, `${j}.md`), 'keep me');
   trackerWriteHooks.afterCheck = () => {

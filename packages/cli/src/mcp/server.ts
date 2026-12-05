@@ -16,6 +16,7 @@ import { registerProjectTools } from './tools/projectTools';
 import { registerProofTools } from './tools/proofTools';
 import { registerRerouteTools } from './tools/rerouteTools';
 import { registerSetupTools } from './tools/setupTools';
+import { registerSourceTools } from './tools/sourceTools';
 import { registerTicketTools } from './tools/ticketTools';
 import { registerTrailTools } from './tools/trailTools';
 import { registerWorkTools } from './tools/workTools';
@@ -33,6 +34,7 @@ export function createMcpServer(agent: TrailAgent, version: string) {
   registerGuideTools(tool, agent);
   registerProjectTools(tool, agent);
   registerProofTools(tool, agent);
+  registerSourceTools(tool, agent);
   registerMemoryTools(tool, agent);
   if (agent.remote) refuseHumanTools(server);
   return server;

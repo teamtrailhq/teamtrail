@@ -67,7 +67,7 @@ export function SettingsPage(props: {
       {elsewhere && <ElsewhereNote />}
       <div className="sp-body">
         {nav}
-        {shown && <SettingsGroupPane group={shown} data={props.data} route={route} />}
+        {shown && <SettingsGroupPane group={shown} data={props.data} route={route} onShow={props.onShow} />}
       </div>
     </Panel>
   );

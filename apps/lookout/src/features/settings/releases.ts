@@ -25,6 +25,15 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.89.0',
+    date: '2026-12-05',
+    items: [
+      'Start a trail from what you already have: drop PDFs, Word files, slides and call transcripts, or paste Linear and GitHub links, and your agent reads them all before it writes the brief',
+      'Setup is three steps: what must pass, your agent, and your first trail',
+      'Settings opens on Basics, and every setting says when a change takes effect',
+    ],
+  },
+  {
     version: '0.88.0',
     date: '2026-12-04',
     items: [

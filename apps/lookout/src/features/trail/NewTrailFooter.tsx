@@ -1,63 +1,34 @@
 import { Button } from '../../components/ui';
-import { hostedAgents } from '../../lib/hostedAgents';
-import { AgentCommand } from './AgentCommand';
 import { CreatedNote } from './CreatedNote';
+import type { MadeTrail } from './useCreateTrail';
 
-/**
- * New trail's footer, always in view under the scrolling fields: the /scout command for the agent's chat, what
- * went wrong or the trail just made, and Close / Create trail.
- */
+/** New trail's footer, always in view: the trail just made and how to start it, what went wrong, Close / Create. */
 export function NewTrailFooter(props: {
-  idea: string;
-  tracker: string;
-  created?: { key: string; id: string };
+  made?: MadeTrail;
   error?: string;
-  /** Create is off: busy, a required field empty or a field past its limit. */
+  busy: boolean;
+  /** Create is off: busy, the name or goal empty, or a field past its limit. */
   disabled: boolean;
   onCreate: () => void;
+  onRetry: () => void;
   onClose: () => void;
 }) {
-  const hosted = hostedAgents();
+  const { made } = props;
   return (
     <footer className="new-trail-foot">
-      {!hosted && !props.created && (
-        <div className="agent-draft">
-          <span className="dim">
-            Or paste this in Claude Code or Codex. Scout frames the trail with you there, then charts it here in{' '}
-            {props.tracker}.
-          </span>
-          <AgentCommand command={`/scout new "${props.idea || 'your idea'}"`} label="Copy command" />
-        </div>
-      )}
-      {props.created && (
-        <CreatedNote
-          created={props.created.key}
-          mapId={props.created.id}
-          onStarted={props.onClose}
-          onClose={props.onClose}
-        />
-      )}
+      {made && <CreatedNote made={made} onStarted={props.onClose} onClose={props.onClose} onRetry={props.onRetry} />}
       {props.error && (
         <p className="vf-err" role="alert">
           {props.error}
         </p>
       )}
       <div className="new-trail-buttons">
-        <Button variant="ghost" onClick={props.onClose}>
-          Close
+        <Button variant={made ? 'primary' : 'ghost'} onClick={props.onClose}>
+          {made ? 'Go to the trail' : 'Close'}
         </Button>
-        {!props.created && (
-          <Button
-            variant="primary"
-            disabled={props.disabled}
-            data-tip={
-              hosted
-                ? 'Put the trail on the map now, then turn your agents on for it'
-                : 'Put the trail on the map now; any agent picks it up with /scout resume'
-            }
-            onClick={props.onCreate}
-          >
-            Create trail
+        {!made && (
+          <Button variant="primary" disabled={props.disabled} onClick={props.onCreate}>
+            {props.busy ? 'Creating…' : 'Create trail'}
           </Button>
         )}
       </div>

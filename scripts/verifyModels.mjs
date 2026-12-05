@@ -76,6 +76,10 @@ const refused = (p) =>
 /** The trail lead turns model matching on in Settings; the trail's map.md says so. */
 async function switchOn({ page, top, shot }) {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  // Settings opens on Basics; model matching is the trail's, under Advanced
+  const nav = page.locator('.sp-nav');
+  await nav.getByRole('button', { name: /^Advanced/ }).click();
+  await nav.getByRole('button', { name: /^This trail/ }).click();
   await page.locator('.model-matching-toggle').click();
   await page.locator('.tier-grid').waitFor({ timeout: 15_000 });
   await page.locator('.tier-grid').scrollIntoViewIfNeeded();

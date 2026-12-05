@@ -1,17 +1,58 @@
 /* The setup wizard after the tracker (features/setup/). */
-.setup-stepper {
+.setup-wizard.dialog {
+  width: min(720px, 100%);
+  padding: 28px 32px;
+  gap: 22px;
+}
+.setup-top {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-6) var(--sp-12);
+  justify-content: space-between;
+  align-items: center;
+}
+.setup-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+.setup-head h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.setup-head p {
+  margin: 0;
+}
+/* A bar per step with its name under it: the current one in the accent, a set-up one green. */
+.setup-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-6);
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-body);
   color: var(--dim);
 }
+.setup-stepper li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+  min-width: 0;
+}
+.setup-bar {
+  height: 3px;
+  background: var(--line2);
+}
+.setup-stepper li.on .setup-bar {
+  background: var(--accent);
+}
+.setup-stepper li.set .setup-bar {
+  background: rgb(var(--decided-rgb));
+}
+.setup-stepper button {
+  text-align: left;
+}
 .setup-stepper li.on {
   color: var(--text-hi);
-  font-weight: 600;
 }
 .setup-body {
   display: flex;
@@ -34,12 +75,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-8);
-}
-.setup-wizard footer .setup-later {
-  margin-right: auto;
-}
-.setup-stepper li.passed {
-  color: var(--text);
 }
 .setup-stepper li.set {
   color: rgb(var(--decided-rgb));
@@ -79,4 +114,100 @@
 }
 .setup-live.bad {
   color: var(--text-hi);
+}
+
+/* A step's footer: the way out on the left, the one primary action on the right. */
+.setup-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-8);
+  padding-top: var(--sp-18);
+  border-top: 1px solid var(--line);
+}
+.setup-foot-left,
+.setup-foot-right {
+  display: flex;
+  gap: var(--sp-8);
+}
+.setup-foot .btn.primary,
+.btn.setup-big {
+  height: 40px;
+  padding: 0 var(--sp-18);
+  font-size: 15px;
+}
+.btn.setup-big {
+  align-self: flex-start;
+}
+/* Setup's checks: a list to tick, the recommended ones on a sunken ground. */
+.ck-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+}
+.ck-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line2);
+}
+.ck-list.sunk {
+  background: var(--sunken);
+}
+.ck-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.ck-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+  padding: var(--sp-10) 14px;
+  cursor: pointer;
+}
+.ck-row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.ck-cmd {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-hi);
+  overflow-wrap: anywhere;
+}
+.ck-own {
+  margin: 0;
+  padding: 0 14px var(--sp-10) 44px;
+  color: rgb(var(--amber-rgb));
+}
+.ck-own-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+}
+.ck-own-add input[aria-label='Folder'] {
+  flex: 0 0 160px;
+}
+.setup-next {
+  margin: 0;
+  padding: var(--sp-12) var(--sp-12) var(--sp-12) 32px;
+  border: 1px solid var(--line2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+@media (max-width: 640px) {
+  .setup-wizard.dialog {
+    padding: var(--sp-18);
+  }
+  .src-link {
+    flex-wrap: wrap;
+  }
+}
+.setup-top-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-10);
 }

@@ -36,6 +36,7 @@ import { fromThisMachine, requestRefusal } from './requestGuard';
 import { handleReroutes } from './rerouteRoutes';
 import { handleScorecard } from './scorecardRoutes';
 import { setSecurityHeaders } from './securityHeaders';
+import { handleSources } from './sourceRoutes';
 import { ELSEWHERE, thisMachineOnly } from './thisMachineRoutes';
 import { createTrackerRoutes } from './trackerRoutes';
 import { handleTrackerSettings } from './trackerSettingsRoutes';
@@ -123,11 +124,7 @@ export function createTrackerBridge(root: string, options: BridgeOptions = {}): 
     // before the tracker routes, which answer everything else under /trackers
     (req, res, url) => handleTrackerSettings(ctx, req, res, url),
     (req, res, url) => routes.handle(req, res, url),
-    ...plugins.map(
-      (p): Route =>
-        (req, res, url) =>
-          p.handle(req, res, url),
-    ),
+    ...plugins.map((p): Route => p.handle.bind(p)),
     async (req, res, url) =>
       url.pathname.startsWith('/decisions') &&
       handleDecisions({ adapter: await routes.active(), root: abs }, req, res, url),
@@ -147,6 +144,7 @@ export function createTrackerBridge(root: string, options: BridgeOptions = {}): 
       handleProof({ ...ctx, configDir: trackers.configDir, kick: () => reconciler.kick() }, req, res, url),
     (req, res, url) => handleAgents(abs, req, res, url),
     (req, res, url) => handleBriefs(ctx, req, res, url),
+    (req, res, url) => handleSources(ctx, req, res, url),
     (req, res, url) => handlePlan(ctx, req, res, url),
     (req, res, url) => handleReroutes(ctx, req, res, url),
     (req, res, url) => handleKnowledge({ ...ctx, local: fromThisMachine(req, peer) }, req, res, url),
