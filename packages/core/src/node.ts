@@ -51,6 +51,7 @@ export { storedCheckEnvNames } from './verification/storedCheckEnvNames';
 export { repoReadiness } from './readiness/repoReadiness';
 export type { ReadinessInput } from './readiness/types';
 export { probeLocal } from './readiness/probeLocal';
+export { findProgram } from './readiness/findProgram';
 export { versionMatches } from './readiness/versionMatches';
 export { applyReadinessFixes } from './readiness/applyReadinessFixes';
 export { startAnyway } from './readiness/startAnyway';

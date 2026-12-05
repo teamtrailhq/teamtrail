@@ -1,11 +1,12 @@
 import type { MapSnapshot } from '@teamtrail/core';
+import { AgentRunBanner, useAgentRuns } from '../features/trail';
 import { useDiscoveryUi } from './useDiscoveryUi';
 import { useRerouteUi } from './useRerouteUi';
 import { useTrailDoneUi } from './useTrailDoneUi';
 
 /**
  * Everything the current trail shows beyond its tickets: the discovery step (banner, Communication card, brief
- * review), reroutes (banner, map preview, review) and whether it's done (its proofs, the destination reached
+ * review), reroutes (banner, map preview, review), the agent this Lookout runs on it in the background, and whether it's done (its proofs, the destination reached
  * dialog). Banners and dialogs come combined, so zones place them once.
  */
 export function useTrailUi(input: {
@@ -15,7 +16,8 @@ export function useTrailUi(input: {
   openTrailChecks: (mapId: string) => void;
 }) {
   const { snap } = input;
-  const discovery = useDiscoveryUi(snap);
+  const runs = useAgentRuns();
+  const discovery = useDiscoveryUi(snap, runs);
   const reroute = useRerouteUi(snap, input.selectMap);
   const done = useTrailDoneUi({ snap, pendingReroutes: reroute.pending, discovery: discovery.discovery, ...input });
   return {
@@ -24,6 +26,7 @@ export function useTrailUi(input: {
     review: discovery.review,
     banner: (
       <>
+        <AgentRunBanner runs={runs} trail={snap?.map.id} />
         {discovery.banner}
         {reroute.banner}
       </>

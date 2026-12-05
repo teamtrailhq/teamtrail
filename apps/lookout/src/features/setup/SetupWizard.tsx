@@ -1,6 +1,7 @@
 import { AGENT_INTEGRATIONS, BRAND } from '@teamtrail/core';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button, Panel, Wordmark } from '../../components/ui';
+import type { MadeTrail } from '../trail/useCreateTrail';
 import type { NewTrailInput } from '../trail/useTrailDraft';
 import { AgentStep } from './AgentStep';
 import { ChecksPick } from './ChecksPick';
@@ -54,6 +55,8 @@ export function SetupWizard(props: SetupWizardProps) {
   const agents = useAgentsSetUp();
   const setUp = agents.setUp?.[target] === true;
   const done = useSetupDone({ connected: props.connected || setUp, hasTrail: props.hasTrail });
+  // the trail setup made, kept while the person steps back and forth (no second Create)
+  const [made, setMade] = useState<MadeTrail>();
   const next = () => go(stepAfter(step));
   const back = () => go(stepBefore(step) ?? step);
   const body: Record<SetupStep, ReactNode> = {
@@ -74,6 +77,10 @@ export function SetupWizard(props: SetupWizardProps) {
         target={target}
         name={name}
         connected={props.connected}
+        done={done}
+        made={made}
+        onMade={setMade}
+        onStep={go}
         onCreate={props.createTrail}
         onBack={back}
         onDone={(trail) => {

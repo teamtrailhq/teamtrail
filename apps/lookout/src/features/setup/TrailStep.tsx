@@ -1,60 +1,72 @@
 import { Button } from '../../components/ui';
 import { AgentCommand } from '../trail/AgentCommand';
 import { resumeCommand } from '../trail/resumeCommand';
-import { StartResultLine } from '../trail/StartResultLine';
 import { TrailFields } from '../trail/TrailFields';
-import { useCreateTrail } from '../trail/useCreateTrail';
-import { useStartInTerminal } from '../trail/useStartInTerminal';
+import { useAgentRuns } from '../trail/useAgentRuns';
+import { type MadeTrail, useCreateTrail } from '../trail/useCreateTrail';
 import { type NewTrailInput, useTrailDraft } from '../trail/useTrailDraft';
 import { SetupFooter } from './SetupFooter';
+import type { SetupStep } from './setupSteps';
+import { StartGate } from './StartGate';
 import { TrailStarted } from './TrailStarted';
+import type { SetupDone } from './useSetupDone';
 
 /**
  * Setup step 3, the first trail: a name, the goal and everything it starts from (files, links). Create trail charts
- * it with its sources; then the one command that starts it in the agent, and what happens next. I'll do it later
- * finishes setup without a trail.
+ * it with its sources, once: the wizard keeps it (`made`), so stepping back and forth never makes a second. Then
+ * Start the trail runs the agent on it in the background and lands on the map, only once checks and the agent are
+ * green (StartGate names what's missing); Go to the trail and the command to copy stay open either way.
  */
 export function TrailStep(props: {
   target: 'claude' | 'codex';
   name: string;
   connected: boolean;
+  done: SetupDone;
+  made?: MadeTrail;
+  onMade: (m: MadeTrail) => void;
+  onStep: (s: SetupStep) => void;
   onCreate: (input: NewTrailInput) => Promise<{ key: string; id: string }>;
   onBack: () => void;
   onDone: (trail?: string) => void;
 }) {
   const draft = useTrailDraft();
-  const run = useCreateTrail(draft, props.onCreate);
-  const terminal = useStartInTerminal(props.target);
+  const run = useCreateTrail(draft, props.onCreate, { made: props.made, onMade: props.onMade });
+  const runs = useAgentRuns();
   const made = run.made;
-  if (made)
+  if (made) {
+    const missing = (['checks', 'agent'] as const).filter((s) => !props.done[s]);
+    const startable = props.target === 'claude' && runs.available;
+    const start = () => void runs.start(made.id).then((ok) => ok && props.onDone(made.id));
     return (
       <>
         <TrailStarted
           made={made}
           name={props.name}
           connected={props.connected}
-          startable={terminal.available}
+          startable={startable}
           onRetry={run.again}
         >
           <AgentCommand command={resumeCommand(props.target, made.id)} />
-          <StartResultLine result={terminal.result} />
+          {startable && <StartGate missing={missing} onStep={props.onStep} />}
+          {runs.error && <p className="vf-err">{runs.error}</p>}
         </TrailStarted>
         <SetupFooter
           right={
             <>
-              {terminal.available && !props.connected && (
-                <Button disabled={terminal.busy} onClick={() => terminal.start(made.id)}>
-                  {terminal.busy ? 'Opening Terminal…' : 'Start the trail'}
-                </Button>
-              )}
-              <Button variant="primary" onClick={() => props.onDone(made.id)}>
+              <Button variant={startable ? 'ghost' : 'primary'} onClick={() => props.onDone(made.id)}>
                 Go to the trail
               </Button>
+              {startable && (
+                <Button variant="primary" disabled={runs.busy || missing.length > 0} onClick={start}>
+                  {runs.busy ? 'Starting…' : 'Start the trail'}
+                </Button>
+              )}
             </>
           }
         />
       </>
     );
+  }
   return (
     <>
       <div className="setup-body">
