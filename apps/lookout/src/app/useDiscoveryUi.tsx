@@ -10,14 +10,19 @@ import {
   useBriefReady,
   usePlanApproval,
 } from '../features/discovery';
-import { resumeCommand } from '../features/trail';
+import { resumeCommand, useStartInTerminal } from '../features/trail';
 import { useShown } from '../hooks/useShown';
 import { loadPrefs } from '../lib';
+import { managedSignIn } from '../lib/managedSignIn';
+
+const agentOf = () => (loadPrefs().agent === 'codex' ? 'codex' : 'claude');
 
 /** The command that starts an agent on the trail, while no open ticket of it has one; else undefined. */
 function startCommand(snap?: MapSnapshot) {
   if (!snap || snap.tickets.some((t) => t.state === 'open' && t.assignee)) return undefined;
-  return resumeCommand(loadPrefs().agent === 'codex' ? 'codex' : 'claude', snap.map.id);
+  // a server that runs agents itself has its own way to start them (Run agents, Start the trail)
+  if (managedSignIn()?.agents || managedSignIn()?.trailAgents) return undefined;
+  return resumeCommand(agentOf(), snap.map.id);
 }
 
 /**
@@ -26,6 +31,8 @@ function startCommand(snap?: MapSnapshot) {
  */
 export function useDiscoveryUi(snap?: MapSnapshot) {
   const d = useBrief(snap);
+  const terminal = useStartInTerminal(agentOf());
+  const mapId = snap?.map.id;
   const [open, setOpen] = useState(false);
   const review = () => setOpen(true);
   const b = d.brief;
@@ -63,7 +70,18 @@ export function useDiscoveryUi(snap?: MapSnapshot) {
     /** Whether discovery was skipped on this trail, once loaded (for trailDone). */
     discovery: d.discovery,
     briefText: s ? [s.existing, s.conventions, s.dataModel, s.api].join('\n') : '',
-    banner: b && <DiscoveryBanner brief={b} onReview={review} start={startCommand(snap)} />,
+    banner: b && (
+      <DiscoveryBanner
+        brief={b}
+        onReview={review}
+        start={startCommand(snap)}
+        terminal={
+          terminal.available && mapId
+            ? { busy: terminal.busy, result: terminal.result, start: () => terminal.start(mapId) }
+            : undefined
+        }
+      />
+    ),
     /** Only while a brief waits for review: non-null means one does. */
     inboxCard: b?.status === 'submitted' && <BriefInboxCard brief={b} onReview={review} />,
     dialog: reviewing,

@@ -31,6 +31,7 @@ import { lookoutUrl } from './lookoutUrl';
 import { openedPageNotice } from './openedPageNotice';
 import { openSignedIn } from './openSignedIn';
 import { pairLink } from './pairLink';
+import { startAgentPlugin } from './startAgent/startAgentPlugin';
 
 /** The code of the link this command prints and opens; without the user's config folder nobody could sign in. */
 function firstCode(signIn: LookoutSignIn) {
@@ -71,7 +72,11 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
   // setup's Connect button runs `connect` as this same CLI, so agents start the version serving the Lookout
   const self = selfCommand({ version: __VERSION__, file: fileURLToPath(import.meta.url) });
   const bridge = createTrackerBridge(root, {
-    plugins: [slackPlugin(), connectAgentPlugin({ cwd: process.cwd(), self })],
+    plugins: [
+      slackPlugin(),
+      connectAgentPlugin({ cwd: process.cwd(), self }),
+      startAgentPlugin({ cwd: process.cwd() }),
+    ],
     url: () => url,
   });
   // Every API route needs a paired browser; the link below pairs the one this command opens.
@@ -89,7 +94,7 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
       createTrackerBridge(p.root, {
         cwd: p.path,
         url: () => url,
-        plugins: [connectAgentPlugin({ cwd: p.path, self })],
+        plugins: [connectAgentPlugin({ cwd: p.path, self }), startAgentPlugin({ cwd: p.path })],
       }),
     url: () => url,
   });

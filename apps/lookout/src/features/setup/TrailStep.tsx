@@ -1,8 +1,10 @@
 import { Button } from '../../components/ui';
 import { AgentCommand } from '../trail/AgentCommand';
 import { resumeCommand } from '../trail/resumeCommand';
+import { StartResultLine } from '../trail/StartResultLine';
 import { TrailFields } from '../trail/TrailFields';
 import { useCreateTrail } from '../trail/useCreateTrail';
+import { useStartInTerminal } from '../trail/useStartInTerminal';
 import { type NewTrailInput, useTrailDraft } from '../trail/useTrailDraft';
 import { SetupFooter } from './SetupFooter';
 import { TrailStarted } from './TrailStarted';
@@ -22,17 +24,33 @@ export function TrailStep(props: {
 }) {
   const draft = useTrailDraft();
   const run = useCreateTrail(draft, props.onCreate);
-  if (run.made)
+  const terminal = useStartInTerminal(props.target);
+  const made = run.made;
+  if (made)
     return (
       <>
-        <TrailStarted made={run.made} name={props.name} connected={props.connected} onRetry={run.again}>
-          <AgentCommand command={resumeCommand(props.target, run.made.id)} />
+        <TrailStarted
+          made={made}
+          name={props.name}
+          connected={props.connected}
+          startable={terminal.available}
+          onRetry={run.again}
+        >
+          <AgentCommand command={resumeCommand(props.target, made.id)} />
+          <StartResultLine result={terminal.result} />
         </TrailStarted>
         <SetupFooter
           right={
-            <Button variant="primary" onClick={() => props.onDone(run.made?.id)}>
-              Go to the trail
-            </Button>
+            <>
+              {terminal.available && !props.connected && (
+                <Button disabled={terminal.busy} onClick={() => terminal.start(made.id)}>
+                  {terminal.busy ? 'Opening Terminal…' : 'Start the trail'}
+                </Button>
+              )}
+              <Button variant="primary" onClick={() => props.onDone(made.id)}>
+                Go to the trail
+              </Button>
+            </>
           }
         />
       </>

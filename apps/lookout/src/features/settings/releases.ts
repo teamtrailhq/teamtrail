@@ -25,6 +25,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.90.0',
+    date: '2026-12-05',
+    items: [
+      'Start the trail from the Lookout: one click opens Terminal in your repo with Claude Code on the trail (macOS)',
+    ],
+  },
+  {
     version: '0.89.2',
     date: '2026-12-05',
     items: [
