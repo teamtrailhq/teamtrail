@@ -20,9 +20,12 @@ describe('a trail started in the Lookout', () => {
     expect((await createTrail(new MemoryAdapter(), input)).verification).toBe('checks');
   });
 
-  test('not from a config nobody approved here, nor when it says off', async () => {
-    server({ config: { default: 'checks' }, approval: { state: 'first' } });
-    expect((await createTrail(new MemoryAdapter(), input)).verification).toBeUndefined();
+  test('at checks while nothing is approved here, whatever the file says; none when the approved one says off', async () => {
+    // so the checks approved next apply to it, instead of it being held and then adopted at off
+    server({ config: { default: 'off' }, approval: { state: 'first' } });
+    expect((await createTrail(new MemoryAdapter(), input)).verification).toBe('checks');
+    server({ config: { default: 'checks+review' }, approval: { state: 'none' } });
+    expect((await createTrail(new MemoryAdapter(), input)).verification).toBe('checks');
     server({ config: { default: 'off' }, approval: { state: 'approved' } });
     expect((await createTrail(new MemoryAdapter(), input)).verification).toBeUndefined();
   });
