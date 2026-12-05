@@ -27,7 +27,10 @@ export function useTicketProof(mapId: string, ticketId: string) {
     load: async () => {
       const q = new URLSearchParams({ mapId, ticketId });
       const r = await fetch(`${apiBase()}/proof/ticket?${q}`);
-      return r.ok ? ((await r.json()) as TicketProofView) : null;
+      if (!r.ok) return null;
+      // `missing`: the server doesn't hold the ticket yet (or any more); its file changing loads it again
+      const body = (await r.json()) as TicketProofView | { missing: true };
+      return 'missing' in body ? null : body;
     },
     show: setView,
     failed: () => setView(null),
