@@ -182,3 +182,14 @@ test('paths: set with a check, kept when a later edit leaves them out, cleared w
     /paths inside the repository/,
   );
 });
+
+test('a monorepo sets up to 50 checks, of any stack; a 51st is refused', () => {
+  const root = tmpRoot();
+  const stacks = [['npm', 'test'], ['pytest'], ['cargo', 'test'], ['go', 'test', './...'], ['ruff', 'check', '.']];
+  const many = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ name: `c${i}`, run: stacks[i % stacks.length] as string[] }));
+  setChecks({ root, base: 'none', by: 'Ada', checks: many(50) });
+  assert.equal(Object.keys(trustedChecks(root).config.config!.checks).length, 50);
+  const base = checksApproval(root).hash;
+  assert.throws(() => setChecks({ root, base, by: 'Ada', checks: many(51) }), /at most 50 checks/);
+});

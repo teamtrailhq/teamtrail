@@ -1,12 +1,10 @@
 import type { ReadinessCheck, ReadinessFinding } from '../model/readiness';
 import { NEW_REPO_FINDING } from '../model/setupTicket';
 import { VERIFICATION_FILE } from '../verification/configFile';
+import { MAX_CHECKS } from '../verification/maxChecks';
 import { approvedChecks } from './approvedChecks';
 import { isNewRepo } from './newRepo';
 import type { ReadinessInput } from './types';
-
-/** At most this many checks in one file (verification/setChecks.ts). */
-const MAX_CHECKS = 10;
 
 /** The known suggestions, as a fix would add them: at most as many as the file can still take. */
 function knownSuggestions(input: ReadinessInput, room: number): ReadinessCheck[] {

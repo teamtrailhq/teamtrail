@@ -63,6 +63,7 @@ export { proposeRefusal } from './readiness/proposeRefusal';
 export { setupNotOnMain, type SetupNotOnMain } from './readiness/setupNotOnMain';
 export { setupMergeReason } from './readiness/setupMergeReason';
 export { proposedChecksText, type ProposedSetupCheck } from './verification/proposedChecksText';
+export { MAX_CHECKS } from './verification/maxChecks';
 export { markSetupTicket } from './planning/lifecycle/markSetupTicket';
 export { proposeSetupChecks } from './planning/lifecycle/proposeSetupChecks';
 export { setupCompletionRefusal } from './readiness/setupCompletionRefusal';

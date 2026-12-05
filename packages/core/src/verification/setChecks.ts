@@ -5,6 +5,7 @@ import { checkFolder } from './checkFolder';
 import { checkGlobs, MAX_CHECK_GLOBS } from './checkGlobs';
 import { checksApproval } from './checksApproval';
 import { VERIFICATION_FILE } from './configFile';
+import { MAX_CHECKS } from './maxChecks';
 import { readRawConfig } from './rawConfig';
 import { writeApprovedConfig } from './writeApprovedConfig';
 
@@ -24,7 +25,6 @@ export interface CheckInput {
 export class StaleChecks extends OperationError {}
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
-const MAX_CHECKS = 10;
 const ARG_OK = (a: unknown): a is string =>
   typeof a === 'string' && a.length > 0 && a.length <= 300 && !/[\0\r\n]/.test(a);
 
