@@ -12,3 +12,5 @@ export { useTrailDraft, type NewTrailInput, type TrailDraft } from './useTrailDr
 export { useCreateTrail, type MadeTrail } from './useCreateTrail';
 export { CreatedNote } from './CreatedNote';
 export { resumeCommand } from './resumeCommand';
+export { useStartInTerminal } from './useStartInTerminal';
+export { StartResultLine } from './StartResultLine';

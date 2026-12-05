@@ -6,3 +6,8 @@ import { thisMachineOnly } from '../src/server/thisMachineRoutes';
 test('connecting an agent answers this machine only', () => {
   assert.equal(thisMachineOnly('POST', '/connect-agent'), true);
 });
+
+// Start the trail opens Terminal on this machine: another paired device never may.
+test('starting a trail in Terminal answers this machine only', () => {
+  assert.equal(thisMachineOnly('POST', '/start-agent'), true);
+});
