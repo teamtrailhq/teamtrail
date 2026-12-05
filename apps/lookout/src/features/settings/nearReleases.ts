@@ -1,7 +1,21 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.73.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.75.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.75.0',
+    date: '2026-12-02',
+    items: [
+      'Repo readiness notes a package whose tests are checked but not its lint or type check, with its own command as the check to add in one click',
+    ],
+  },
+  {
+    version: '0.74.0',
+    date: '2026-12-02',
+    items: [
+      'The check guard holds a pass when the work added lint or type suppressions (eslint-disable, @ts-ignore, # noqa, //nolint, #[allow] and the like): a check told to look away passed for the wrong reason',
+    ],
+  },
   {
     version: '0.73.0',
     date: '2026-11-22',
