@@ -1,6 +1,6 @@
 import { FirstRun } from '../features/settings';
 import type { LookoutApi } from '../hooks';
-import { isRunning, type Prefs, type Runtime } from '../lib';
+import { createTrail, isRunning, type Prefs, type Runtime } from '../lib';
 import type { useSettingsPage } from './useSettingsPage';
 
 /** First run over the Lookout: the tracker, then the setup wizard, waiting behind Settings while it is open. */
@@ -21,7 +21,9 @@ export function AppFirstRun(props: {
       project={props.project}
       connected={props.api.activity.sessions.some(isRunning)}
       covered={!!settings.route}
-      openSettings={settings.open}
+      hasTrail={props.api.maps.length > 0}
+      createTrail={(input) => createTrail(props.rt.adapter, input)}
+      showTrail={(id) => props.api.actions.selectMap(id)}
     />
   );
 }

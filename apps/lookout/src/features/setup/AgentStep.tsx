@@ -1,32 +1,70 @@
-import { AGENT_INTEGRATIONS, BRAND } from '@teamtrail/core';
-import { Choice } from '../../components/ui';
+import { AGENT_INTEGRATIONS } from '@teamtrail/core';
+import { useState } from 'react';
+import { Button, Choice } from '../../components/ui';
+import type { ConnectResult } from '../../lib/connectAgent';
 import { ConnectAgent } from './ConnectAgent';
-import { StartAgent } from './StartAgent';
+import { SetupFooter } from './SetupFooter';
 
 const PRIMARY = AGENT_INTEGRATIONS.filter((a) => a.status === 'primary');
 
 /**
- * The coding agent: Connect does what `teamtrail connect` does, then one command opens it here charting the first
- * idea, and a live tick once it works with Teamtrail (a session opens on its first trail call, so `/scout new`
- * shows it, not the bare connection).
+ * Setup step 2, the coding agent: pick Claude Code or Codex, then Connect (what `teamtrail connect` does). An agent
+ * already working with this Lookout counts as connected. Skip moves on; it can be connected later in Settings.
  */
-export function AgentStep(props: { agent: string; onAgent: (id: string) => void; connected: boolean }) {
+export function AgentStep(props: {
+  agent: string;
+  onAgent: (id: string) => void;
+  connected: boolean;
+  onBack: () => void;
+  onNext: () => void;
+}) {
   const agent = PRIMARY.find((a) => a.id === props.agent) ?? PRIMARY[0];
   const target = agent.id === 'codex' ? 'codex' : 'claude';
+  const [result, setResult] = useState<ConnectResult>();
+  const done = props.connected || result?.kind === 'registered';
   return (
     <>
-      <div className="choice-row">
-        {PRIMARY.map((a) => (
-          <Choice key={a.id} on={a.id === agent.id} title={a.name} onClick={() => props.onAgent(a.id)} />
-        ))}
+      <div className="setup-body">
+        <div className="choice-row">
+          {PRIMARY.map((a) => (
+            <Choice
+              key={a.id}
+              on={a.id === agent.id}
+              title={a.name}
+              onClick={() => {
+                setResult(undefined);
+                props.onAgent(a.id);
+              }}
+            />
+          ))}
+        </div>
+        {props.connected && !result ? (
+          <p className="setup-live ok" role="status">
+            ✓ {agent.name} is working with this Lookout.
+          </p>
+        ) : (
+          <ConnectAgent key={target} target={target} name={agent.name} result={result} onResult={setResult} />
+        )}
       </div>
-      <ConnectAgent key={target} target={target} name={agent.name} />
-      <StartAgent target={target} name={agent.name} />
-      <p className={props.connected ? 'setup-live ok' : 'setup-live'} role="status">
-        {props.connected
-          ? `Connected: ${agent.name} is working with ${BRAND.name}.`
-          : `Waiting for ${agent.name}: it shows here once it starts the trail.`}
-      </p>
+      <SetupFooter
+        left={
+          <Button variant="ghost" onClick={props.onBack}>
+            Back
+          </Button>
+        }
+        right={
+          <>
+            {!done && (
+              <Button variant="ghost" onClick={props.onNext}>
+                Skip for now
+              </Button>
+            )}
+            <Button variant={done ? 'primary' : 'default'} onClick={props.onNext}>
+              Next
+            </Button>
+          </>
+        }
+      />
     </>
   );
 }

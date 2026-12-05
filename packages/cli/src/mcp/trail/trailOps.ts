@@ -18,6 +18,7 @@ import { offerNext } from './offerNext';
 import { parallelView } from './parallel';
 import { adaptiveView } from './reroutes';
 import { requestSetting } from './settings';
+import { sourcesSummary } from './sources';
 import { ticketInfo } from './ticketInfo';
 import { trailView } from './views';
 
@@ -75,6 +76,7 @@ export async function resumeTrail(ctx: AgentContext, trailRef?: string) {
     ...current,
     ...offer.fields,
     discovery: briefView(ctx.root, snap),
+    sources: sourcesSummary(ctx, snap.map.id),
     yourClaim: mine ? ticketInfo(ctx.root, snap, mine, await ctx.decisions(snap.map.id)) : null,
     next: next ? ticketInfo(ctx.root, snap, next, await ctx.decisions(snap.map.id)) : null,
     ...(next ? {} : { nextReason: offer.reason }),

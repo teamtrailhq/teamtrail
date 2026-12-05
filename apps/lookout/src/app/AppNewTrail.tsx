@@ -13,7 +13,6 @@ export function AppNewTrail(props: {
     <NewTrailDialog
       seed={props.seed}
       onClose={props.onClose}
-      tracker={props.rt.adapter.label}
       onCreate={async (input) => {
         const map = await createTrail(props.rt.adapter, input);
         props.onCreated(map.id);

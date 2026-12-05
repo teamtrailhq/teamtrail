@@ -1,105 +1,53 @@
-import { TRAIL_TEXT_LIMITS, trailTextProblem } from '@teamtrail/core';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Panel } from '../../components/ui';
-import { assumptionLines } from '../../lib/assumptionLines';
-import { summaryLine } from '../../lib/markdown';
-import { AssumptionsField } from './AssumptionsField';
-import { DocField } from './DocField';
 import { NewTrailFooter } from './NewTrailFooter';
+import { TrailFields } from './TrailFields';
 import type { TrailSeed } from './trailSeed';
-
-type NewTrailInput = { title: string; destination: string; notes: string; assumptions: string[] };
+import { useCreateTrail } from './useCreateTrail';
+import { type NewTrailInput, useTrailDraft } from './useTrailDraft';
 
 /**
- * Starts a trail two ways: Create trail charts it here (with its discovery ticket) for any agent to pick up with
- * `/scout resume`, or the `/scout new` command lets Scout frame it in the agent's chat. Teamtrail never runs an agent
- * itself. The destination and notes can be whole markdown documents, typed, pasted or loaded from a file, so the
- * dialog is a large editor (full screen on a phone) whose fields scroll under a footer that stays in view.
+ * New trail: what it should deliver (a name and the goal), and everything it starts from: files (call transcripts,
+ * PRDs, slides) and links (Linear, GitHub). Create trail charts it here with its discovery ticket and keeps the
+ * sources with it; the agent that picks it up reads them all and writes the brief. Teamtrail never runs an agent
+ * itself. A large editor (full screen on a phone) whose fields scroll under a footer that stays in view.
  */
-export function NewTrailDialog({
-  seed,
-  onClose,
-  tracker,
-  onCreate,
-}: {
+export function NewTrailDialog(props: {
   /** Filled in to start with: the idea of a trail being started over. */
   seed?: TrailSeed;
   onClose: () => void;
-  tracker: string;
   onCreate: (input: NewTrailInput) => Promise<{ key: string; id: string }>;
 }) {
-  const [created, setCreated] = useState<{ key: string; id: string }>();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const [title, setTitle] = useState(seed?.title ?? '');
-  const [dest, setDest] = useState(seed?.destination ?? '');
-  const [notes, setNotes] = useState(seed?.notes ?? '');
-  const [assumptions, setAssumptions] = useState(seed?.assumptions.join('\n') ?? '');
-  const input: NewTrailInput = {
-    title: title.trim(),
-    destination: dest.trim(),
-    notes: notes.trim(),
-    assumptions: assumptionLines(assumptions),
-  };
-  const tooLong = trailTextProblem(input);
-  const idea = [input.title, summaryLine(input.destination)].filter(Boolean).join('. ').replace(/"/g, "'");
+  const { onClose } = props;
+  const draft = useTrailDraft(props.seed);
+  const run = useCreateTrail(draft, props.onCreate);
   // Typed text is never lost to a stray click or Escape: only Close leaves a dialog with something in it.
-  const typed = !created && !!(title.trim() || dest.trim() || notes.trim() || assumptions.trim());
-  const leave = () => {
-    if (!typed) onClose();
-  };
+  const typed = !run.made && draft.typed;
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && !typed && onClose();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [onClose, typed]);
-  const create = () => {
-    setBusy(true);
-    setError(undefined);
-    onCreate(input)
-      .then((m) => setCreated({ key: m.key, id: m.id }))
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setBusy(false));
-  };
   return (
-    <div className="scrim new-trail-scrim" onClick={leave}>
+    <div className="scrim new-trail-scrim" onClick={() => !typed && onClose()}>
       <Panel as="div" className="dialog new-trail" onClick={(e) => e.stopPropagation()}>
         <header>
-          <h2 className="t-heading caps">{seed ? 'Start over' : 'New trail'}</h2>
+          <h2 className="t-heading">{props.seed ? 'Start over' : 'What should this trail deliver?'}</h2>
+          <p className="t-body dim">
+            Bring what you have: the brief, specs, call notes, links. Your agent reads it all and writes a plan for you
+            to approve.
+          </p>
         </header>
         <div className="new-trail-body">
-          <div className="new-trail-col">
-            <label className="new-trail-title">
-              <span className="new-trail-label">Title</span>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
-            </label>
-            <DocField
-              className="doc-destination"
-              label="Destination"
-              hint="Markdown. Its first sentence is the one-line summary in the header."
-              value={dest}
-              onChange={setDest}
-              max={TRAIL_TEXT_LIMITS.destination}
-              placeholder="What is true when this trail is done?"
-            />
-            <AssumptionsField value={assumptions} onChange={setAssumptions} />
-          </div>
-          <DocField
-            className="doc-notes"
-            label="Notes"
-            hint="Optional. A spec, a design doc, links: markdown, typed or loaded."
-            value={notes}
-            onChange={setNotes}
-            max={TRAIL_TEXT_LIMITS.notes}
-          />
+          <TrailFields draft={draft} />
         </div>
         <NewTrailFooter
-          idea={idea}
-          tracker={tracker}
-          created={created}
-          error={error}
-          disabled={busy || !input.title || !input.destination || !!tooLong}
-          onCreate={create}
+          made={run.made}
+          error={run.error}
+          busy={run.busy}
+          disabled={run.busy || !draft.ready}
+          onCreate={run.create}
+          onRetry={run.again}
           onClose={onClose}
         />
       </Panel>

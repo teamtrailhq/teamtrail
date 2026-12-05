@@ -3,6 +3,7 @@ import path from 'node:path';
 import { AGENTS_DIR } from '../agents/agentLink';
 import { JOURNAL_DIR } from '../history/journalFile';
 import { REROUTES_DIR } from '../planning/reroute/rerouteStore';
+import { SOURCES_DIR } from '../sources/sourcesDir';
 import { EVIDENCE_DIR } from '../verification/evidenceStore';
 import { RUNS_DIR } from '../verification/runLock';
 
@@ -27,12 +28,12 @@ const SINGLE: [string, string][] = [
   [`${AGENTS_DIR}/criteria-proposals`, '.json'],
 ];
 /** The local-only folders of a trail: `<dir>/<trail>/…`. */
-const FOLDERS = [EVIDENCE_DIR, REROUTES_DIR];
+const FOLDERS = [EVIDENCE_DIR, REROUTES_DIR, SOURCES_DIR];
 /** The local-only files of a trail's tickets: `<dir>/<trail>--<ticket>.json`. */
 const PER_TICKET = [`${AGENTS_DIR}/leases`, `${AGENTS_DIR}/workspaces`, RUNS_DIR];
 
 /**
- * Whether this repo keeps local-only state under the trail id `mapId`: its journal, evidence, reroutes, which agent
+ * Whether this repo keeps local-only state under the trail id `mapId`: its journal, evidence, reroutes, sources, which agent
  * charted it, criteria proposals, leases, workspaces or check runs. A trail folder deleted by hand leaves all of
  * that behind as history; a new trail under the same name would take it over, so the name stays taken (the state is
  * never moved or deleted).

@@ -51,17 +51,22 @@
   height: 36px;
   font-size: 15px;
 }
-@media (min-width: 960px) {
-  .new-trail-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    column-gap: 28px;
-  }
-  .doc-notes textarea,
-  .doc-notes .doc-preview {
-    min-height: 420px;
-  }
+/* One column of fields, a comfortable line length, centred in the wide dialog. */
+.trail-fields {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-18);
+}
+.dialog.new-trail > header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+.dialog.new-trail > header p {
+  margin: 0;
 }
 
 /* One document field: label and tools (Load from file, Write / Preview), a one-line hint, the editor. */

@@ -3,6 +3,20 @@ import type { SettingsGroup } from './types';
 /** The Settings page's side nav: every section, grouped by whose setting it is. */
 export const SETTINGS_GROUPS: SettingsGroup[] = [
   {
+    id: 'basics',
+    blurb: 'What most projects set once',
+    label: 'Basics',
+    intro: 'What most projects set once. Everything else is under Advanced.',
+    sections: [],
+  },
+  {
+    id: 'advanced',
+    blurb: 'Fine control, for when you need it',
+    label: 'Advanced',
+    intro: 'Fine control for when you need it. The defaults work for most projects.',
+    sections: [],
+  },
+  {
     id: 'trail',
     blurb: 'How agents work on this trail and what proves work done',
     label: 'This trail',

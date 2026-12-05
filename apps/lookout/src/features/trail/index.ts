@@ -7,3 +7,8 @@ export { StartTrail } from './StartTrail';
 export { trailAgentsStatus } from './trailAgentsStatus';
 export { useTrailAgents, type TrailAgentsControl } from './useTrailAgents';
 export { ChecksNote } from './ChecksNote';
+export { TrailFields } from './TrailFields';
+export { useTrailDraft, type NewTrailInput, type TrailDraft } from './useTrailDraft';
+export { useCreateTrail, type MadeTrail } from './useCreateTrail';
+export { CreatedNote } from './CreatedNote';
+export { resumeCommand } from './resumeCommand';

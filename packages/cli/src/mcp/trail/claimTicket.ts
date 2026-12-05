@@ -33,6 +33,7 @@ import { sessionView } from './reporting';
 import { assertUnderReviewLimit } from './reviewLimit';
 import { assertModelMayReview, reviewModelNote } from './reviewModels';
 import { assertMayReview } from './reviews';
+import { sourcesSummary } from './sources';
 import { ticketInfo } from './ticketInfo';
 import { baselineView } from './verificationView';
 import { workspaceSetupView } from './workspaceSetupView';
@@ -95,6 +96,7 @@ export async function claimTicket(
     ...(await reviewModelNote(ctx, fresh, current)),
     session: sessionView(ctx),
     discovery: briefView(ctx.root, fresh),
+    sources: sourcesSummary(ctx, fresh.map.id),
     knowledge: delivered,
     ...commands,
     criteria: criteriaView(ctx.root, fresh, current, levelFor(ctx.root, fresh, t).info.level),

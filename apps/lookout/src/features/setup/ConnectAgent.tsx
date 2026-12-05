@@ -6,40 +6,46 @@ import { AgentCommand } from '../trail/AgentCommand';
 import { ConnectResultLine } from './ConnectResultLine';
 
 /**
- * Setup's first agent step: one click does what `teamtrail connect <agent>` does (lib/connectAgent.ts), with
- * Claude Code's sandbox as a checkbox, on unless unticked. The command stays one click away for anyone who'd rather
- * run it themselves.
+ * Setup step 2's one action: Connect does what `teamtrail connect <agent>` does (lib/connectAgent.ts). Under Options,
+ * Claude Code's sandbox (on unless unticked) and the command for anyone who'd rather run it themselves.
  */
-export function ConnectAgent(props: { target: 'claude' | 'codex'; name: string }) {
+export function ConnectAgent(props: {
+  target: 'claude' | 'codex';
+  name: string;
+  result?: ConnectResult;
+  onResult: (r: ConnectResult) => void;
+}) {
   const [sandbox, setSandbox] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<ConnectResult>();
+  const done = props.result?.kind === 'registered';
   const connect = async () => {
     setBusy(true);
-    setResult(await connectAgent({ agent: props.target, sandbox }));
+    props.onResult(await connectAgent({ agent: props.target, sandbox }));
     setBusy(false);
   };
   return (
     <div className="setup-connect">
-      <div className="setup-places">
-        <Button variant={result?.kind === 'registered' ? 'default' : 'primary'} disabled={busy} onClick={connect}>
-          {busy ? 'Connecting…' : `Connect ${props.name}`}
-        </Button>
-        {props.target === 'claude' && (
-          <label className="setup-check">
-            <input type="checkbox" checked={sandbox} onChange={(e) => setSandbox(e.target.checked)} />
-            Turn on Claude Code’s sandbox here
-          </label>
-        )}
-      </div>
-      {props.target === 'claude' && (
-        <p className="t-meta">The sandbox keeps Claude Code’s shell commands out of {BRAND.name}’s own settings.</p>
+      {props.result && <ConnectResultLine result={props.result} target={props.target} name={props.name} />}
+      {!done && (
+        <>
+          <Button variant="primary" className="setup-big" disabled={busy} onClick={() => void connect()}>
+            {busy ? 'Connecting…' : `Connect ${props.name}`}
+          </Button>
+          <Disclosure label="Options" hideLabel="Hide options">
+            {props.target === 'claude' && (
+              <label className="setup-check">
+                <input type="checkbox" checked={sandbox} onChange={(e) => setSandbox(e.target.checked)} />
+                <span>
+                  Turn on Claude Code’s sandbox
+                  <span className="t-meta"> Its shell commands can’t read {BRAND.name}’s own settings.</span>
+                </span>
+              </label>
+            )}
+            <p className="t-meta">Or run it yourself in this repo’s folder:</p>
+            <AgentCommand command={`npx ${BRAND.slug} connect ${props.target}`} />
+          </Disclosure>
+        </>
       )}
-      {result && <ConnectResultLine result={result} target={props.target} name={props.name} />}
-      <Disclosure label="Run it yourself">
-        <p className="t-meta">In a terminal in this repo’s folder:</p>
-        <AgentCommand command={`npx ${BRAND.slug} connect ${props.target}`} />
-      </Disclosure>
     </div>
   );
 }

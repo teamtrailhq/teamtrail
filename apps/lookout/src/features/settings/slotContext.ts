@@ -16,3 +16,6 @@ export const SlotContext = createContext<{
   mark: (journaled: boolean) => void;
   nested: boolean;
 }>({ mark: () => undefined, nested: false });
+
+/** Set while one section is shown on its own (from Basics or Advanced): every other slot renders nothing. */
+export const OnlySection = createContext<SettingsSectionId | undefined>(undefined);

@@ -1,0 +1,76 @@
+/* A trail's sources (features/sources/): the dropzone, the link field and the list of files and links. */
+.src-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+}
+.src-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.src-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: 22px var(--sp-18);
+  border: 1px dashed var(--line2);
+  background: var(--sunken);
+  text-align: center;
+}
+.src-drop.over {
+  border-color: var(--accent);
+}
+.src-drop .t-body {
+  color: var(--text-hi);
+}
+.src-drop .d-more {
+  font: inherit;
+}
+.src-link {
+  display: flex;
+  gap: var(--sp-8);
+}
+.src-link input {
+  flex: 1;
+  min-width: 0;
+}
+.src-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line2);
+}
+.src-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+  padding: var(--sp-10) 14px;
+  border-top: 1px solid var(--line);
+}
+.src-row:first-child {
+  border-top: 0;
+}
+.src-tag {
+  min-width: 42px;
+  padding: var(--sp-4) var(--sp-6);
+  border: 1px solid var(--line2);
+  color: var(--dim);
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.src-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.src-title {
+  color: var(--text-hi);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

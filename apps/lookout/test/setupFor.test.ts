@@ -24,8 +24,8 @@ describe('setup kept per project', () => {
   });
 
   it("takes 0.86.0's single step for a project with no record, and clears it on the first move", () => {
-    expect(setupStepFor({ setupStep: 'branches' }, 'abc123')).toBe('branches');
-    expect(setupPatch({}, 'abc123', 'slack').setupStep).toBeUndefined();
+    expect(setupStepFor({ setupStep: 'branches' }, 'abc123')).toBe('agent');
+    expect(setupPatch({}, 'abc123', 'trail').setupStep).toBeUndefined();
   });
 
   it('reads a step another version saved as the first', () => {

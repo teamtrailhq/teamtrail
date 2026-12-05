@@ -38,6 +38,7 @@ export function MapSections({
     { id: 'oos', label: 'Out of scope', n: s?.outOfScope.length },
     { id: 'destination', label: 'Destination' },
     { id: 'notes', label: 'Notes' },
+    { id: 'sources', label: 'Sources' },
     { id: 'report', label: 'Report' },
   ];
   const body = snap ? (

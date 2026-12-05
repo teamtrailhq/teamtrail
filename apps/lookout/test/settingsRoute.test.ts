@@ -46,8 +46,8 @@ describe('Settings routes', () => {
   });
 
   it('shows the first group on wide and laptop screens, and the list of groups on a phone, until one is picked', () => {
-    expect(shownGroup({}, 'wide')?.id).toBe('trail');
-    expect(shownGroup({}, 'laptop')?.id).toBe('trail');
+    expect(shownGroup({}, 'wide')?.id).toBe('basics');
+    expect(shownGroup({}, 'laptop')?.id).toBe('basics');
     expect(shownGroup({}, 'mobile')).toBeUndefined();
     expect(shownGroup({ group: 'you' }, 'mobile')?.id).toBe('you');
   });
