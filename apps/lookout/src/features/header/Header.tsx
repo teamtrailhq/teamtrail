@@ -10,12 +10,13 @@ import {
 import type { ReactNode } from 'react';
 import { Panel, ScoutMark, Label, Readout, Button, Wordmark } from '../../components/ui';
 import { type BriefingStatus, useNow } from '../../hooks';
-import { hms, tokens, usd } from '../../lib';
+import { hms } from '../../lib';
 import { managedSignIn } from '../../lib/managedSignIn';
 import { summaryLine } from '../../lib/markdown';
 import { PrSyncIndicator } from '../pr-sync';
 import { HeaderTools } from './HeaderTools';
 import { RunAgentsButton } from './RunAgentsButton';
+import { SpendReadout } from './SpendReadout';
 import { TrackerChip } from './TrackerChip';
 import { TrailSwitcher } from './TrailSwitcher';
 import type { PhoneFocus } from './types';
@@ -101,14 +102,10 @@ export function Header(props: {
               title="Trail elapsed time, since it was charted"
             />
             {u && u.costUsd + u.inputTokens + u.outputTokens > 0 && (
-              <Readout
-                className="spend"
-                label="Spent"
-                value={`${usd(u.costUsd)} · ${tokens(u.inputTokens + u.outputTokens)} tok`}
-                title={[
-                  'Model spend and tokens for this trail, across every session',
-                  ...trailUsageSources(props.activity, map.id).map((x) => USAGE_SOURCE[x].text),
-                ].join('\n')}
+              <SpendReadout
+                usage={u}
+                mapId={map.id}
+                sources={trailUsageSources(props.activity, map.id).map((x) => USAGE_SOURCE[x].text)}
               />
             )}
           </span>

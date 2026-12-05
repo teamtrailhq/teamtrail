@@ -70,9 +70,34 @@ function screenedInstalls(input: ReadinessInput, said: Set<string>): ReadinessFi
 }
 
 /**
+ * An install root that is installed in the checkout (or can't be told) but that no approved setup step installs,
+ * while approved checks run in it: checks on main and a trail's combined run use a worktree Teamtrail prepares, where
+ * nothing is installed but by setup steps, so they couldn't run there. Offers the frozen install as that step.
+ */
+function noSetupStep(input: ReadinessInput, unit: RepoUnit): ReadinessFinding | undefined {
+  if (!unit.install || unit.memberOf !== undefined || setupFor(input, unit)) return undefined;
+  const checks = checksIn(input, unit);
+  const spec = { run: unit.install, cwd: unit.dir };
+  if (!checks.length || setupProblem(spec)) return undefined;
+  const where = folderLabel(unit.dir);
+  return {
+    id: `setup:${unit.dir}`,
+    kind: 'install',
+    unit: unit.dir,
+    level: 'warns',
+    text: `Checks on main can't install ${where}: no setup step installs it in the worktree they run in`,
+    why: `checks on main and a trail's combined run use a fresh worktree; ${unit.install.join(' ')} runs there only as a setup step`,
+    howTo: [],
+    checks,
+    fix: { kind: 'add-setup', name: setupStepName(unit.dir, Object.keys(input.config?.setup ?? {})), ...spec },
+  };
+}
+
+/**
  * Install roots whose dependency folder isn't in the checkout (local only, probeLocal.ts), with the frozen install to
  * copy and, when no approved setup step installs them, that step to add. Teamtrail never installs into the person's
- * own checkout: a setup step runs only in the worktrees it prepares. A check screening says isn't installed is folded in.
+ * own checkout: a setup step runs only in the worktrees it prepares. A check screening says isn't installed is folded in,
+ * and so are installed roots no setup step installs for checks on main (noSetupStep).
  */
 export function installFindings(input: ReadinessInput): ReadinessFinding[] {
   const probes = input.probes;
@@ -80,5 +105,7 @@ export function installFindings(input: ReadinessInput): ReadinessFinding[] {
   const units = input.profile.units.filter((u) => probes.installed[u.dir] === false);
   const found = units.map((u) => notInstalled(input, u));
   const said = new Set(found.flatMap((f) => f.checks ?? []));
-  return [...found, ...screenedInstalls(input, said)];
+  const installed = input.profile.units.filter((u) => probes.installed[u.dir] !== false);
+  const steps = installed.flatMap((u) => noSetupStep(input, u) ?? []);
+  return [...found, ...screenedInstalls(input, said), ...steps];
 }

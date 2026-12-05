@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui';
 import type { AgentRun } from '../../lib/agentRuns';
+import { runBilling } from '../../lib/billingNote';
+import { shortModel } from '../../lib/shortModel';
 import type { AgentRunsControl } from './useAgentRuns';
 
 const LEAD: Record<AgentRun['state'], string> = {
@@ -11,8 +13,14 @@ const LEAD: Record<AgentRun['state'], string> = {
   failed: 'The agent stopped with an error',
 };
 
+/** The model and how it's paid for, once Claude Code said so: "Opus 5.5 · on your plan". */
+function about(run: AgentRun) {
+  const bits = [run.model && shortModel(run.model), runBilling(run)?.tag].filter(Boolean);
+  return bits.length ? `${bits.join(' · ')} · ` : '';
+}
+
 function detail(run: AgentRun) {
-  if (run.state === 'running') return run.last ?? 'Claude Code is starting on the trail.';
+  if (run.state === 'running') return about(run) + (run.last ?? 'Claude Code is starting on the trail.');
   if (run.state === 'failed')
     return `${run.last ?? `Exit code ${run.exitCode ?? '?'}`} · Output: .teamtrail/${run.log}`;
   return run.last ?? '';
@@ -32,7 +40,7 @@ export function AgentRunBanner({ runs, trail }: { runs: AgentRunsControl; trail?
     <div className={`map-banner agent-run-banner ${edge}`} role="status">
       <span className="mb-text">
         <span className="mb-lead">{LEAD[run.state]}</span>
-        <span className="t-meta" title={run.last}>
+        <span className="t-meta" title={[runBilling(run)?.text, run.last].filter(Boolean).join('\n')}>
           {runs.error ?? detail(run)}
         </span>
       </span>

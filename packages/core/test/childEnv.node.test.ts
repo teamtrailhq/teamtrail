@@ -104,7 +104,8 @@ test('a check command sees none of the secrets, and a failed check says what was
     repoRoot,
     logDir: path.join(repoRoot, '.teamtrail', 'logs'),
     logRel: 'logs',
-    env: { ...process.env, ...SECRETS },
+    // only the secrets beside PATH and HOME: a shell with many variables would push them past the names the log lists
+    env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...SECRETS },
   };
   const print = `const seen = ${JSON.stringify(Object.keys(SECRETS))}.filter((k) => process.env[k] !== undefined); console.log('seen:' + seen.join(','));`;
   const spec = (code: string): CheckSpec => ({ run: [process.execPath, '-e', code], timeoutSec: 30 });

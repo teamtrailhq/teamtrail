@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { DISCOVERY_TYPES } from '../discovery/brief';
 import { mainChecksPlan } from '../mainChecks/mainChecksPlan';
 import type { MainRunEnv } from '../mainChecks/startMainRun';
 import type { TicketMerge, TrailChecksView } from '../model/trailChecks';
@@ -12,11 +13,17 @@ import { trailRunKey } from './trailRunKey';
 import { latestTrailRun } from './trailRunStore';
 import { trailTogether } from './trailTogether';
 
-/** Every ticket in scope (not ruled out) is closed. */
+/**
+ * Every ticket in scope (not ruled out) is closed, and not all of them are research behind the brief: a trail whose
+ * discovery just closed has no plan charted yet, and research changes no code there is to check together (trailDone.ts
+ * holds such a trail not done too).
+ */
 function doneness(tickets: Ticket[]) {
   const inScope = tickets.filter((t) => !(t.state === 'closed' && t.closeReason === 'not_planned'));
   const open = inScope.filter((t) => t.state === 'open').length;
   if (!inScope.length) return { done: false, reason: 'No tickets in scope yet.' };
+  if (inScope.every((t) => t.type && DISCOVERY_TYPES.includes(t.type)))
+    return { done: false, reason: 'Runs once the plan’s work is done: only research so far.' };
   if (open) return { done: false, reason: `Runs once every ticket is done: ${open} still open.` };
   return { done: true, reason: '' };
 }

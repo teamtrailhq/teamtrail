@@ -6,7 +6,7 @@ import { crossSite, type BridgeContext, type BridgePlugin, type BridgePluginFact
 import { findProgram } from '@teamtrail/core/node';
 import { agentsSetUp } from '../connectAgent/agentsSetUp';
 import { AgentRuns } from './agentRuns';
-import { claudeRun, type RunCommand } from './runCommand';
+import { claudeRun, isRunModel, RUN_MODELS, type RunCommand, type RunModel } from './runCommand';
 
 export const START_AGENT_PATH = '/start-agent';
 
@@ -22,7 +22,7 @@ const json = (res: ServerResponse, status: number, v: unknown) => {
   res.end(JSON.stringify(v));
 };
 
-async function bodyOf(req: IncomingMessage): Promise<{ trail?: unknown; stop?: unknown }> {
+async function bodyOf(req: IncomingMessage): Promise<{ trail?: unknown; stop?: unknown; model?: unknown }> {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
   try {
@@ -43,13 +43,14 @@ export function whyNotStart(o: { cwd: string; root: string; checksReady: (root: 
 
 /**
  * Start the trail: `POST /start-agent { trail }` runs Claude Code in this repo on the trail, in the background
- * (agentRuns.ts), and the person follows it in the Lookout; `{ stop: <run id> }` stops one. `GET` lists the runs and
+ * (agentRuns.ts), on the `model` the person picked (else Claude Code's default), and the person follows it in the
+ * Lookout; `{ stop: <run id> }` stops one. `GET` lists the runs and
  * whether a trail can start here. Only for a trail in this tracker folder, once the checks are approved here and
  * Claude Code is set up for the repo. This machine only (core's thisMachineRoutes.ts).
  */
 export function startAgentPlugin(o: {
   cwd: string;
-  command?: (trail: string) => RunCommand;
+  command?: (trail: string, model?: RunModel) => RunCommand;
   checksReady?: (root: string) => boolean;
 }): BridgePluginFactory {
   const command = o.command ?? claudeRun;
@@ -58,17 +59,20 @@ export function startAgentPlugin(o: {
     const runs = new AgentRuns({ cwd: o.cwd, root: ctx.root, command });
     const view = () => ({
       available: canRun(command('x').file),
+      models: RUN_MODELS,
       blocked: whyNotStart({ cwd: o.cwd, root: ctx.root, checksReady }),
       runs: runs.list(),
     });
-    const start = (res: ServerResponse, trail: unknown) => {
+    const start = (res: ServerResponse, trail: unknown, model: unknown) => {
+      if (model !== undefined && !isRunModel(model)) return json(res, 400, { error: 'unknown model' });
+      const picked = isRunModel(model) ? model : undefined;
       if (typeof trail !== 'string' || !TRAIL.test(trail) || !fs.existsSync(path.join(ctx.root, trail, 'map.md')))
         return json(res, 404, { error: 'no such trail' });
       const blocked = whyNotStart({ cwd: o.cwd, root: ctx.root, checksReady });
       if (blocked) return json(res, 409, { error: blocked });
       const on = runs.running(trail);
       if (on) return json(res, 200, { run: on, already: true });
-      json(res, 200, { run: runs.start(trail) });
+      json(res, 200, { run: runs.start(trail, picked) });
     };
     const handle = async (req: IncomingMessage, res: ServerResponse, url: URL) => {
       if (url.pathname !== START_AGENT_PATH) return false;
@@ -76,7 +80,7 @@ export function startAgentPlugin(o: {
       if (req.method === 'GET') return (json(res, 200, view()), true);
       if (req.method !== 'POST') return (json(res, 405, { error: 'method not allowed' }), true);
       const body = await bodyOf(req);
-      if (body.stop === undefined) return (start(res, body.trail), true);
+      if (body.stop === undefined) return (start(res, body.trail, body.model), true);
       if (typeof body.stop !== 'string' || !RUN_ID.test(body.stop))
         return (json(res, 404, { error: 'no such run' }), true);
       if (runs.stop(body.stop)) return (json(res, 200, { stopping: true }), true);

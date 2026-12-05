@@ -26,6 +26,15 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.92.0',
+    date: '2026-12-05',
+    items: [
+      'Pick the model Start the trail runs Claude Code on: its default, Opus, Sonnet or Haiku',
+      'Spend says whether it is a bill: on your Claude plan, on an API key, or an estimate',
+      'Setup adds the install step checks on main need, after your checks; a trail’s final checks wait for its real work',
+    ],
+  },
+  {
     version: '0.91.1',
     date: '2026-12-05',
     items: ['Setup opens again in a repo you started over in, after deleting its .teamtrail folder'],
@@ -170,20 +179,6 @@ export const RELEASES: Release[] = [
     date: '2026-12-02',
     items: [
       'When review sends work back on three tickets in the same folder, Needs you suggests a diff rule there, prefilled, so the next agent hears it before review does',
-    ],
-  },
-  {
-    version: '0.75.0',
-    date: '2026-12-02',
-    items: [
-      'Repo readiness notes a package whose tests are checked but not its lint or type check, with its own command as the check to add in one click',
-    ],
-  },
-  {
-    version: '0.74.0',
-    date: '2026-12-02',
-    items: [
-      'The check guard holds a pass when the work added lint or type suppressions (eslint-disable, @ts-ignore, # noqa, //nolint, #[allow] and the like): a check told to look away passed for the wrong reason',
     ],
   },
   ...NEAR_RELEASES,

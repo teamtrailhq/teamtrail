@@ -266,3 +266,17 @@ test('a runner whose server holds no checkout names no commit, even when main he
   assert.deepEqual(jobs[0].contains, [run.merges[0].commit], 'the runner still says which merges it holds');
   assert.equal(run.commit, 'f'.repeat(40));
 });
+
+test('a trail whose only done ticket is its discovery research starts no run together', async () => {
+  const charted = await chartMap(adapter, {
+    title: 'Discovery only',
+    sections: SECTIONS,
+    verification: 'checks',
+    tickets: [{ ref: 'd', title: 'Discovery brief', type: 'research', body: '' }],
+  });
+  const mapId = charted.map.id;
+  await adapter.close(mapId, charted.tickets[0].id, 'completed');
+  const view = await readTrailChecks(env(), await adapter.loadMap(mapId), { trigger: 'Teamtrail' });
+  assert.notEqual(view.state.kind, 'running');
+  assert.equal(latestTrailRun(root, mapId), undefined);
+});

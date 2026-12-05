@@ -79,7 +79,13 @@ export function useDiscoveryUi(snap: MapSnapshot | undefined, runs: AgentRunsCon
         start={startCommand(snap, runs)}
         run={
           runs.available && mapId && agentOf() === 'claude'
-            ? { busy: runs.busy, blocked: runs.blocked, error: runs.error, start: () => void runs.start(mapId) }
+            ? {
+                busy: runs.busy,
+                blocked: runs.blocked,
+                error: runs.error,
+                models: runs.models,
+                start: () => void runs.start(mapId),
+              }
             : undefined
         }
       />
