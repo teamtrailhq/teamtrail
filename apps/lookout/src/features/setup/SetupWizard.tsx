@@ -7,6 +7,7 @@ import { ChecksPick } from './ChecksPick';
 import { SetupStepper } from './SetupStepper';
 import { SETUP_STEPS, type SetupStep, stepAfter, stepBefore } from './setupSteps';
 import { TrailStep } from './TrailStep';
+import { useAgentsSetUp } from './useAgentsSetUp';
 import { useSetupDone } from './useSetupDone';
 
 export interface SetupWizardProps {
@@ -46,16 +47,27 @@ const HEADS: Record<SetupStep, [string, string]> = {
  */
 export function SetupWizard(props: SetupWizardProps) {
   const { step, go } = props;
-  const done = useSetupDone({ connected: props.connected, hasTrail: props.hasTrail });
   const agent = AGENT_INTEGRATIONS.find((a) => a.id === props.agent && a.status === 'primary');
   const name = agent?.name ?? 'Claude Code';
   const target = agent?.id === 'codex' ? 'codex' : 'claude';
+  // set up by an earlier Connect, here or in a terminal, even while no session of it runs now
+  const agents = useAgentsSetUp();
+  const setUp = agents.setUp?.[target] === true;
+  const done = useSetupDone({ connected: props.connected || setUp, hasTrail: props.hasTrail });
   const next = () => go(stepAfter(step));
   const back = () => go(stepBefore(step) ?? step);
   const body: Record<SetupStep, ReactNode> = {
     checks: <ChecksPick onNext={next} onSkip={next} />,
     agent: (
-      <AgentStep agent={props.agent} onAgent={props.onAgent} connected={props.connected} onBack={back} onNext={next} />
+      <AgentStep
+        agent={props.agent}
+        onAgent={props.onAgent}
+        connected={props.connected}
+        setUp={setUp}
+        onConnected={agents.refresh}
+        onBack={back}
+        onNext={next}
+      />
     ),
     trail: (
       <TrailStep

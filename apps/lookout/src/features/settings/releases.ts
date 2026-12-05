@@ -25,6 +25,15 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.89.2',
+    date: '2026-12-05',
+    items: [
+      'Setup remembers your agent: once Claude Code or Codex is connected for the repo, its step stays ticked',
+      'While no agent is on a new trail, the map says so and shows the command that starts one',
+      'Setup’s buttons line up at one height',
+    ],
+  },
+  {
     version: '0.89.1',
     date: '2026-12-05',
     items: [

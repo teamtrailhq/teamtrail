@@ -2,6 +2,7 @@ import { AGENT_INTEGRATIONS } from '@teamtrail/core';
 import { useState } from 'react';
 import { Button, Choice } from '../../components/ui';
 import type { ConnectResult } from '../../lib/connectAgent';
+import { AgentReady } from './AgentReady';
 import { ConnectAgent } from './ConnectAgent';
 import { SetupFooter } from './SetupFooter';
 
@@ -15,13 +16,21 @@ export function AgentStep(props: {
   agent: string;
   onAgent: (id: string) => void;
   connected: boolean;
+  /** Connect already set this agent up for the repo (useAgentsSetUp.ts), whether or not it runs now. */
+  setUp: boolean;
+  onConnected: () => void;
   onBack: () => void;
   onNext: () => void;
 }) {
   const agent = PRIMARY.find((a) => a.id === props.agent) ?? PRIMARY[0];
   const target = agent.id === 'codex' ? 'codex' : 'claude';
   const [result, setResult] = useState<ConnectResult>();
-  const done = props.connected || result?.kind === 'registered';
+  const [again, setAgain] = useState(false);
+  const done = props.connected || props.setUp || result?.kind === 'registered';
+  const onResult = (r: ConnectResult) => {
+    setResult(r);
+    if (r.kind === 'registered') props.onConnected();
+  };
   return (
     <>
       <div className="setup-body">
@@ -38,12 +47,10 @@ export function AgentStep(props: {
             />
           ))}
         </div>
-        {props.connected && !result ? (
-          <p className="setup-live ok" role="status">
-            ✓ {agent.name} is working with this Lookout.
-          </p>
+        {!result && !again && (props.connected || props.setUp) ? (
+          <AgentReady name={agent.name} connected={props.connected} onAgain={() => setAgain(true)} />
         ) : (
-          <ConnectAgent key={target} target={target} name={agent.name} result={result} onResult={setResult} />
+          <ConnectAgent key={target} target={target} name={agent.name} result={result} onResult={onResult} />
         )}
       </div>
       <SetupFooter

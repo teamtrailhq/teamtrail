@@ -73,7 +73,19 @@ it('passes on why registering failed', async () => {
 it('refuses another agent, another method and a cross-site page, running nothing', async () => {
   const s = await serve();
   expect((await s.post({ agent: 'cursor' })).status).toBe(400);
-  expect((await fetch(`http://127.0.0.1:${s.port}/connect-agent`)).status).toBe(405);
+  const put = await fetch(`http://127.0.0.1:${s.port}/connect-agent`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  expect(put.status).toBe(405);
   expect((await s.post({ agent: 'claude' }, { Origin: 'https://evil.example' })).status).toBe(403);
+  expect(s.calls).toEqual([]);
+});
+
+it('says which agents are set up here, so setup remembers a Connect made earlier', async () => {
+  const s = await serve();
+  const r = await fetch(`http://127.0.0.1:${s.port}/connect-agent`);
+  expect(r.status).toBe(200);
+  expect(Object.keys((await r.json()) as object).sort()).toEqual(['claude', 'codex']);
   expect(s.calls).toEqual([]);
 });

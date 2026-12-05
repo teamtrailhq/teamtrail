@@ -128,9 +128,11 @@
 .setup-foot-left,
 .setup-foot-right {
   display: flex;
+  align-items: center;
   gap: var(--sp-8);
 }
-.setup-foot .btn.primary,
+/* Every button in a footer is one height, so Back, the way past and the primary line up. */
+.setup-foot .btn,
 .btn.setup-big {
   height: 40px;
   padding: 0 var(--sp-18);
@@ -210,4 +212,11 @@
   display: flex;
   align-items: center;
   gap: var(--sp-10);
+}
+/* The agent step once it is set up: what is true, and Connect again beside it. */
+.setup-ready {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
 }
