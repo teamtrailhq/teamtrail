@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Button, Loading } from '../../components/ui';
 import { FindingList, useReadiness } from '../readiness';
 import { CheckChoiceRow } from './CheckChoiceRow';
+import { addInstallSteps, type InstallOffer, loadInstallOffer } from './installOffer';
+import { InstallStepOffer } from './InstallStepOffer';
 import { OwnCheckAdd } from './OwnCheckAdd';
 import { saveChecks } from './saveChecks';
 import { SetupFooter } from './SetupFooter';
@@ -11,8 +13,8 @@ const SHOWN = 3;
 
 /**
  * Setup step 1, what must pass: the usual checks ticked (tests, lint, types), the rest the repo runs under Also in
- * your repo, three at a time, and Add your own. Use these N checks saves and approves exactly the ticked ones; Skip
- * leaves the checks as they are. What else stops checks running here (a program missing) shows under it.
+ * your repo, three at a time, and Add your own. Use these N checks saves and approves exactly the ticked ones, then
+ * offers the install steps checks on main need (InstallStepOffer.tsx); Skip leaves the checks as they are. What else stops checks running here (a program missing) shows under it.
  */
 export function ChecksPick(props: { onNext: () => void; onSkip: () => void }) {
   const c = useCheckChoices();
@@ -20,20 +22,37 @@ export function ChecksPick(props: { onNext: () => void; onSkip: () => void }) {
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [offer, setOffer] = useState<InstallOffer>();
   if (c.loading) return <Loading label="Reading the repo…" />;
   const recommended = c.choices.filter((x) => x.recommended);
   const others = c.choices.filter((x) => !x.recommended);
   const shown = more ? others : others.slice(0, SHOWN);
   const count = c.choices.filter((x) => x.on).length;
   const other = (readiness.view?.readiness.findings ?? []).filter((f) => f.level === 'blocks' && f.kind !== 'checks');
+  // then the install steps checks on main need, shown before they are added (InstallStepOffer)
   const use = async () => {
-    if (!c.changed) return props.onNext();
     setBusy(true);
-    const refused = await saveChecks({ choices: c.choices, base: c.base });
+    const refused = c.changed ? await saveChecks({ choices: c.choices, base: c.base }) : undefined;
+    if (refused) {
+      setBusy(false);
+      return setError(refused);
+    }
+    const next = count > 0 ? await loadInstallOffer() : undefined;
+    setBusy(false);
+    if (next) return setOffer(next);
+    props.onNext();
+  };
+  const add = async (o: InstallOffer) => {
+    setBusy(true);
+    const refused = await addInstallSteps(o);
     setBusy(false);
     if (refused) return setError(refused);
     props.onNext();
   };
+  if (offer)
+    return (
+      <InstallStepOffer offer={offer} busy={busy} error={error} onAdd={() => void add(offer)} onSkip={props.onNext} />
+    );
   return (
     <>
       <div className="setup-body">

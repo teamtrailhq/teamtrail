@@ -20,7 +20,9 @@ afterEach(() => {
 const AGENT = `
 const fs = require('node:fs');
 const trail = process.argv[1];
-fs.writeFileSync('started.json', JSON.stringify({ cwd: process.cwd(), trail }));
+const model = process.argv[2];
+fs.writeFileSync('started.json', JSON.stringify({ cwd: process.cwd(), trail, ...(model ? { model } : {}) }));
+console.log(JSON.stringify({ type: 'system', subtype: 'init', model: 'claude-' + (model || 'opus') + '-5-5', apiKeySource: 'none' }));
 console.log(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'Reading the goal of ' + trail }] } }));
 if (trail === 'quick') process.exit(0);
 if (trail === 'broken') { console.error('boom'); process.exit(3); }
@@ -41,7 +43,7 @@ async function serve(o: { claude?: boolean; checks?: boolean } = {}) {
   }
   const plugin = startAgentPlugin({
     cwd: repo,
-    command: (trail) => ({ file: process.execPath, args: ['-e', AGENT, trail] }),
+    command: (trail, model) => ({ file: process.execPath, args: ['-e', AGENT, trail, ...(model ? [model] : [])] }),
     checksReady: () => o.checks !== false,
   })({ root, active: async () => undefined as never, url: () => undefined });
   const server = http.createServer((req, res) => {
@@ -68,7 +70,17 @@ async function serve(o: { claude?: boolean; checks?: boolean } = {}) {
     (await (await fetch(url)).json()) as {
       available: boolean;
       blocked?: string;
-      runs: { id: string; trail: string; state: string; last?: string; log: string; exitCode?: number }[];
+      models: string[];
+      runs: {
+        id: string;
+        trail: string;
+        state: string;
+        last?: string;
+        log: string;
+        exitCode?: number;
+        model?: string;
+        billing?: string;
+      }[];
     };
   /** Waits for the trail's latest run to reach `state`, reading the route as the page does. */
   const until = async (trail: string, state: string) => {
@@ -92,6 +104,8 @@ it('runs the agent in the repo on the trail in the background, shows its words, 
     trail: 'data-export',
   });
   expect(run.last).toBe('Reading the goal of data-export');
+  // what Claude Code said when it started: its model, and signed in with a plan (no API key)
+  expect(run).toMatchObject({ model: 'claude-opus-5-5', billing: 'plan' });
   // one agent per trail: a second click shows the one at work
   expect(await (await s.post({ trail: 'data-export' })).json()).toMatchObject({ already: true, run: { id: run.id } });
   expect((await s.post({ stop: run.id })).status).toBe(200);
@@ -100,6 +114,15 @@ it('runs the agent in the repo on the trail in the background, shows its words, 
   // its output is kept local-only, out of git
   expect(fs.readFileSync(path.join(s.root, run.log), 'utf8')).toContain('Reading the goal');
   expect(fs.readFileSync(path.join(s.root, '.agents', '.gitignore'), 'utf8')).toBe('*\n');
+});
+
+it('runs on the model the person picked, and only one Claude Code knows', async () => {
+  const s = await serve();
+  expect((await s.get()).models).toEqual(['opus', 'sonnet', 'haiku']);
+  expect((await s.post({ trail: 'quick', model: 'claude-opus-4; rm -rf ~' })).status).toBe(400);
+  expect((await s.post({ trail: 'quick', model: 'sonnet' })).status).toBe(200);
+  expect(await s.until('quick', 'finished')).toMatchObject({ model: 'claude-sonnet-5-5' });
+  expect(JSON.parse(fs.readFileSync(path.join(s.repo, 'started.json'), 'utf8'))).toMatchObject({ model: 'sonnet' });
 });
 
 it('says how a run ended: finished, or failed with its exit code', async () => {
@@ -133,6 +156,10 @@ it('refuses a trail that is not one, a run that is not one, and a cross-site pag
   expect((await s.post({ trail: 'data-export' }, { Origin: 'https://evil.example' })).status).toBe(403);
   expect((await s.get()).available).toBe(true);
   expect((await s.get()).runs).toEqual([]);
+});
+
+it('passes the picked model to Claude Code as --model', () => {
+  expect(claudeRun('data-export', 'haiku').args.slice(-2)).toEqual(['--model', 'haiku']);
 });
 
 it('runs Claude Code headless on /scout resume, in auto mode, refusing what would wait for a prompt', () => {

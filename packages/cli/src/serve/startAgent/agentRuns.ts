@@ -3,8 +3,8 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ensureLocalDir } from '@teamtrail/core/bridge';
-import { lastText } from './lastText';
-import type { RunCommand } from './runCommand';
+import { lastText, runStart } from './lastText';
+import type { RunCommand, RunModel } from './runCommand';
 
 /** One agent the Lookout started in the background, as the page shows it. */
 export interface AgentRunView {
@@ -19,6 +19,10 @@ export interface AgentRunView {
   last?: string;
   /** Where its full output is kept, relative to the tracker folder. */
   log: string;
+  /** The model it runs on, once Claude Code said so. */
+  model?: string;
+  /** How it is paid for, once Claude Code said so: a Claude plan (spend is an estimate) or an API key. */
+  billing?: 'plan' | 'api';
 }
 
 interface Run extends AgentRunView {
@@ -37,7 +41,7 @@ const KILL_AFTER_MS = 5000;
 export class AgentRuns {
   private runs: Run[] = [];
 
-  constructor(private o: { cwd: string; root: string; command: (trail: string) => RunCommand }) {}
+  constructor(private o: { cwd: string; root: string; command: (trail: string, model?: RunModel) => RunCommand }) {}
 
   list(): AgentRunView[] {
     return this.runs.map(({ child: _c, stopAsked: _s, ...view }) => view);
@@ -47,7 +51,7 @@ export class AgentRuns {
     return this.runs.find((r) => r.trail === trail && (r.state === 'running' || r.state === 'stopping'));
   }
 
-  start(trail: string): AgentRunView {
+  start(trail: string, model?: RunModel): AgentRunView {
     const id = `${trail}-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`;
     const dir = path.join(this.o.root, '.agents', 'agent-runs');
     ensureLocalDir(path.join(this.o.root, '.agents'));
@@ -55,7 +59,7 @@ export class AgentRuns {
     const log = path.join('.agents', 'agent-runs', `${id}.log`);
     const out = fs.openSync(path.join(this.o.root, log), 'a');
     const run: Run = { id, trail, state: 'running', startedAt: new Date().toISOString(), log };
-    const { file, args } = this.o.command(trail);
+    const { file, args } = this.o.command(trail, model);
     const child = spawn(file, args, { cwd: this.o.cwd, detached: true, stdio: ['ignore', 'pipe', out] });
     fs.closeSync(out);
     run.child = child;
@@ -71,7 +75,11 @@ export class AgentRuns {
       fs.appendFileSync(file, c);
       const lines = (rest + c.toString('utf8')).split('\n');
       rest = lines.pop() ?? '';
-      for (const l of lines) run.last = lastText(l) ?? run.last;
+      for (const l of lines) {
+        const start = run.billing ? undefined : runStart(l);
+        if (start) Object.assign(run, start);
+        run.last = lastText(l) ?? run.last;
+      }
     });
     const end = (code: number | null, why?: string) => {
       if (run.state !== 'running' && run.state !== 'stopping') return;

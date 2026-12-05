@@ -145,6 +145,17 @@
   font-size: var(--fs-sm);
   color: var(--text-hi);
 }
+/* The model Start the trail runs Claude Code on, here (features/trail/StartModelPick.tsx). */
+.start-model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-6);
+  white-space: nowrap;
+}
+.start-model select {
+  width: auto;
+  height: var(--h-md);
+}
 /* Under Start the trail, while no checks are approved (features/trail/ChecksNote.tsx): plain, nothing waits on it yet. */
 .checks-note {
   margin: 0;

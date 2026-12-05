@@ -1,6 +1,7 @@
 import { Button } from '../../components/ui';
 import { AgentCommand } from '../trail/AgentCommand';
 import { resumeCommand } from '../trail/resumeCommand';
+import { StartModelPick } from '../trail/StartModelPick';
 import { TrailFields } from '../trail/TrailFields';
 import { useAgentRuns } from '../trail/useAgentRuns';
 import { type MadeTrail, useCreateTrail } from '../trail/useCreateTrail';
@@ -51,6 +52,7 @@ export function TrailStep(props: {
           {runs.error && <p className="vf-err">{runs.error}</p>}
         </TrailStarted>
         <SetupFooter
+          left={startable && <StartModelPick models={runs.models} />}
           right={
             <>
               <Button variant={startable ? 'ghost' : 'primary'} onClick={() => props.onDone(made.id)}>

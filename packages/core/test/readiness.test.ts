@@ -89,6 +89,13 @@ describe('repo readiness: checks', () => {
     expect(byId(r, 'check:types:install')).toMatchObject({ kind: 'install', level: 'warns', checks: ['types'] });
   });
 
+  it('installed here but no setup step: checks on main could not install, so the frozen install is offered as one', async () => {
+    const r = await readiness({ config: config(WEB), probes: allHere() });
+    const f = r.findings.find((x) => x.id.startsWith('setup:'));
+    expect(f).toMatchObject({ kind: 'install', level: 'warns', fix: { kind: 'add-setup' } });
+    expect(r.blocking).toBe(0);
+  });
+
   it('a check written for one folder that runs in another: set its folder in one click', async () => {
     const r = await readiness({ config: config({ types: { run: ['npm', 'run', 'typecheck'] } }), probes: allHere() });
     const f = byId(r, 'folder:types')!;
