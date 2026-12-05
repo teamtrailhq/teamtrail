@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SETUP_DONE, setupPatch, setupStepFor } from '../src/features/setup/setupFor';
+import { SETUP_DONE, SETUP_PUT_OFF, setupPatch, setupStepFor } from '../src/features/setup/setupFor';
 
 describe('setup kept per project', () => {
   it('opens for someone onboarded before the wizard, with nothing recorded', () => {
@@ -30,5 +30,18 @@ describe('setup kept per project', () => {
 
   it('reads a step another version saved as the first', () => {
     expect(setupStepFor({ setup: { abc123: 'tour' } }, 'abc123')).toBe('checks');
+  });
+
+  it('opens again where it was done once the tracker folder is made anew (no trails, no checks file)', () => {
+    const done = { setup: { abc123: SETUP_DONE } };
+    expect(setupStepFor(done, 'abc123', true)).toBe('checks');
+    expect(setupStepFor(done, 'abc123', false)).toBeUndefined();
+  });
+
+  it('stays closed when put off in a project with nothing set up, so the next load does not reopen it', () => {
+    const prefs = setupPatch({}, 'abc123', undefined, true);
+    expect(prefs.setup).toEqual({ abc123: SETUP_PUT_OFF });
+    expect(setupStepFor(prefs, 'abc123', true)).toBeUndefined();
+    expect(setupPatch({}, 'abc123', undefined, false).setup).toEqual({ abc123: SETUP_DONE });
   });
 });
