@@ -15,7 +15,7 @@ cd your-repo
 npx teamtrail      # or install it: npm i -g teamtrail, then run `teamtrail`
 ```
 
-`teamtrail` opens the Lookout in your browser at `http://127.0.0.1:7420/`, signed in with one click, and keeps trails as plain markdown in `./.teamtrail/`. Run `teamtrail --help` for options.
+`teamtrail` opens the Lookout in your browser at `http://127.0.0.1:7420/`, signed in with one click, and keeps trails as plain markdown in `./.teamtrail/`. Once your checks and your agent are set up, **Start the trail** runs Claude Code on a trail in the background, and you follow it on the map. Run `teamtrail --help` for options.
 
 More: [Install](https://teamtrail.app/docs/install/) · [CLI commands](https://teamtrail.app/docs/cli/) · [Sign in to the Lookout](https://teamtrail.app/docs/sign-in/) · [Your first trail](https://teamtrail.app/docs/first-trail/)
 
