@@ -77,7 +77,8 @@ async function ticketProof(ctx: ProofContext, res: ServerResponse, url: URL) {
   const adapter = await ctx.active();
   const snap = await adapter.loadMap(mapId);
   const ticket = snap.tickets.find((t) => t.id === ticketId);
-  if (!ticket) return sendJson(res, 404, { error: `no ticket ${ticketId} in this trail` });
+  // a ticket another writer just added or removed: no proof (yet), not an error the page would log
+  if (!ticket) return sendJson(res, 200, { missing: true });
   const decisions = await adapter.listDecisions(mapId);
   const first = ticketGapPlan({ root: ctx.root, snap, ticket, decisions });
   const post = readProofPost(ctx.root, mapId, ticketId);

@@ -80,7 +80,9 @@ test("GET /proof/ticket gives a ticket's proof and its Markdown", async () => {
   assert.equal(r.json.proof.status, 'not-verified');
   assert.deepEqual(r.json.proof.gaps, ['No completion was submitted for this ticket.']);
   assert.match(r.json.markdown, /not-verified\.svg/);
-  assert.equal((await call('GET', `/proof/ticket?mapId=${ids.mapId}&ticketId=nope`)).status, 404);
+  const missing = await call('GET', `/proof/ticket?mapId=${ids.mapId}&ticketId=nope`);
+  assert.equal(missing.status, 200, 'a ticket not (or no longer) in the trail has no proof, and that is no error');
+  assert.deepEqual(missing.json, { missing: true });
   assert.equal((await call('GET', '/proof/ticket')).status, 400);
 });
 
