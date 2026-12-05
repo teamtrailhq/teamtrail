@@ -26,6 +26,11 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.91.1',
+    date: '2026-12-05',
+    items: ['Setup opens again in a repo you started over in, after deleting its .teamtrail folder'],
+  },
+  {
     version: '0.91.0',
     date: '2026-12-05',
     items: [

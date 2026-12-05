@@ -22,6 +22,7 @@ export function AppFirstRun(props: {
       connected={props.api.activity.sessions.some(isRunning)}
       covered={!!settings.route}
       hasTrail={props.api.maps.length > 0}
+      loaded={props.api.loaded}
       createTrail={(input) => createTrail(props.rt.adapter, input)}
       showTrail={(id) => props.api.actions.selectMap(id)}
     />
