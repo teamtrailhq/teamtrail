@@ -10,7 +10,15 @@ import {
   useBriefReady,
   usePlanApproval,
 } from '../features/discovery';
+import { resumeCommand } from '../features/trail';
 import { useShown } from '../hooks/useShown';
+import { loadPrefs } from '../lib';
+
+/** The command that starts an agent on the trail, while no open ticket of it has one; else undefined. */
+function startCommand(snap?: MapSnapshot) {
+  if (!snap || snap.tickets.some((t) => t.state === 'open' && t.assignee)) return undefined;
+  return resumeCommand(loadPrefs().agent === 'codex' ? 'codex' : 'claude', snap.map.id);
+}
 
 /**
  * The discovery step's UI pieces for the current trail: map banner, Communication card (until the queue loads), the
@@ -55,7 +63,7 @@ export function useDiscoveryUi(snap?: MapSnapshot) {
     /** Whether discovery was skipped on this trail, once loaded (for trailDone). */
     discovery: d.discovery,
     briefText: s ? [s.existing, s.conventions, s.dataModel, s.api].join('\n') : '',
-    banner: b && <DiscoveryBanner brief={b} onReview={review} />,
+    banner: b && <DiscoveryBanner brief={b} onReview={review} start={startCommand(snap)} />,
     /** Only while a brief waits for review: non-null means one does. */
     inboxCard: b?.status === 'submitted' && <BriefInboxCard brief={b} onReview={review} />,
     dialog: reviewing,

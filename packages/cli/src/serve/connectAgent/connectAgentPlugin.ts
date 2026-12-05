@@ -3,6 +3,7 @@ import path from 'node:path';
 import { crossSite, type BridgeContext, type BridgePlugin, type BridgePluginFactory } from '@teamtrail/core/bridge';
 import { runConnect, type ConnectOutcome, type ConnectTarget } from '../../connect';
 import type { SelfCommand } from '../../selfCommand';
+import { agentsSetUp } from './agentsSetUp';
 
 export const CONNECT_AGENT_PATH = '/connect-agent';
 
@@ -37,7 +38,8 @@ function sandboxOf(agent: ConnectTarget, ticked: unknown) {
 }
 
 /**
- * Setup's Connect button: `POST /connect-agent { agent: 'claude' | 'codex', sandbox: boolean }` does what
+ * Setup's Connect button: `GET /connect-agent` says which agents are set up here already (agentsSetUp.ts), and
+ * `POST /connect-agent { agent: 'claude' | 'codex', sandbox: boolean }` does what
  * `teamtrail connect <agent>` does in this repo's folder, so nobody needs a second terminal. This machine only
  * (core's thisMachineRoutes.ts): it changes the agent's own config. What it did is printed in the Lookout's terminal
  * too, as `connect` prints it.
@@ -54,6 +56,7 @@ export function connectAgentPlugin(o: {
     const handle = async (req: IncomingMessage, res: ServerResponse, url: URL) => {
       if (url.pathname !== CONNECT_AGENT_PATH) return false;
       if (crossSite(req)) return (json(res, 403, { error: 'cross-site request refused' }), true);
+      if (req.method === 'GET') return (json(res, 200, agentsSetUp(o.cwd)), true);
       if (req.method !== 'POST') return (json(res, 405, { error: 'method not allowed' }), true);
       const b = await bodyOf(req);
       const agent = b?.agent;
