@@ -62,7 +62,7 @@ describe('a setup ticket proposes the checks', () => {
         { name: 'test', run: ['npm', 'run', 'lint'] },
       ]),
     ).toBe(true);
-    const many = Array.from({ length: 11 }, (_, i) => ({ name: `c${i}`, run: ['npm', 'test'] }));
+    const many = Array.from({ length: 51 }, (_, i) => ({ name: `c${i}`, run: ['npm', 'test'] }));
     expect(refused(many)).toBe(true);
   });
 

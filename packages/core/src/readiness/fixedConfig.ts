@@ -3,10 +3,10 @@ import { setupProblem } from '../guides/setupArgv';
 import type { ReadinessCheck, ReadinessFix } from '../model/readiness';
 import { OperationError } from '../planning/operations/operationError';
 import { checkFolder } from '../verification/checkFolder';
+import { MAX_CHECKS } from '../verification/maxChecks';
 import type { RawConfig } from '../verification/rawConfig';
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
-const MAX_CHECKS = 10;
 type Obj = Record<string, Record<string, unknown>>;
 
 /** The parts of verification.json the fixes change, as JSON: checks, the run order, setup steps. */

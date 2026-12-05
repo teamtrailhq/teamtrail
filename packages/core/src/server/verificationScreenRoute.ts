@@ -1,11 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ScreenedCheck } from '../model/checkScreening';
+import { MAX_CHECKS } from '../verification/maxChecks';
 import { screenChecks } from '../verification/screenChecks';
 import { BadRequest, readJson, sendJson } from './http';
 import type { RouteContext } from './routeContext';
 import { crossSite } from './trackerErrors';
 
-const MAX_CHECKS = 20;
 const MAX_WORDS = 30;
 const MAX_WORD = 300;
 

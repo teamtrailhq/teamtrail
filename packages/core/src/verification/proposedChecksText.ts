@@ -1,4 +1,5 @@
 import { checkArgv } from '../guides/checkArgv';
+import { MAX_CHECKS } from './maxChecks';
 
 /** One check a setup ticket's agent proposes: a name, its argv and the folder it runs in. */
 export interface ProposedSetupCheck {
@@ -8,7 +9,6 @@ export interface ProposedSetupCheck {
 }
 
 /** At most this many checks in one file (verification/setChecks.ts). */
-const MAX_PROPOSED_CHECKS = 10;
 const MAX_ARGS = 32;
 const MAX_ARG = 500;
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -47,8 +47,7 @@ export function proposedChecksText(o: {
   current?: string;
   checks: ProposedSetupCheck[];
 }): { text: string } | { refused: string } {
-  if (!o.checks.length || o.checks.length > MAX_PROPOSED_CHECKS)
-    return { refused: `Propose 1 to ${MAX_PROPOSED_CHECKS} checks` };
+  if (!o.checks.length || o.checks.length > MAX_CHECKS) return { refused: `Propose 1 to ${MAX_CHECKS} checks` };
   const names = new Set<string>();
   for (const c of o.checks) {
     const problem = problemOf(c);

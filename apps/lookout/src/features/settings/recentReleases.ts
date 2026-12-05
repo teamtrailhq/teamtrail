@@ -1,7 +1,19 @@
 import type { Release } from './releases';
 
-/** Releases 0.66.22–0.68.1, kept apart so `releases.ts` stays short (0.66.13–0.66.21 in `pastReleases.ts`). Newest first. */
+/** Releases 0.66.22–0.70.0, kept apart so `releases.ts` stays short (0.66.13–0.66.21 in `pastReleases.ts`). Newest first. */
 export const RECENT_RELEASES: Release[] = [
+  {
+    version: '0.70.0',
+    date: '2026-11-21',
+    items: [
+      'A new wordmark: the logo before the name, in the Lookout, on the sign-in page and across the brand images',
+    ],
+  },
+  {
+    version: '0.69.0',
+    date: '2026-11-21',
+    items: ['A new logo: six block cursors around an open centre, on a transparent background, in the browser tab too'],
+  },
   {
     version: '0.68.1',
     date: '2026-11-21',
