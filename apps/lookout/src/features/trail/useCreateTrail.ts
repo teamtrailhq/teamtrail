@@ -16,13 +16,17 @@ export interface MadeTrail {
 export function useCreateTrail(
   draft: TrailDraft,
   onCreate: (input: NewTrailInput) => Promise<{ key: string; id: string }>,
+  /** A trail this form already made (setup keeps it while the person steps back and forth), and where to keep one. */
+  keep?: { made?: MadeTrail; onMade: (m: MadeTrail) => void },
 ) {
-  const [made, setMade] = useState<MadeTrail>();
+  const [made, setMade] = useState<MadeTrail | undefined>(keep?.made);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const send = async (trail: { key: string; id: string }) => {
     const { kept, refused } = await draft.sources.sendAll(trail.id);
-    setMade((m) => ({ ...trail, kept: kept + (m?.kept ?? 0), refused }));
+    const next = { ...trail, kept: kept + (made?.kept ?? 0), refused };
+    setMade(next);
+    keep?.onMade(next);
   };
   const create = () => {
     setBusy(true);

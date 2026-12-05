@@ -3,79 +3,151 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, it } from 'vitest';
+import { claudeRun } from '../src/serve/startAgent/runCommand';
 import { startAgentPlugin } from '../src/serve/startAgent/startAgentPlugin';
 
-let server: http.Server | undefined;
+const closers: (() => void)[] = [];
 const made: string[] = [];
 afterEach(() => {
-  server?.close();
+  for (const c of closers.splice(0)) c();
   for (const d of made.splice(0)) fs.rmSync(d, { recursive: true, force: true });
 });
 
-/** A repo with one trail, Claude Code set up or not, the plugin on a port and Terminal replaced by a recorder. */
-async function serve(o: { claude: boolean; fails?: string }) {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'teamtrail-start-agent-'));
+/**
+ * A stand-in agent: writes where and how it was started, says a line in Claude Code's stream-json, then ends at once
+ * (`quick`), with an error (`broken`), or keeps running until stopped.
+ */
+const AGENT = `
+const fs = require('node:fs');
+const trail = process.argv[1];
+fs.writeFileSync('started.json', JSON.stringify({ cwd: process.cwd(), trail }));
+console.log(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'Reading the goal of ' + trail }] } }));
+if (trail === 'quick') process.exit(0);
+if (trail === 'broken') { console.error('boom'); process.exit(3); }
+setInterval(() => {}, 1000);
+`;
+
+async function serve(o: { claude?: boolean; checks?: boolean } = {}) {
+  const repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'teamtrail-start-agent-')));
   made.push(repo);
   const root = path.join(repo, '.teamtrail');
-  fs.mkdirSync(path.join(root, 'data-export'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'data-export', 'map.md'), '---\ntitle: Data export\n---\n');
-  if (o.claude) {
+  for (const t of ['data-export', 'quick', 'broken']) {
+    fs.mkdirSync(path.join(root, t), { recursive: true });
+    fs.writeFileSync(path.join(root, t, 'map.md'), `---\ntitle: ${t}\n---\n`);
+  }
+  if (o.claude !== false) {
     fs.mkdirSync(path.join(repo, '.claude', 'commands'), { recursive: true });
     fs.writeFileSync(path.join(repo, '.claude', 'commands', 'scout.md'), '# /scout\n');
   }
-  const opened: { cwd: string; line: string }[] = [];
-  const open = async (x: { cwd: string; line: string }) => {
-    opened.push(x);
-    return o.fails ? { ok: false as const, why: o.fails } : { ok: true as const };
-  };
-  const plugin = startAgentPlugin({ cwd: repo, open })({
-    root,
-    active: async () => undefined as never,
-    url: () => undefined,
-  });
-  server = http.createServer((req, res) => {
+  const plugin = startAgentPlugin({
+    cwd: repo,
+    command: (trail) => ({ file: process.execPath, args: ['-e', AGENT, trail] }),
+    checksReady: () => o.checks !== false,
+  })({ root, active: async () => undefined as never, url: () => undefined });
+  const server = http.createServer((req, res) => {
     void plugin.handle(req, res, new URL(req.url!, 'http://127.0.0.1')).then((done) => {
       if (done) return;
       res.statusCode = 404;
       res.end();
     });
   });
-  await new Promise<void>((r) => server!.listen(0, '127.0.0.1', r));
+  closers.push(() => {
+    plugin.close();
+    server.close();
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address() as { port: number };
+  const url = `http://127.0.0.1:${port}/start-agent`;
   const post = (body: unknown, headers: Record<string, string> = {}) =>
-    fetch(`http://127.0.0.1:${port}/start-agent`, {
+    fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
     });
-  return { repo, opened, post, port };
+  const get = async () =>
+    (await (await fetch(url)).json()) as {
+      available: boolean;
+      blocked?: string;
+      runs: { id: string; trail: string; state: string; last?: string; log: string; exitCode?: number }[];
+    };
+  /** Waits for the trail's latest run to reach `state`, reading the route as the page does. */
+  const until = async (trail: string, state: string) => {
+    for (let i = 0; i < 200; i++) {
+      const run = (await get()).runs.find((r) => r.trail === trail);
+      if (run?.state === state && (state !== 'running' || run.last)) return run;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    throw new Error(`run of ${trail} never ${state}`);
+  };
+  return { repo, root, post, get, until };
 }
 
-it('opens Terminal in the repo with Claude Code on the trail, the line quoted for a shell', async () => {
-  const s = await serve({ claude: true });
+it('runs the agent in the repo on the trail in the background, shows its words, and stops it with what it started', async () => {
+  const s = await serve();
   const r = await s.post({ trail: 'data-export' });
   expect(r.status).toBe(200);
-  expect(s.opened).toEqual([{ cwd: s.repo, line: "claude '/scout resume data-export'" }]);
+  const run = await s.until('data-export', 'running');
+  expect(JSON.parse(fs.readFileSync(path.join(s.repo, 'started.json'), 'utf8'))).toEqual({
+    cwd: s.repo,
+    trail: 'data-export',
+  });
+  expect(run.last).toBe('Reading the goal of data-export');
+  // one agent per trail: a second click shows the one at work
+  expect(await (await s.post({ trail: 'data-export' })).json()).toMatchObject({ already: true, run: { id: run.id } });
+  expect((await s.post({ stop: run.id })).status).toBe(200);
+  await s.until('data-export', 'stopped');
+  expect((await s.post({ stop: run.id })).status).toBe(409);
+  // its output is kept local-only, out of git
+  expect(fs.readFileSync(path.join(s.root, run.log), 'utf8')).toContain('Reading the goal');
+  expect(fs.readFileSync(path.join(s.root, '.agents', '.gitignore'), 'utf8')).toBe('*\n');
 });
 
-it('refuses a trail that is not one, a name that could be anything, and before Claude Code is set up', async () => {
-  const s = await serve({ claude: true });
+it('says how a run ended: finished, or failed with its exit code', async () => {
+  const s = await serve();
+  await s.post({ trail: 'quick' });
+  await s.until('quick', 'finished');
+  await s.post({ trail: 'broken' });
+  expect(await s.until('broken', 'failed')).toMatchObject({ exitCode: 3 });
+});
+
+it('starts nothing before checks are approved and Claude Code is set up, and says which is missing', async () => {
+  const noChecks = await serve({ checks: false });
+  const r = await noChecks.post({ trail: 'data-export' });
+  expect(r.status).toBe(409);
+  expect(((await r.json()) as { error: string }).error).toMatch(/what done must pass/);
+  expect((await noChecks.get()).blocked).toMatch(/what done must pass/);
+  const noAgent = await serve({ claude: false });
+  expect(((await (await noAgent.post({ trail: 'data-export' })).json()) as { error: string }).error).toMatch(
+    /Connect Claude Code/,
+  );
+  expect((await noAgent.get()).runs).toEqual([]);
+  expect(fs.existsSync(path.join(noChecks.repo, 'started.json'))).toBe(false);
+});
+
+it('refuses a trail that is not one, a run that is not one, and a cross-site page', async () => {
+  const s = await serve();
   expect((await s.post({ trail: 'nope' })).status).toBe(404);
-  expect((await s.post({ trail: "x'; rm -rf ~; '" })).status).toBe(400);
-  expect((await s.post({ trail: '../data-export' })).status).toBe(400);
-  const before = await serve({ claude: false });
-  const r = await before.post({ trail: 'data-export' });
-  expect(r.status).toBe(409);
-  expect(s.opened).toEqual([]);
-  expect(before.opened).toEqual([]);
+  expect((await s.post({ trail: "x'; rm -rf ~; '" })).status).toBe(404);
+  expect((await s.post({ trail: '../data-export' })).status).toBe(404);
+  expect((await s.post({ stop: '../../x' })).status).toBe(404);
+  expect((await s.post({ trail: 'data-export' }, { Origin: 'https://evil.example' })).status).toBe(403);
+  expect((await s.get()).available).toBe(true);
+  expect((await s.get()).runs).toEqual([]);
 });
 
-it('says why Terminal did not open, refuses a cross-site page, and says whether it can', async () => {
-  const s = await serve({ claude: true, fails: 'macOS didn’t allow Teamtrail to open Terminal' });
-  const r = await s.post({ trail: 'data-export' });
-  expect(r.status).toBe(409);
-  expect(await r.json()).toEqual({ error: 'macOS didn’t allow Teamtrail to open Terminal' });
-  expect((await s.post({ trail: 'data-export' }, { Origin: 'https://evil.example' })).status).toBe(403);
-  const can = (await (await fetch(`http://127.0.0.1:${s.port}/start-agent`)).json()) as { available: boolean };
-  expect(can.available).toBe(process.platform === 'darwin');
+it('runs Claude Code headless on /scout resume, in auto mode, refusing what would wait for a prompt', () => {
+  expect(claudeRun('data-export')).toEqual({
+    file: 'claude',
+    args: [
+      '-p',
+      '/scout resume data-export',
+      '--permission-mode',
+      'auto',
+      '--permission-prompts',
+      'none',
+      '--output-format',
+      'stream-json',
+      '--verbose',
+    ],
+  });
 });

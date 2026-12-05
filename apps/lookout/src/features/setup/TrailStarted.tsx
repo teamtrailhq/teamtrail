@@ -6,7 +6,7 @@ export function TrailStarted(props: {
   made: MadeTrail;
   name: string;
   connected: boolean;
-  /** Start the trail can open Terminal on it from here (useStartInTerminal.ts). */
+  /** Start the trail can run the agent on it in the background from here (useAgentRuns.ts). */
   startable: boolean;
   onRetry: () => void;
   children: ReactNode;
@@ -18,7 +18,7 @@ export function TrailStarted(props: {
       <p className="t-body">
         Trail {made.key} is on the map{files}.{' '}
         {props.startable
-          ? `Start the trail opens Terminal here with ${name} on it, or paste this in a terminal in this repo’s folder.`
+          ? `Start the trail runs ${name} on it in the background and takes you to the map. Or paste this in a terminal in this repo’s folder.`
           : `Start it in ${name}: paste this in a terminal in this repo’s folder.`}
       </p>
       {props.children}

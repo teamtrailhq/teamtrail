@@ -10,7 +10,7 @@ import {
   useBriefReady,
   usePlanApproval,
 } from '../features/discovery';
-import { resumeCommand, useStartInTerminal } from '../features/trail';
+import { type AgentRunsControl, resumeCommand } from '../features/trail';
 import { useShown } from '../hooks/useShown';
 import { loadPrefs } from '../lib';
 import { managedSignIn } from '../lib/managedSignIn';
@@ -18,8 +18,11 @@ import { managedSignIn } from '../lib/managedSignIn';
 const agentOf = () => (loadPrefs().agent === 'codex' ? 'codex' : 'claude');
 
 /** The command that starts an agent on the trail, while no open ticket of it has one; else undefined. */
-function startCommand(snap?: MapSnapshot) {
+function startCommand(snap: MapSnapshot | undefined, runs: AgentRunsControl) {
   if (!snap || snap.tickets.some((t) => t.state === 'open' && t.assignee)) return undefined;
+  // an agent this Lookout started is on it (AgentRunBanner says so)
+  const run = runs.latest(snap.map.id);
+  if (run?.state === 'running' || run?.state === 'stopping') return undefined;
   // a server that runs agents itself has its own way to start them (Run agents, Start the trail)
   if (managedSignIn()?.agents || managedSignIn()?.trailAgents) return undefined;
   return resumeCommand(agentOf(), snap.map.id);
@@ -29,9 +32,8 @@ function startCommand(snap?: MapSnapshot) {
  * The discovery step's UI pieces for the current trail: map banner, Communication card (until the queue loads), the
  * "research is done" dialog once per submitted brief, and the review dialog.
  */
-export function useDiscoveryUi(snap?: MapSnapshot) {
+export function useDiscoveryUi(snap: MapSnapshot | undefined, runs: AgentRunsControl) {
   const d = useBrief(snap);
-  const terminal = useStartInTerminal(agentOf());
   const mapId = snap?.map.id;
   const [open, setOpen] = useState(false);
   const review = () => setOpen(true);
@@ -74,10 +76,10 @@ export function useDiscoveryUi(snap?: MapSnapshot) {
       <DiscoveryBanner
         brief={b}
         onReview={review}
-        start={startCommand(snap)}
-        terminal={
-          terminal.available && mapId
-            ? { busy: terminal.busy, result: terminal.result, start: () => terminal.start(mapId) }
+        start={startCommand(snap, runs)}
+        run={
+          runs.available && mapId && agentOf() === 'claude'
+            ? { busy: runs.busy, blocked: runs.blocked, error: runs.error, start: () => void runs.start(mapId) }
             : undefined
         }
       />

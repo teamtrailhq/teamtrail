@@ -52,7 +52,7 @@ const WRITES: RegExp[] = [
   // Connecting a coding agent from setup: it registers Teamtrail with the agent and writes its settings (the CLI's
   // connectAgentPlugin.ts).
   /^\/connect-agent$/,
-  // Start the trail: opens the person's Terminal on a trail (the CLI's startAgentPlugin.ts).
+  // Start the trail: runs Claude Code on a trail in the background, and stops it (the CLI's startAgentPlugin.ts).
   /^\/start-agent$/,
   // The projects this Lookout supervises.
   /^\/projects$/,

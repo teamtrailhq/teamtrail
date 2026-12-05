@@ -9,7 +9,7 @@ import { apiBase } from './apiBase';
 
 /**
  * The level a new trail starts at: the project's default from verification.json, only as approved on this machine
- * (as start_trail takes it, trustedChecks), and none when that is off or the server can't say.
+ * (as start_trail takes it, trustedChecks), none when that is off, and checks while nothing is approved yet.
  */
 async function newTrailLevel(): Promise<VerificationLevel | undefined> {
   const view = await fetch(`${apiBase()}/verification/config`)
@@ -19,7 +19,10 @@ async function newTrailLevel(): Promise<VerificationLevel | undefined> {
         : undefined,
     )
     .catch(() => undefined);
-  const level = view?.approval?.state === 'approved' ? view.config?.default : undefined;
+  // no checks approved yet: verified with checks, the default, so the checks the person approves next apply to it
+  // (with no level it would be held at that default, then offered as "adopt off" and lose them)
+  if (view?.approval?.state !== 'approved') return 'checks';
+  const level = view.config?.default;
   return level && level !== 'off' ? level : undefined;
 }
 
