@@ -103,7 +103,7 @@ cd your-repo
 npx teamtrail      # or install it: npm i -g teamtrail, then run `teamtrail`
 ```
 
-`teamtrail` opens the Lookout in your browser, where setup walks you through everything once: where trails live, what done must pass (with checks suggested from your repo), a branch per ticket, connecting your agent and Slack. Any step can be skipped, and Settings → Project → Setup opens it again. Run `teamtrail --help` for options.
+`teamtrail` opens the Lookout in your browser, where setup walks you through everything once: where trails live, what done must pass (with checks suggested from your repo), a branch per ticket, connecting your agent and Slack. Any step can be skipped, and Settings → Project → Setup opens it again. Once your checks and your agent are set up, **Start the trail** runs Claude Code on the trail in the background and you follow it on the map, with Stop. Run `teamtrail --help` for options.
 
 Connect your agent once, then use `/scout new "<idea>"`, `/scout resume`, `/scout status` and `/scout inbox`:
 
