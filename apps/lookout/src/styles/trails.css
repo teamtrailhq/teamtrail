@@ -152,9 +152,22 @@
   gap: var(--sp-6);
   white-space: nowrap;
 }
-.start-model select {
+.start-model-label {
+  font-size: var(--fs-body);
+  color: var(--dim);
+}
+/* The dropdown takes the height and type of the buttons beside it: setup's footer, the map's banner. */
+.start-model .select {
   width: auto;
-  height: var(--h-md);
+  gap: var(--sp-8);
+}
+.setup-foot .start-model .select {
+  height: 40px;
+  font-size: 15px;
+}
+.map-banner .start-model .select {
+  height: var(--h-sm);
+  font-size: var(--fs-sm);
 }
 /* Under Start the trail, while no checks are approved (features/trail/ChecksNote.tsx): plain, nothing waits on it yet. */
 .checks-note {

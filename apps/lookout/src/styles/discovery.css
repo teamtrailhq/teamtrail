@@ -53,9 +53,24 @@
   display: grid;
   gap: var(--sp-4);
 }
+.brief-pending {
+  margin: 0;
+  color: var(--dim);
+}
 .brief-empty {
   margin: 0;
 }
 .brief-body section > .btn {
   align-self: flex-start;
+}
+/* Accept or Approve while decisions are still open (features/discovery/DecisionsOpenAsk.tsx): a warning, never a stop. */
+.decisions-open {
+  display: grid;
+  gap: var(--sp-12);
+  padding: var(--sp-12) var(--sp-14);
+  border-left: 2px solid var(--accent);
+  background: var(--sunken);
+}
+.decisions-open p {
+  margin: 0;
 }

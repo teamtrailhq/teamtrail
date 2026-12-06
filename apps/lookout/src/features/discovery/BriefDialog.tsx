@@ -4,8 +4,13 @@ import { Button, ChangedNotice, Field, Panel } from '../../components/ui';
 import { useNow } from '../../hooks/useNow';
 import { ago } from '../../lib';
 import { BriefBody } from './BriefBody';
+import { DecisionsOpenAsk } from './DecisionsOpenAsk';
+import type { OpenDecision } from './openDecisions';
 
-/** Review a discovery brief: every section, then Accept or Request changes (with a note the agent gets). */
+/**
+ * Review a discovery brief: every section, then Accept or Request changes (with a note the agent gets). A draft says
+ * only that it's being written: its empty sections would read as an agent that found nothing.
+ */
 export function BriefDialog(props: {
   brief: DiscoveryBrief;
   error?: string;
@@ -16,6 +21,9 @@ export function BriefDialog(props: {
   plan?: ReactNode;
   /** The plan is approved from `plan`: accepting the brief alone becomes the secondary choice. */
   planOffered?: boolean;
+  /** The trail's decisions still open: Accept warns first (DecisionsOpenAsk), never blocks. */
+  decisions?: OpenDecision[];
+  onAnswer?: (ticketId: string) => void;
   onAccept: () => void;
   onRequestChanges: (note: string) => void;
   onClose: () => void;
@@ -23,6 +31,9 @@ export function BriefDialog(props: {
   const { brief: b } = props;
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState('');
+  const [warn, setWarn] = useState(false);
+  const decisions = props.decisions ?? [];
+  const accept = () => (decisions.length && !warn ? setWarn(true) : props.onAccept());
   const now = useNow(30_000);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
@@ -36,7 +47,13 @@ export function BriefDialog(props: {
           <h2 className="t-heading caps">Discovery brief</h2>
           <span className="t-meta">{statusLine(b, now)}</span>
         </header>
-        <BriefBody brief={b} />
+        {b.status === 'draft' ? (
+          <p className="t-body brief-pending">
+            The agent is still mapping the existing system. Once it submits the brief, you review it here.
+          </p>
+        ) : (
+          <BriefBody brief={b} />
+        )}
         {props.plan}
         {asking && (
           <Field label="What should change?">
@@ -45,15 +62,20 @@ export function BriefDialog(props: {
         )}
         {props.changed && props.onReviewAgain && <ChangedNotice what="The brief" onReviewAgain={props.onReviewAgain} />}
         {props.error && <p className="urgent-text">{props.error}</p>}
+        {warn && (
+          <DecisionsOpenAsk
+            decisions={decisions}
+            anyway="Accept anyway"
+            onAnyway={props.onAccept}
+            onAnswer={props.onAnswer}
+            onBack={() => setWarn(false)}
+          />
+        )}
         <div className="actions">
-          {b.status === 'submitted' && !asking && (
+          {b.status === 'submitted' && !asking && !warn && (
             <>
               <Button onClick={() => setAsking(true)}>Request changes</Button>
-              <Button
-                variant={props.planOffered ? 'default' : 'primary'}
-                disabled={props.changed}
-                onClick={props.onAccept}
-              >
+              <Button variant={props.planOffered ? 'default' : 'primary'} disabled={props.changed} onClick={accept}>
                 {props.planOffered ? 'Accept the brief only' : 'Accept brief'}
               </Button>
             </>
@@ -77,9 +99,9 @@ export function BriefDialog(props: {
   );
 }
 
-/** "submitted · by claude-01 · 5m ago", or "Not submitted yet" for a draft. */
+/** "submitted · by claude-01 · 5m ago", or "Being written" for a draft, whose sections aren't shown until it's in. */
 function statusLine(b: DiscoveryBrief, now: number) {
-  if (b.status === 'draft') return 'Not submitted yet';
+  if (b.status === 'draft') return 'Being written';
   const parts = [b.status.replace('-', ' ')];
   if (b.author) parts.push(`by ${b.author}`);
   if (b.submittedAt) parts.push(`${ago(now - b.submittedAt)} ago`);

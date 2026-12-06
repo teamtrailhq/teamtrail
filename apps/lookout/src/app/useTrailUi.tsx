@@ -17,7 +17,7 @@ export function useTrailUi(input: {
 }) {
   const { snap } = input;
   const runs = useAgentRuns();
-  const discovery = useDiscoveryUi(snap, runs);
+  const discovery = useDiscoveryUi(snap, runs, input.openTicket);
   const reroute = useRerouteUi(snap, input.selectMap);
   const done = useTrailDoneUi({ snap, pendingReroutes: reroute.pending, discovery: discovery.discovery, ...input });
   return {
