@@ -1,4 +1,5 @@
 import {
+  AGENT_ASKS_TYPES,
   attention,
   questionHeadline,
   DISCOVERY_TYPES,
@@ -43,6 +44,7 @@ export function standingInput(v: LoadedTicket): StandingInput {
     assignee: t.assignee,
     mine: v.mine,
     hitl: attention(t) === 'hitl',
+    agentAsks: AGENT_ASKS_TYPES.includes(t.type),
     briefHeld: briefHeld(v),
     modelWait: v.modelWait && { tier: v.modelWait.tier, best: v.modelWait.best },
     running: v.verification?.running,

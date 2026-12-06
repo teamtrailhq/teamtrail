@@ -12,6 +12,7 @@ const base: StandingInput = {
   now: 0,
   mine: false,
   hitl: false,
+  agentAsks: false,
   reviewWaits: false,
   openBlockers: [],
 };

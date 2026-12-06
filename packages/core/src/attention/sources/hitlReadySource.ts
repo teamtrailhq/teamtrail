@@ -1,15 +1,13 @@
+import { AGENT_ASKS_TYPES } from '../../model/types';
 import { attention, deriveStates } from '../../planning/derive';
 import type { AttentionSource, Candidate } from '../types';
 import { clip } from './clip';
 
 /**
- * Junctions and prototypes are an agent's to take: it does the homework and asks with its recommendation (a
- * `question` item then). Until one does, the map says the trail waits for an agent; the human can still resolve one
- * themselves from the ticket's menu.
+ * Ready HITL tasks nobody is working on: work only a person can do or approve. Junctions and prototypes are an
+ * agent's to take (AGENT_ASKS_TYPES): it does the homework and asks with its recommendation (a `question` item then).
+ * Until one does, the map says the trail waits for an agent; the human can still resolve one from the ticket's menu.
  */
-const AGENTS_TAKE = new Set(['junction', 'prototype']);
-
-/** Ready HITL tasks nobody is working on: work only a person can do or approve. */
 export const hitlReadySource: AttentionSource = {
   kind: 'hitl-ready',
   collect({ snaps, questions }) {
@@ -19,7 +17,10 @@ export const hitlReadySource: AttentionSource = {
       return snap.tickets
         .filter(
           (t) =>
-            states.get(t.id) === 'frontier' && attention(t) === 'hitl' && !AGENTS_TAKE.has(t.type) && !asked.has(t.id),
+            states.get(t.id) === 'frontier' &&
+            attention(t) === 'hitl' &&
+            !AGENT_ASKS_TYPES.includes(t.type) &&
+            !asked.has(t.id),
         )
         .map((t): Candidate => ({
           kind: 'hitl-ready',

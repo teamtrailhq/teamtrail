@@ -159,8 +159,12 @@ function ready(s: StandingInput): Standing {
     };
   if (s.briefHeld)
     return { edge: 'attention', title: 'Held: waits on the brief', parts: ['research is still writing it'] };
+  const model = s.modelWait && `agents need a ${s.modelWait.tier} model`;
+  if (s.hitl && s.agentAsks) {
+    const parts = ['the agent that takes it researches it and asks you', model].filter((p): p is string => !!p);
+    return { edge: 'neutral', title: 'Ready: for an agent to research', parts };
+  }
   if (s.hitl) {
-    const model = s.modelWait && `agents need a ${s.modelWait.tier} model`;
     const parts = ['decide it yourself, or let an agent ask you', model].filter((p): p is string => !!p);
     return { edge: s.item?.edge ?? 'neutral', title: 'Ready: needs a person', parts, primary: 'resolve' };
   }

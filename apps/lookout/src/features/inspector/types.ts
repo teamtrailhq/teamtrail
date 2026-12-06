@@ -79,6 +79,8 @@ export interface StandingInput {
   /** The trail lead holds it. */
   mine: boolean;
   hitl: boolean;
+  /** A junction or prototype: the agent that takes it researches and asks, so Resolve myself stays in the menu. */
+  agentAsks: boolean;
   /** Held by the discovery gate: the brief's status, while it holds. */
   briefHeld?: 'writing' | 'submitted';
   modelWait?: { tier: string; best: string };

@@ -14,6 +14,9 @@ export const TICKET_TYPES: TicketType[] = ['research', 'prototype', 'junction', 
 
 export const ALL_TICKET_TYPES: TicketType[] = [...TICKET_TYPES, 'review'];
 
+/** Decisions an agent takes: it researches the options and asks the human with its recommendation; they answer. */
+export const AGENT_ASKS_TYPES: TicketType[] = ['junction', 'prototype'];
+
 export interface Comment {
   id: string;
   author: string;
