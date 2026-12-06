@@ -34,24 +34,13 @@
   flex-direction: column;
   gap: var(--sp-4);
 }
-.brief-prose p {
-  margin: 0 0 var(--sp-4);
-  line-height: var(--lh-body);
-  white-space: pre-wrap;
-}
-.brief-prose code {
-  font-family: var(--mono);
-  font-size: 0.92em;
-  padding: 0 4px;
-  background: rgba(var(--accent-rgb), 0.08);
-  color: var(--text-hi);
-  user-select: all;
-}
-.brief-list {
+/* A long section folded under its first sentence (features/discovery/BriefFold.tsx), the rest behind Read more. */
+.brief-fold-lead {
   margin: 0;
-  padding-left: var(--sp-14);
-  display: grid;
-  gap: var(--sp-4);
+  line-height: var(--lh-body);
+}
+.brief-fold .disclosure-body {
+  padding-top: var(--sp-4);
 }
 .brief-pending {
   margin: 0;

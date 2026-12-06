@@ -26,6 +26,16 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.93.0',
+    date: '2026-12-06',
+    items: [
+      'Agents research a decision themselves and ask with their recommendation; an open decision no agent has taken yet no longer waits on you',
+      'The brief reads at a glance: a short summary, its open questions with where each stands, the rest folded under its first line',
+      "Each of the brief's open questions is taken up by a ticket and shows as answered once it closes; Accept says which nobody took up",
+      'Changing checks, gates, the level, worktrees or guides mid-trail names the tickets in progress and what it means for them, with Undo',
+    ],
+  },
+  {
     version: '0.92.1',
     date: '2026-12-06',
     items: [
@@ -168,20 +178,6 @@ export const RELEASES: Release[] = [
     date: '2026-12-02',
     items: [
       "Agents can give a screenshot as evidence for a criterion (screenshot:<path>): it's kept with the attempt and shown in the ticket on a click, marked as the agent's word",
-    ],
-  },
-  {
-    version: '0.78.0',
-    date: '2026-12-02',
-    items: [
-      'A decision in the Logbook about a folder offers Make it a rule…: the next change there gets a check or a question before review, instead of relying on someone remembering',
-    ],
-  },
-  {
-    version: '0.77.0',
-    date: '2026-12-02',
-    items: [
-      "Trail stats → Scorecard says how much of verified work's acceptance criteria a check proved, rather than the agent's word, overall and per model, agent and guide",
     ],
   },
   ...NEAR_RELEASES,

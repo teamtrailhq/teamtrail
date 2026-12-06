@@ -1,5 +1,5 @@
 import type { BriefQuestion } from '@teamtrail/core';
-import { Button, MetaLine } from '../../components/ui';
+import { MetaLine } from '../../components/ui';
 
 const WHERE: Record<BriefQuestion['state'], string> = {
   open: 'open in',
@@ -20,10 +20,11 @@ export function QuestionRow(props: { q: BriefQuestion; onOpen?: (ticketId: strin
           { text: WHERE[q.state], strong: q.state === 'not-taken-up' },
         ]}
       >
+        {q.ticket && ' '}
         {q.ticket && onOpen && (
-          <Button size="sm" variant="ghost" onClick={() => onOpen(q.ticket!.id)}>
+          <button type="button" className="key-link t-code" title={q.ticket.title} onClick={() => onOpen(q.ticket!.id)}>
             {q.ticket.key}
-          </Button>
+          </button>
         )}
         {q.ticket && !onOpen && <span className="t-code">{q.ticket.key}</span>}
       </MetaLine>

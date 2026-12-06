@@ -29,11 +29,7 @@ export function UnderWayNote({ id, saved }: { id: SettingsSectionId; saved: Save
       {tickets.slice(0, SHOWN).map((t, i) => (
         <Fragment key={`${t.mapId}/${t.ticketId}`}>
           {i > 0 && ', '}
-          <button
-            className="set-underway-key t-code"
-            title={t.title}
-            onClick={() => work.onOpenTicket?.(t.mapId, t.ticketId)}
-          >
+          <button className="key-link t-code" title={t.title} onClick={() => work.onOpenTicket?.(t.mapId, t.ticketId)}>
             {t.key}
           </button>
         </Fragment>
