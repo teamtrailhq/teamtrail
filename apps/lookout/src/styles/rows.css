@@ -365,3 +365,19 @@ button.ds-row-main:focus-visible {
     animation: none;
   }
 }
+/* A ticket's key as a link inside a line of text: the brief's questions, the note after a settings change. */
+.key-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--fs-body);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.key-link:hover,
+.key-link:focus-visible {
+  text-decoration-color: currentColor;
+}

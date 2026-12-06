@@ -1,7 +1,9 @@
 import { ALL_TICKET_TYPES, trailGuidesByType, type GuidesByType, type MapDoc, type TicketType } from '@teamtrail/core';
 import { useState } from 'react';
 import { Button, MetaLine } from '../../components/ui';
+import { useLatest } from '../../hooks/useLatest';
 import { SettingsSection } from '../settings/SettingsSection';
+import { useMarkSaved } from '../settings/useMarkSaved';
 import { TypeGuidesRow } from './TypeGuidesRow';
 import { useGuides } from './useGuides';
 
@@ -16,13 +18,18 @@ const SOURCE_TEXT = { defaults: 'Defaults', team: "Defaults, kept within the tra
 export function TrailGuidesSection(props: { map: MapDoc }) {
   const { view, act } = useGuides();
   const [error, setError] = useState<string>();
-  if (!view) return null;
+  const markSaved = useMarkSaved();
   const { byType, source } = trailGuidesByType(props.map);
-  const usable = view.guides.filter((r) => r.status === 'active' && r.guide);
-  const save = (next: GuidesByType | null) => {
+  const save = useLatest((next: GuidesByType | null, undoable = true) => {
+    const was = source === 'trail' ? byType : null;
     setError(undefined);
-    void act('/guides/trail', { mapId: props.map.id, byType: next }).then(setError);
-  };
+    // journaled on the trail by the route (`trail-guides`)
+    void act('/guides/trail', { mapId: props.map.id, byType: next }).then((failed) =>
+      failed ? setError(failed) : markSaved(true, undoable ? () => save(was, false) : undefined),
+    );
+  });
+  if (!view) return null;
+  const usable = view.guides.filter((r) => r.status === 'active' && r.guide);
   const toggle = (type: TicketType, id: string) => {
     const ids = byType[type] ?? [];
     const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];

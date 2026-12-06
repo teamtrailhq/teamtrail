@@ -5,6 +5,7 @@ import { SectionSaved } from './SectionSaved';
 import { SECTION_SCOPE } from './sectionScope';
 import { SlotContext } from './slotContext';
 import type { SettingsStorage } from './types';
+import { UnderWayNote } from './UnderWayNote';
 
 const WHERE: Record<SettingsStorage, string> = {
   repo: 'Committed to repo',
@@ -36,7 +37,10 @@ export function SettingsSection(props: { title: string; children: ReactNode }) {
   return (
     <SlotContext.Provider value={{ ...slot, nested: true }}>
       <SceneCard className="set-sec set-card" label={label} headline={sectionHeadline(slot.id)}>
-        <div className="set-card-body">{props.children}</div>
+        <div className="set-card-body">
+          {slot.saved && <UnderWayNote key={slot.saved.at} id={slot.id} saved={slot.saved} />}
+          {props.children}
+        </div>
       </SceneCard>
     </SlotContext.Provider>
   );

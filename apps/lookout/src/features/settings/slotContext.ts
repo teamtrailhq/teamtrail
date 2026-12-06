@@ -1,8 +1,8 @@
 import { createContext } from 'react';
 import type { SettingsSectionId, SettingsStorage } from './types';
 
-/** When a section's last change saved, and whether the route journaled it. */
-export type SavedMark = { at: number; journaled: boolean };
+/** When a section's last change saved, whether the route journaled it, and how to undo it where the section can. */
+export type SavedMark = { at: number; journaled: boolean; undo?: () => void };
 
 /**
  * What a Settings section knows from the slot it sits in: which section it is (for its headline), where the setting
@@ -13,7 +13,7 @@ export const SlotContext = createContext<{
   id?: SettingsSectionId;
   storage?: SettingsStorage;
   saved?: SavedMark;
-  mark: (journaled: boolean) => void;
+  mark: (journaled: boolean, undo?: () => void) => void;
   nested: boolean;
 }>({ mark: () => undefined, nested: false });
 

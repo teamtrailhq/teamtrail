@@ -7,7 +7,6 @@ export const SEEDED_KINDS = [
   'criteria',
   'reroute',
   'trust',
-  'hitl-ready',
   'model',
   'policy',
   'overlap',
@@ -207,6 +206,14 @@ export function builtItems(now) {
       urgency: 'blocking',
       title: "Teamtrail can't verify work yet: you haven't approved verification.json's checks on this machine",
       reasons: ['and 3 more things in Repo readiness', '4 ready tickets held back'],
+    }),
+    // the seed's open junctions are an agent's to take (attention/sources/hitlReadySource.ts): a HITL task is the human's
+    at({
+      kind: 'hitl-ready',
+      ref: '24',
+      ticketId: '24',
+      title: '#24 Get support to sign off the sync status wording before release',
+      reasons: ['needs a person to take it'],
     }),
     at({
       kind: 'reroute-suggested',

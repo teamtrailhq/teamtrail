@@ -1,6 +1,7 @@
 import type { VerificationConfig } from '@teamtrail/core';
 import { useState } from 'react';
 import { Choice } from '../../components/ui';
+import { useLatest } from '../../hooks/useLatest';
 import { apiBase } from '../../lib/apiBase';
 import { useMarkSaved } from './useMarkSaved';
 import type { VerificationConfigView } from './useVerificationConfig';
@@ -22,7 +23,9 @@ export function ScopeSetting({ view, local }: { view: VerificationConfigView; lo
   const markSaved = useMarkSaved();
   const current = view.config?.scope ?? 'flag';
   const blocked = view.approval?.waiting ? 'Approve the checks first.' : undefined;
-  const save = async (scope: Scope) => {
+  const save = useLatest(async (scope: Scope, undoable = true) => {
+    if (scope === current) return;
+    const was = current;
     setError(undefined);
     const res = await fetch(`${apiBase()}/verification/scope`, {
       method: 'PUT',
@@ -30,10 +33,10 @@ export function ScopeSetting({ view, local }: { view: VerificationConfigView; lo
       body: JSON.stringify({ scope, base: view.approval?.base ?? 'none' }),
     }).catch(() => undefined);
     // approved and journaled under _trust with the write
-    if (res?.ok) return markSaved(true);
+    if (res?.ok) return markSaved(true, undoable ? () => void save(was, false) : undefined);
     const body = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
     setError(body?.error ?? "The server didn't answer.");
-  };
+  });
   return (
     <>
       <span className="set-field-label">Changes outside the files an agent declared</span>

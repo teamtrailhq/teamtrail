@@ -170,6 +170,18 @@
 .set-saved {
   margin-left: auto;
 }
+/* After a save that reaches work under way: the tickets in progress, what the change means for them, Undo. */
+.set-underway {
+  margin: 0;
+  line-height: var(--lh-body);
+  padding: var(--sp-8) var(--sp-12);
+  border-left: 2px solid var(--accent);
+  background: var(--sunken);
+  color: var(--text);
+}
+.set-underway .btn {
+  margin-left: var(--sp-8);
+}
 .set-card-body {
   display: flex;
   flex-direction: column;

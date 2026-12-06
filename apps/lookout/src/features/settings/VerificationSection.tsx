@@ -1,6 +1,7 @@
-import { BRAND, DEFAULT_CONFIG, VERIFICATION_LEVELS, type MapDoc } from '@teamtrail/core';
+import { BRAND, DEFAULT_CONFIG, VERIFICATION_LEVELS, type MapDoc, type VerificationLevel } from '@teamtrail/core';
 import { useState } from 'react';
 import { Choice } from '../../components/ui';
+import { useLatest } from '../../hooks/useLatest';
 import { TRAIL_LEAD } from '../../lib';
 import { LEVEL_HELP, LEVEL_TEXT, verificationApi } from '../../lib/verification';
 import { MainChecksSetting } from '../main-checks';
@@ -8,6 +9,7 @@ import { ChecksRunAsYou } from './ChecksRunAsYou';
 import { SectionIntro } from './SectionIntro';
 import { settingsHref } from './settingsHref';
 import { SettingsSection } from './SettingsSection';
+import { useMarkSaved } from './useMarkSaved';
 import { useThisMachine } from './useThisMachine';
 import { useVerificationConfig } from './useVerificationConfig';
 import { VerificationChecks } from './VerificationChecks';
@@ -20,11 +22,21 @@ export function VerificationSection(props: { map?: MapDoc }) {
   const { view } = useVerificationConfig();
   const local = useThisMachine();
   const [error, setError] = useState<string>();
-  if (!view) return null;
+  const markSaved = useMarkSaved();
   const map = props.map;
+  const level = map?.verification ?? 'off';
+  const setLevel = useLatest((l: VerificationLevel, undoable = true) => {
+    if (!map || l === level) return;
+    const was = level;
+    setError(undefined);
+    verificationApi
+      .act({ action: 'level', mapId: map.id, level: l, by: TRAIL_LEAD })
+      .then(() => markSaved(false, undoable ? () => setLevel(was, false) : undefined))
+      .catch((e: Error) => setError(e.message));
+  });
+  if (!view) return null;
   const c = view.config;
   const file = `${BRAND.dataDir}/${view.file}`;
-  const level = map?.verification ?? 'off';
   const types = (c ?? DEFAULT_CONFIG).appliesTo.join(' and ');
   return (
     <SettingsSection title="Verification">
@@ -37,18 +49,7 @@ export function VerificationSection(props: { map?: MapDoc }) {
           <span className="set-field-label">How much checking for trail {map.key}</span>
           <div className="choice-row vf-levels">
             {VERIFICATION_LEVELS.map((l) => (
-              <Choice
-                key={l}
-                on={level === l}
-                title={LEVEL_TEXT[l]}
-                sub={LEVEL_HELP[l]}
-                onClick={() => {
-                  setError(undefined);
-                  verificationApi
-                    .act({ action: 'level', mapId: map.id, level: l, by: TRAIL_LEAD })
-                    .catch((e: Error) => setError(e.message));
-                }}
-              />
+              <Choice key={l} on={level === l} title={LEVEL_TEXT[l]} sub={LEVEL_HELP[l]} onClick={() => setLevel(l)} />
             ))}
           </div>
           {level !== 'off' && !c && (

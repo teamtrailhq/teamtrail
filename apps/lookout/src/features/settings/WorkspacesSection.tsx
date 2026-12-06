@@ -1,20 +1,28 @@
 import { BRAND } from '@teamtrail/core';
 import { useState } from 'react';
 import { Button, MetaLine } from '../../components/ui';
+import { useLatest } from '../../hooks/useLatest';
 import { useWorkspaces, WorkspaceList } from '../workspaces';
 import { SectionIntro } from './SectionIntro';
 import { SettingsSection } from './SettingsSection';
+import { useMarkSaved } from './useMarkSaved';
 
 /** Parallel work: a separate git worktree and branch for each claimed ticket. Teamtrail never merges or pushes. */
 export function WorkspacesSection() {
   const { view, save, remove } = useWorkspaces();
   const [error, setError] = useState<string>();
+  const markSaved = useMarkSaved();
+  const turn = useLatest((worktrees: boolean, undoable = true) => {
+    if (!view) return;
+    setError(undefined);
+    save({ ...view.settings, worktrees }).then(
+      (failed) => (failed ? setError(failed) : markSaved(false, undoable ? () => turn(!worktrees, false) : undefined)),
+      (e: Error) => setError(e.message),
+    );
+  });
   if (!view) return null;
   const on = view.settings.worktrees;
-  const toggle = () => {
-    setError(undefined);
-    save({ ...view.settings, worktrees: !on }).then(setError, (e: Error) => setError(e.message));
-  };
+  const toggle = () => turn(!on);
   return (
     <SettingsSection title="Workspaces">
       <SectionIntro

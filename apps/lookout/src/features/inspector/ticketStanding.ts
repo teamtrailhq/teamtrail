@@ -159,7 +159,7 @@ function ready(s: StandingInput): Standing {
     };
   if (s.briefHeld)
     return { edge: 'attention', title: 'Held: waits on the brief', parts: ['research is still writing it'] };
-  if (s.hitl) {
+  if (s.hitl && !s.agentAsks) {
     const model = s.modelWait && `agents need a ${s.modelWait.tier} model`;
     const parts = ['decide it yourself, or let an agent ask you', model].filter((p): p is string => !!p);
     return { edge: s.item?.edge ?? 'neutral', title: 'Ready: needs a person', parts, primary: 'resolve' };
@@ -169,7 +169,10 @@ function ready(s: StandingInput): Standing {
       edge: 'attention',
       title: `Waits for a ${s.modelWait.tier} model`,
       parts: [`connected agents run ${s.modelWait.best} at most`],
+      repeatsItem: s.item?.kind === 'model',
     };
+  // a junction or prototype: the agent that takes it researches and asks; Resolve myself stays in the menu
+  if (s.hitl) return { edge: 'neutral', title: 'Ready: for an agent to research', parts: ['then it asks you'] };
   return { edge: 'neutral', title: 'Ready', parts: ['the next agent takes it'] };
 }
 

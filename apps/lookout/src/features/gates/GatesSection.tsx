@@ -1,5 +1,6 @@
 import { gateModeFor, type GateMode, type GateName } from '@teamtrail/core';
 import { useState } from 'react';
+import { useLatest } from '../../hooks/useLatest';
 import { apiBase } from '../../lib/apiBase';
 import { SettingsSection } from '../settings/SettingsSection';
 import { useMarkSaved } from '../settings/useMarkSaved';
@@ -41,28 +42,29 @@ export function GatesSection(props: { onOpenTicket: (mapId: string, ticketId: st
   const [pending, setPending] = useState<Pending>();
   const [error, setError] = useState<string>();
   const markSaved = useMarkSaved();
-  if (!view) return null;
-  const base = view.approval?.base ?? 'none';
-  const lock = gateLock({ local, exists: view.exists, valid: !!view.config, waiting: view.approval?.waiting });
+  const base = view?.approval?.base ?? 'none';
   const shown = pending?.base === base ? pending : undefined;
-  const locked = lock.kind === 'locked' || !!shown;
   const modeOf = (gate: string): GateMode => {
     if (!isKnownGate(gate)) return 'off';
     if (shown?.gate === gate) return shown.mode;
-    return gateModeFor(view.exists ? view.config : undefined, gate);
+    return gateModeFor(view?.exists ? view.config : undefined, gate);
   };
-  const save = async (gate: string, mode: GateMode) => {
+  const save = useLatest(async (gate: string, mode: GateMode, undoable = true) => {
     // the mode it has already: the file wouldn't change, so nothing would ever say the save was read back
-    if (!isKnownGate(gate) || mode === modeOf(gate)) return;
+    if (!view || !isKnownGate(gate) || mode === modeOf(gate)) return;
+    const was = modeOf(gate);
     const next = { gate, mode, base };
     setError(undefined);
     setPending(next);
     const failed = await putGate(next);
     // the route approves and journals the change under _trust in the same step
-    if (!failed) return (markSaved(true), reload());
+    if (!failed) return (markSaved(true, undoable ? () => void save(gate, was, false) : undefined), reload());
     setPending(undefined);
     setError(failed);
-  };
+  });
+  if (!view) return null;
+  const lock = gateLock({ local, exists: view.exists, valid: !!view.config, waiting: view.approval?.waiting });
+  const locked = lock.kind === 'locked' || !!shown;
   return (
     <SettingsSection title="Gates">
       <p className="vf-intro">

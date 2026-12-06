@@ -20,7 +20,7 @@ export function BubbleTicketPart(props: {
   const { v, need } = props;
   const health = v.lease && leaseHealth(v.lease, v.now);
   const named = !!need && need.text.toLowerCase().includes(v.t.title.toLowerCase());
-  const asks = !!need && !!v.standing.primary;
+  const asks = !!need && (!!v.standing.primary || !!v.standing.repeatsItem);
   return (
     <div className={cx('bubble-ticket', need && 'under', health && `lease-${health}`, v.modelWait && 'model-wait')}>
       <TicketHead v={v} titled={!named} small={!!need} chipped={false} />

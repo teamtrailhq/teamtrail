@@ -1,41 +1,43 @@
-import { BRIEF_SECTION_LABEL, type BriefSections, type DiscoveryBrief } from '@teamtrail/core';
-import { Empty, MetaLine } from '../../components/ui';
-import { PromoteButton } from '../knowledge';
-import { BriefProse } from './BriefProse';
+import {
+  BRIEF_SECTION_LABEL,
+  type BriefQuestion,
+  type BriefSections,
+  briefQuestions,
+  type DiscoveryBrief,
+} from '@teamtrail/core';
+import { Clamp, Empty, MetaLine } from '../../components/ui';
+import { BriefFold } from './BriefFold';
+import { BriefQuestions } from './BriefQuestions';
 
-const PROSE: (keyof BriefSections)[] = [
-  'summary',
-  'productContext',
-  'existing',
-  'conventions',
-  'dataModel',
-  'api',
-  'risks',
-];
+/** The long sections, folded under their first sentence (BriefFold), after what the trail lead decides on. */
+const FOLDED = ['productContext', 'existing', 'conventions', 'dataModel', 'api', 'risks'] as const;
 
-/** Every section of a discovery brief, as the trail lead reviews it: the review dialog and the plan to approve. */
-export function BriefBody({ brief: b }: { brief: DiscoveryBrief }) {
+/**
+ * A discovery brief as the trail lead reviews it (the review dialog and the plan to approve), at a glance first: the
+ * summary cut to a few lines, the open questions with where each stands, the assumptions; then every other section
+ * folded under its first sentence. Without `questions` (nothing linked yet) the open questions read as not taken up.
+ */
+export function BriefBody(props: {
+  brief: DiscoveryBrief;
+  questions?: BriefQuestion[];
+  onOpenTicket?: (ticketId: string) => void;
+}) {
+  const { brief: b } = props;
   const s = b.sections;
-  const filled = PROSE.filter((k) => (s[k] as string).trim());
-  const empty = PROSE.filter((k) => !(s[k] as string).trim());
+  const filled = FOLDED.filter((k) => s[k].trim());
+  const empty = (['summary', ...FOLDED] as (keyof BriefSections)[]).filter((k) => !(s[k] as string).trim());
   return (
     <div className="brief-body">
-      {filled.map((k) => (
-        <section key={k}>
-          <h3 className="mono-label">{BRIEF_SECTION_LABEL[k]}</h3>
-          <BriefProse text={s[k] as string} />
-          {(k === 'conventions' || k === 'productContext') && (s[k] as string).trim() && (
-            <PromoteButton
-              draft={() => ({
-                title: `${BRIEF_SECTION_LABEL[k]}: ${(s[k] as string).split('\n')[0].slice(0, 80)}`,
-                body: s[k] as string,
-                kind: k === 'conventions' ? 'convention' : 'business-rule',
-                sources: [`brief:${b.mapId}`],
-              })}
-            />
-          )}
+      {s.summary.trim() && (
+        <section>
+          <h3 className="mono-label">{BRIEF_SECTION_LABEL.summary}</h3>
+          <Clamp text={s.summary} markdown />
         </section>
-      ))}
+      )}
+      <BriefQuestions
+        questions={props.questions ?? briefQuestions(s.openQuestions, [], [])}
+        onOpen={props.onOpenTicket}
+      />
       <section>
         <h3 className="mono-label">{BRIEF_SECTION_LABEL.assumptions}</h3>
         {s.assumptions.length ? (
@@ -51,18 +53,9 @@ export function BriefBody({ brief: b }: { brief: DiscoveryBrief }) {
           <Empty>None listed</Empty>
         )}
       </section>
-      <section>
-        <h3 className="mono-label">{BRIEF_SECTION_LABEL.openQuestions}</h3>
-        {s.openQuestions.length ? (
-          <ul className="brief-list">
-            {s.openQuestions.map((q) => (
-              <li key={q}>{q}</li>
-            ))}
-          </ul>
-        ) : (
-          <Empty>None</Empty>
-        )}
-      </section>
+      {filled.map((k) => (
+        <BriefFold key={k} section={k} text={s[k]} mapId={b.mapId} />
+      ))}
       {empty.length > 0 && (
         <p className="t-meta brief-empty">
           Nothing noted on {empty.map((k) => BRIEF_SECTION_LABEL[k].toLowerCase()).join(', ')}.

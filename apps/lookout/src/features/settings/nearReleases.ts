@@ -1,7 +1,21 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.76.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.78.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.78.0',
+    date: '2026-12-02',
+    items: [
+      'A decision in the Logbook about a folder offers Make it a rule…: the next change there gets a check or a question before review, instead of relying on someone remembering',
+    ],
+  },
+  {
+    version: '0.77.0',
+    date: '2026-12-02',
+    items: [
+      "Trail stats → Scorecard says how much of verified work's acceptance criteria a check proved, rather than the agent's word, overall and per model, agent and guide",
+    ],
+  },
   {
     version: '0.76.0',
     date: '2026-12-02',

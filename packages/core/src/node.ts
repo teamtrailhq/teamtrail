@@ -70,3 +70,4 @@ export { proposeSetupChecks } from './planning/lifecycle/proposeSetupChecks';
 export { setupCompletionRefusal } from './readiness/setupCompletionRefusal';
 export { isNewRepo } from './readiness/newRepo';
 export { readReadiness } from './readiness/readReadiness';
+export { linkQuestions, questionLinks } from './discovery/questionLinks';

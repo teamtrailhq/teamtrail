@@ -8,7 +8,10 @@ import type { SettingsSectionId, SettingsStorage } from './types';
  */
 export function SettingsSlot(props: { id: SettingsSectionId; storage?: SettingsStorage; children: ReactNode }) {
   const [saved, setSaved] = useState<SavedMark>();
-  const mark = useCallback((journaled: boolean) => setSaved({ at: Date.now(), journaled }), []);
+  const mark = useCallback(
+    (journaled: boolean, undo?: () => void) => setSaved({ at: Date.now(), journaled, undo }),
+    [],
+  );
   const value = useMemo(
     () => ({ id: props.id, storage: props.storage, saved, mark, nested: false }),
     [props.id, props.storage, saved, mark],

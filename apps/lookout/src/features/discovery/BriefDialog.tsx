@@ -1,4 +1,4 @@
-import type { DiscoveryBrief } from '@teamtrail/core';
+import type { BriefQuestion, DiscoveryBrief } from '@teamtrail/core';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Button, ChangedNotice, Field, Panel } from '../../components/ui';
 import { useNow } from '../../hooks/useNow';
@@ -23,6 +23,8 @@ export function BriefDialog(props: {
   planOffered?: boolean;
   /** The trail's decisions still open: Accept warns first (DecisionsOpenAsk), never blocks. */
   decisions?: OpenDecision[];
+  /** Where each open question of the brief stands (briefQuestionsOf). */
+  questions?: BriefQuestion[];
   onAnswer?: (ticketId: string) => void;
   onAccept: () => void;
   onRequestChanges: (note: string) => void;
@@ -52,7 +54,7 @@ export function BriefDialog(props: {
             The agent is still mapping the existing system. Once it submits the brief, you review it here.
           </p>
         ) : (
-          <BriefBody brief={b} />
+          <BriefBody brief={b} questions={props.questions} onOpenTicket={props.onAnswer} />
         )}
         {props.plan}
         {asking && (

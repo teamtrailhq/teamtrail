@@ -91,22 +91,23 @@ export async function verifyProjects({ browser, cli, log, shots }) {
     const visited = [];
     page.on('framenavigated', (f) => f === page.mainFrame() && visited.push(f.url()));
 
-    // A ticket item from another project: it opens that project with the ticket's bubble open on its map.
+    // A ticket item from another project (a task only a person can do; an open junction is an agent's to take): it
+    // opens that project with the ticket's bubble open on its map.
     // Skipping discovery is a request the trail lead approves: here through billing's own API, as its Lookout would.
     await approveSkipInLookout({
       started: await two.call('start_trail', {
         discovery: false,
         title: 'Usage invoices',
         destination: 'Invoices explain every line',
-        tickets: [{ ref: 'cur', title: 'Which currency ships first?', type: 'junction' }],
+        tickets: [{ ref: 'cur', title: 'Finance signs off the currency list', type: 'task', hitl: true }],
       }),
       page,
       url,
       project: 'billing',
     });
-    const ticketItem = page.locator('.projects-view .pj-item', { hasText: 'Which currency ships first?' });
+    const ticketItem = page.locator('.projects-view .pj-item', { hasText: 'Finance signs off the currency list' });
     await ticketItem.locator('.ds-row-main').click({ timeout: 20_000 });
-    await page.locator('.bubble', { hasText: 'Which currency ships first?' }).waitFor({ timeout: 20_000 });
+    await page.locator('.bubble', { hasText: 'Finance signs off the currency list' }).waitFor({ timeout: 20_000 });
     await page.locator('.header .repo', { hasText: 'billing' }).waitFor({ timeout: 15_000 });
     // setup is kept per project: billing asks once too
     await getStarted(page);

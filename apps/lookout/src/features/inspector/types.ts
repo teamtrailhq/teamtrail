@@ -49,6 +49,8 @@ export interface Standing {
   primary?: PrimaryKind;
   /** Markdown under the line: an agent's question in full, when its headline (the title) doesn't say it all. */
   body?: string;
+  /** The line says what the queue item on the ticket says (a model wait): the bubble, which leads with that item, leaves it out. */
+  repeatsItem?: boolean;
 }
 
 /** The latest completion as the state line reads it. */
@@ -79,6 +81,8 @@ export interface StandingInput {
   /** The trail lead holds it. */
   mine: boolean;
   hitl: boolean;
+  /** A junction or prototype: the agent that takes it researches and asks, so Resolve myself stays in the menu. */
+  agentAsks: boolean;
   /** Held by the discovery gate: the brief's status, while it holds. */
   briefHeld?: 'writing' | 'submitted';
   modelWait?: { tier: string; best: string };

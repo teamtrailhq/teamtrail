@@ -8,6 +8,7 @@ const base: StandingInput = {
   now: NOW,
   mine: false,
   hitl: false,
+  agentAsks: false,
   reviewWaits: false,
   openBlockers: [],
 };
@@ -140,6 +141,19 @@ describe('ticketStanding', () => {
 
   it('a ready ticket that needs a person offers Resolve', () => {
     expect(read({ hitl: true })).toMatchObject({ title: 'Ready: needs a person', primary: 'resolve' });
+  });
+
+  it('leaves a ready junction to the agent that takes it, Resolve kept in the menu', () => {
+    const standing = read({ hitl: true, agentAsks: true });
+    expect(standing.title).toBe('Ready: for an agent to research');
+    expect(standing.primary).toBeUndefined();
+    const waits = read({
+      hitl: true,
+      agentAsks: true,
+      modelWait: { tier: 'strongest', best: 'haiku' },
+      item: { kind: 'model', edge: 'neutral' },
+    });
+    expect(waits).toMatchObject({ title: 'Waits for a strongest model', repeatsItem: true });
   });
 
   it('a backlog ticket names what it waits on', () => {
