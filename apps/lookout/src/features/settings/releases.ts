@@ -26,6 +26,11 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.92.1',
+    date: '2026-12-06',
+    items: ['The model picker beside Start the trail is the Lookout’s own dropdown, lined up with the buttons'],
+  },
+  {
     version: '0.92.0',
     date: '2026-12-05',
     items: [
