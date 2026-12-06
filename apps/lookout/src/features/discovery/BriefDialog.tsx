@@ -5,7 +5,10 @@ import { useNow } from '../../hooks/useNow';
 import { ago } from '../../lib';
 import { BriefBody } from './BriefBody';
 
-/** Review a discovery brief: every section, then Accept or Request changes (with a note the agent gets). */
+/**
+ * Review a discovery brief: every section, then Accept or Request changes (with a note the agent gets). A draft says
+ * only that it's being written: its empty sections would read as an agent that found nothing.
+ */
 export function BriefDialog(props: {
   brief: DiscoveryBrief;
   error?: string;
@@ -36,7 +39,13 @@ export function BriefDialog(props: {
           <h2 className="t-heading caps">Discovery brief</h2>
           <span className="t-meta">{statusLine(b, now)}</span>
         </header>
-        <BriefBody brief={b} />
+        {b.status === 'draft' ? (
+          <p className="t-body brief-pending">
+            The agent is still mapping the existing system. Once it submits the brief, you review it here.
+          </p>
+        ) : (
+          <BriefBody brief={b} />
+        )}
         {props.plan}
         {asking && (
           <Field label="What should change?">
@@ -77,9 +86,9 @@ export function BriefDialog(props: {
   );
 }
 
-/** "submitted · by claude-01 · 5m ago", or "Not submitted yet" for a draft. */
+/** "submitted · by claude-01 · 5m ago", or "Being written" for a draft, whose sections aren't shown until it's in. */
 function statusLine(b: DiscoveryBrief, now: number) {
-  if (b.status === 'draft') return 'Not submitted yet';
+  if (b.status === 'draft') return 'Being written';
   const parts = [b.status.replace('-', ' ')];
   if (b.author) parts.push(`by ${b.author}`);
   if (b.submittedAt) parts.push(`${ago(now - b.submittedAt)} ago`);

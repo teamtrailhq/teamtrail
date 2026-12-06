@@ -28,7 +28,11 @@ export const RELEASES: Release[] = [
   {
     version: '0.92.1',
     date: '2026-12-06',
-    items: ['The model picker beside Start the trail is the Lookout’s own dropdown, lined up with the buttons'],
+    items: [
+      'On a Claude plan the header no longer shows dollars and tokens: nothing is billed per token',
+      'A brief still being written says so, instead of showing empty sections',
+      'The model picker beside Start the trail lines up with the buttons',
+    ],
   },
   {
     version: '0.92.0',

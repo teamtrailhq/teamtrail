@@ -53,6 +53,10 @@
   display: grid;
   gap: var(--sp-4);
 }
+.brief-pending {
+  margin: 0;
+  color: var(--dim);
+}
 .brief-empty {
   margin: 0;
 }
