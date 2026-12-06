@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   BriefDialog,
   BriefInboxCard,
+  briefQuestionsOf,
   BriefReadyDialog,
   DiscoveryBanner,
   openDecisions,
@@ -50,7 +51,8 @@ export function useDiscoveryUi(
   const plan = usePlanApproval({ snap, brief: b, hash: d.hash });
   const s = b?.sections;
   // Accept and Approve warn while the trail's decisions are still open; Answer first opens the first of them
-  const decisions = openDecisions(snap);
+  const questions = briefQuestionsOf(b, d.links, snap);
+  const decisions = openDecisions(snap, questions);
   const answer =
     openTicket && mapId
       ? (ticketId: string) => {
@@ -66,6 +68,7 @@ export function useDiscoveryUi(
       onReviewAgain={shown.reviewAgain}
       planOffered={plan.available}
       decisions={decisions}
+      questions={questions}
       onAnswer={answer}
       plan={
         plan.available && (

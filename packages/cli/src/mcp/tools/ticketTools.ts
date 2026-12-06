@@ -121,6 +121,12 @@ export function registerTicketTools(tool: DefineTool, agent: TrailAgent) {
         .describe(
           'Only on a new repo (no project yet): this ticket sets the project up and proposes the checks in verification.json. One per trail; every other task and execute ticket waits for it.',
         ),
+      settles: z
+        .array(z.string())
+        .optional()
+        .describe(
+          "The brief's open questions this ticket takes up, by id (Q-1, Q-2, … in the brief's order). The brief shows each as open, then answered once this ticket closes.",
+        ),
     },
     (a) => agent.addTicket(a),
   );

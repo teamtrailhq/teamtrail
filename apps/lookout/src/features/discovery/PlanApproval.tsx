@@ -1,3 +1,4 @@
+import type { BriefQuestion } from '@teamtrail/core';
 import { type ReactNode, useState } from 'react';
 import { Button, ChangedNotice, MetaLine } from '../../components/ui';
 import { CriteriaList } from '../criteria';
@@ -19,6 +20,8 @@ export function PlanApproval(props: {
   /** The trail's decisions still open: Approve warns first (DecisionsOpenAsk), never blocks. */
   decisions?: OpenDecision[];
   onAnswer?: (ticketId: string) => void;
+  /** Where each open question of the brief stands (briefQuestionsOf), with `withBrief`. */
+  questions?: BriefQuestion[];
   children?: ReactNode;
 }) {
   const { plan } = props;
@@ -33,7 +36,9 @@ export function PlanApproval(props: {
         approve; you won't be asked about these criteria again.
       </p>
       <div className="plan-approval-items">
-        {props.withBrief && plan.brief && <BriefBody brief={plan.brief} />}
+        {props.withBrief && plan.brief && (
+          <BriefBody brief={plan.brief} questions={props.questions} onOpenTicket={props.onAnswer} />
+        )}
         {plan.tickets.map((t) => (
           <section key={t.ticketId} className="plan-approval-ticket">
             <h3 className="t-row-title">

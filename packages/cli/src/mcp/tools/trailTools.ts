@@ -151,7 +151,9 @@ export function registerTrailTools(tool: DefineTool, agent: TrailAgent) {
     },
     {
       trail,
-      summary: text().min(1).describe('What this trail changes, in a few lines.'),
+      summary: text()
+        .min(1)
+        .describe('What this trail changes, in three to five lines: the human reads it first, the details go below.'),
       productContext: text()
         .optional()
         .describe('Who it affects, business rules and UX principles that apply, plan or pricing constraints.'),
@@ -161,7 +163,16 @@ export function registerTrailTools(tool: DefineTool, agent: TrailAgent) {
       api: text().optional().describe('API impact.'),
       risks: text().optional().describe('Risks and possible regressions.'),
       assumptions: z.array(z.string()).optional().describe('Assumptions you rely on, one each.'),
-      openQuestions: z.array(z.string()).optional(),
+      openQuestions: z
+        .array(z.string())
+        .optional()
+        .describe(
+          'Only what the repo and the docs cannot tell you, one each. They are Q-1, Q-2, … in this order: link each to the ticket that takes it up (takenUpBy here, add_ticket settles for a new one), so the human sees it answered once that ticket closes.',
+        ),
+      takenUpBy: z
+        .array(z.object({ question: z.string().describe('Q-1, Q-2, …'), ticket: z.string() }))
+        .optional()
+        .describe('Open questions a ticket already on the trail takes up, such as a junction you charted.'),
     },
     (a) => agent.submitBrief(a),
   );

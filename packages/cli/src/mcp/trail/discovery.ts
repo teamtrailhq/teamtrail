@@ -7,7 +7,9 @@ import {
   type Ticket,
 } from '@teamtrail/core';
 import { claimableNow, discoveryRefusal, readBrief, writeBrief } from '@teamtrail/core/agents';
+import { linkQuestions } from '@teamtrail/core/node';
 import type { AgentContext } from './agentContext';
+import { takenUpBy, type TakenUp } from './takenUpBy';
 
 /** What the agent should do next, per brief status. */
 const BRIEF_NEXT: Record<DiscoveryBrief['status'], string> = {
@@ -49,7 +51,9 @@ export function assertClaimable(root: string, mapId: string, t: Ticket) {
 
 export async function submitBrief(
   ctx: AgentContext,
-  input: { trail?: string } & Partial<Omit<BriefSections, 'assumptions'>> & { assumptions?: string[] },
+  input: { trail?: string; takenUpBy?: TakenUp[] } & Partial<Omit<BriefSections, 'assumptions'>> & {
+      assumptions?: string[];
+    },
 ) {
   const snap = await ctx.resolveTrail(input.trail);
   const prev = readBrief(ctx.root, snap.map.id);
@@ -68,8 +72,10 @@ export async function submitBrief(
   };
   if (!sections.summary.trim() || !sections.existing.trim())
     throw new OperationError('A brief needs at least a summary and the existing implementation (with real paths).');
+  const links = takenUpBy(ctx, snap, { openQuestions: sections.openQuestions, takenUpBy: input.takenUpBy });
   const agent = await ctx.agentId();
   writeBrief(ctx.root, submitted(prev, { mapId: snap.map.id, sections, author: agent }));
+  for (const l of links) linkQuestions(ctx.root, snap.map.id, [l.text], l.ticketId);
   ctx.sessions.current?.log('discovery brief submitted for review', 'ok');
   return { brief: briefView(ctx.root, snap), lookout: ctx.lookout() };
 }

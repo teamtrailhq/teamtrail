@@ -18,6 +18,8 @@ export function DecisionsOpenAsk(props: {
   const named = decisions.slice(0, SHOWN).map((d) => `${d.key} ${d.title}`);
   const more = decisions.length - named.length;
   const count = decisions.length === 1 ? '1 decision is' : `${decisions.length} decisions are`;
+  // a question no ticket takes up has nothing to open: Answer first goes to the first that does
+  const first = decisions.find((d) => d.id);
   return (
     <div className="decisions-open" role="alert">
       <p className="t-body">
@@ -29,8 +31,8 @@ export function DecisionsOpenAsk(props: {
           Back
         </Button>
         <Button onClick={props.onAnyway}>{props.anyway}</Button>
-        {props.onAnswer && (
-          <Button variant="primary" onClick={() => props.onAnswer?.(decisions[0].id)}>
+        {props.onAnswer && first && (
+          <Button variant="primary" onClick={() => props.onAnswer?.(first.id)}>
             Answer first
           </Button>
         )}

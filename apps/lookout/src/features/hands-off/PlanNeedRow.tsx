@@ -1,6 +1,6 @@
 import type { AttentionItem } from '@teamtrail/core';
 import { Button } from '../../components/ui';
-import { openDecisions, PlanApproval, useBrief, usePlanApproval } from '../discovery';
+import { briefQuestionsOf, openDecisions, PlanApproval, useBrief, usePlanApproval } from '../discovery';
 import { NeedRow } from './NeedRow';
 import type { NeedContext } from './types';
 
@@ -13,6 +13,7 @@ export function PlanNeedRow(props: { item: AttentionItem; ctx: NeedContext; open
   const snap = ctx.api.allSnaps[item.mapId];
   const brief = useBrief(snap);
   const plan = usePlanApproval({ snap, brief: brief.brief, hash: brief.hash });
+  const questions = briefQuestionsOf(brief.brief, brief.links, snap);
   if (!plan.available || !snap) return <NeedRow {...props} />;
   const here = item.mapId === ctx.api.mapId;
   const title = here ? 'Approve the plan' : `Approve the plan for ${snap.map.title}`;
@@ -24,7 +25,8 @@ export function PlanNeedRow(props: { item: AttentionItem; ctx: NeedContext; open
         <PlanApproval
           plan={plan}
           withBrief
-          decisions={openDecisions(snap)}
+          decisions={openDecisions(snap, questions)}
+          questions={questions}
           onAnswer={(ticketId) => ctx.openTicket(item.mapId, ticketId)}
         >
           <Button onClick={() => ctx.handlers.openBrief(item.mapId)}>Review it first</Button>

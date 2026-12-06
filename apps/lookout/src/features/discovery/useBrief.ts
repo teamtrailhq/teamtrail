@@ -1,4 +1,4 @@
-import { type DiscoveryBrief, type MapSnapshot } from '@teamtrail/core';
+import { type DiscoveryBrief, type MapSnapshot, type QuestionLink } from '@teamtrail/core';
 import { useState } from 'react';
 import { useLiveLoad } from '../../hooks/useLiveLoad';
 import { apiBase } from '../../lib/apiBase';
@@ -10,7 +10,14 @@ const api = `${apiBase()}/briefs`;
  * `gated`: discovery still holds the trail's implementation tickets on this machine (core discoveryGate.ts);
  * `skipped`: the trail lead skipped discovery for it here.
  */
-type Loaded = { brief: DiscoveryBrief | null; hash?: string; gated?: boolean; skipped?: boolean };
+type Loaded = {
+  brief: DiscoveryBrief | null;
+  hash?: string;
+  gated?: boolean;
+  skipped?: boolean;
+  /** Which ticket takes up each of its open questions (core questionLinks.ts). */
+  links?: QuestionLink[];
+};
 
 async function fetchBrief(mapId?: string): Promise<Loaded> {
   if (!mapId) return { brief: null };
@@ -26,6 +33,7 @@ export function useBrief(snap?: MapSnapshot) {
   /** The hash of the brief as shown: accepting names it, so a brief resubmitted meanwhile is not accepted. */
   const [hash, setHash] = useState<string>();
   const [gated, setGated] = useState(false);
+  const [links, setLinks] = useState<QuestionLink[]>([]);
   /** Whether discovery was skipped, for the trail it was loaded for: undefined until then. */
   const [stage, setStage] = useState<{ mapId?: string; skipped: boolean }>();
   const { reload, pushed } = useLiveLoad({
@@ -36,6 +44,7 @@ export function useBrief(snap?: MapSnapshot) {
       setBrief(b.brief);
       setHash(b.hash);
       setGated(!!b.gated);
+      setLinks(b.links ?? []);
       setStage({ mapId, skipped: !!b.skipped });
     },
     failed: () => (setBrief(null), setGated(false), setStage({ mapId, skipped: false })),
@@ -69,6 +78,8 @@ export function useBrief(snap?: MapSnapshot) {
     error,
     hash,
     gated,
+    /** The tickets agents linked to the brief's open questions: with the trail's tickets, where each stands. */
+    links,
     /** The trail's discovery stage once loaded for it (core trailDone's `discoverySkipped`); undefined until then. */
     discovery: mapId && stage?.mapId === mapId ? { skipped: stage.skipped } : undefined,
     accept: (shown?: string) => act('accept', undefined, shown),

@@ -2,6 +2,7 @@ export { BriefDialog } from './BriefDialog';
 export { BriefInboxCard } from './BriefInboxCard';
 export { BriefReadyDialog } from './BriefReadyDialog';
 export { DiscoveryBanner } from './DiscoveryBanner';
+export { briefQuestionsOf } from './briefQuestionsOf';
 export { type OpenDecision, openDecisions } from './openDecisions';
 export { PlanApproval } from './PlanApproval';
 export { useBrief } from './useBrief';

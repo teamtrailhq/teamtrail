@@ -124,7 +124,7 @@ describe('attention queue', () => {
   it('every source produces items with reasons', () => {
     const gated = snap([ticket('1', { type: 'research' }), ticket('2', { type: 'execute' })], 'm2');
     const hitl = snap(
-      [ticket('7', { type: 'junction' }), ticket('8', { type: 'task', hitl: true, assignee: 'x' })],
+      [ticket('7', { type: 'task', hitl: true }), ticket('8', { type: 'task', hitl: true, assignee: 'x' })],
       'm3',
     );
     const q = buildAttention(
@@ -196,6 +196,19 @@ describe('attention queue', () => {
       'blocks 1 ticket',
     ]);
     for (const i of q.items) expect(i.reasons.length + i.score).toBeGreaterThan(0);
+  });
+
+  it('leaves an open junction or prototype to the agent that takes it, a HITL task to the human', () => {
+    const s = snap(
+      [
+        ticket('7', { type: 'junction' }),
+        ticket('9', { type: 'prototype' }),
+        ticket('8', { type: 'task', hitl: true }),
+      ],
+      'm4',
+    );
+    const q = buildAttention(input({ snaps: [s] }));
+    expect(q.items.filter((i) => i.kind === 'hitl-ready').map((i) => i.ticketId)).toEqual(['8']);
   });
 
   it('ranks idle, blocking and holding questions first, with plain reasons', () => {

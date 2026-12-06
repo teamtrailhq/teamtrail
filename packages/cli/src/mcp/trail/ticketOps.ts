@@ -10,6 +10,7 @@ import {
   type TicketType,
 } from '@teamtrail/core';
 import { levelFor, listGuides, recordCharted, recordTypes } from '@teamtrail/core/agents';
+import { linkQuestions } from '@teamtrail/core/node';
 import type { AgentContext } from './agentContext';
 import { criteriaView, saveCriteria, type CriterionInput } from './criteria';
 import { assertGuide } from './guides';
@@ -18,6 +19,7 @@ import { tierFields } from './models';
 import { offerNext } from './offerNext';
 import { assertOwnClaim } from './ownClaim';
 import { recoverStalled } from './recoverStalled';
+import { settledQuestions } from './settlesQuestions';
 import { assertMaySetUp, markSetup, waitForSetup } from './setupTicket';
 import { ticketInfo } from './ticketInfo';
 
@@ -81,10 +83,12 @@ export async function addTicket(
     criteria?: CriterionInput[];
     guide?: string;
     setup?: boolean;
+    settles?: string[];
   },
 ) {
   const snap = await ctx.resolveTrail(input.trail);
   assertNotArchived(snap.map);
+  const settles = settledQuestions(ctx.root, snap.map.id, input.settles);
   if (input.setup) await assertMaySetUp(ctx, snap, input.type);
   if (input.guide) assertGuide(listGuides(ctx.root), input.guide, input.type);
   if (!allowedTypes(snap.map.mode).includes(input.type))
@@ -113,6 +117,7 @@ export async function addTicket(
   if (input.setup) await markSetup(ctx, snap, t);
   else await waitForSetup(ctx, snap, t);
   recordCharted(ctx.root, snap.map.id, [t.id], { agent: await ctx.agentId(), origin: ctx.origin });
+  if (settles.length) linkQuestions(ctx.root, snap.map.id, settles, t.id);
   // the type it was added as: its trail's level applies by it, whatever the file says before its first claim
   recordTypes(ctx.root, snap.map.id, [t]);
   await ctx.adapter.comment(snap.map.id, t.id, await ctx.agentId(), addedLine(ctx, attention(t) === 'hitl'));
