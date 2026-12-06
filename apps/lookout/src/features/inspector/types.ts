@@ -49,6 +49,8 @@ export interface Standing {
   primary?: PrimaryKind;
   /** Markdown under the line: an agent's question in full, when its headline (the title) doesn't say it all. */
   body?: string;
+  /** The line says what the queue item on the ticket says (a model wait): the bubble, which leads with that item, leaves it out. */
+  repeatsItem?: boolean;
 }
 
 /** The latest completion as the state line reads it. */

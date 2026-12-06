@@ -147,6 +147,13 @@ describe('ticketStanding', () => {
     const standing = read({ hitl: true, agentAsks: true });
     expect(standing.title).toBe('Ready: for an agent to research');
     expect(standing.primary).toBeUndefined();
+    const waits = read({
+      hitl: true,
+      agentAsks: true,
+      modelWait: { tier: 'strongest', best: 'haiku' },
+      item: { kind: 'model', edge: 'neutral' },
+    });
+    expect(waits).toMatchObject({ title: 'Waits for a strongest model', repeatsItem: true });
   });
 
   it('a backlog ticket names what it waits on', () => {
