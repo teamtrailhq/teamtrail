@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button, ChangedNotice, MetaLine } from '../../components/ui';
 import { CriteriaList } from '../criteria';
 import { BriefBody } from './BriefBody';
+import { DecisionsOpenAsk } from './DecisionsOpenAsk';
+import type { OpenDecision } from './openDecisions';
 import type { PlanApprovalApi } from './usePlanApproval';
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -14,9 +16,15 @@ export function PlanApproval(props: {
   plan: PlanApprovalApi;
   withBrief?: boolean;
   onApproved?: () => void;
+  /** The trail's decisions still open: Approve warns first (DecisionsOpenAsk), never blocks. */
+  decisions?: OpenDecision[];
+  onAnswer?: (ticketId: string) => void;
   children?: ReactNode;
 }) {
   const { plan } = props;
+  const [warn, setWarn] = useState(false);
+  const decisions = props.decisions ?? [];
+  const approve = () => void plan.approve().then((ok) => ok && props.onApproved?.());
   const without = plan.without.map((t) => t.key).join(', ');
   return (
     <div className="plan-approval">
@@ -38,16 +46,26 @@ export function PlanApproval(props: {
       {without && <MetaLine parts={[`${without}: no criteria yet, their agent writes them before it starts`]} />}
       {plan.changed && <ChangedNotice what="The plan" onReviewAgain={plan.reviewAgain} />}
       {plan.error && <p className="urgent-text">{plan.error}</p>}
-      <div className="plan-approval-actions">
-        <Button
-          variant="primary"
-          disabled={plan.changed || plan.busy}
-          onClick={() => void plan.approve().then((ok) => ok && props.onApproved?.())}
-        >
-          Approve the plan
-        </Button>
-        {props.children}
-      </div>
+      {warn ? (
+        <DecisionsOpenAsk
+          decisions={decisions}
+          anyway="Approve anyway"
+          onAnyway={approve}
+          onAnswer={props.onAnswer}
+          onBack={() => setWarn(false)}
+        />
+      ) : (
+        <div className="plan-approval-actions">
+          <Button
+            variant="primary"
+            disabled={plan.changed || plan.busy}
+            onClick={() => (decisions.length ? setWarn(true) : approve())}
+          >
+            Approve the plan
+          </Button>
+          {props.children}
+        </div>
+      )}
     </div>
   );
 }

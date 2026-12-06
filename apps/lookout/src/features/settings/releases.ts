@@ -31,6 +31,7 @@ export const RELEASES: Release[] = [
     items: [
       'On a Claude plan the header no longer shows dollars and tokens: nothing is billed per token',
       'A brief still being written says so, instead of showing empty sections',
+      'Accepting the brief while decisions are still open says which first, with Answer first or Accept anyway',
       'The model picker beside Start the trail lines up with the buttons',
     ],
   },
@@ -181,13 +182,6 @@ export const RELEASES: Release[] = [
     date: '2026-12-02',
     items: [
       "Trail stats → Scorecard says how much of verified work's acceptance criteria a check proved, rather than the agent's word, overall and per model, agent and guide",
-    ],
-  },
-  {
-    version: '0.76.0',
-    date: '2026-12-02',
-    items: [
-      'When review sends work back on three tickets in the same folder, Needs you suggests a diff rule there, prefilled, so the next agent hears it before review does',
     ],
   },
   ...NEAR_RELEASES,

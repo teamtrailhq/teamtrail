@@ -4,6 +4,8 @@ import { Button, ChangedNotice, Field, Panel } from '../../components/ui';
 import { useNow } from '../../hooks/useNow';
 import { ago } from '../../lib';
 import { BriefBody } from './BriefBody';
+import { DecisionsOpenAsk } from './DecisionsOpenAsk';
+import type { OpenDecision } from './openDecisions';
 
 /**
  * Review a discovery brief: every section, then Accept or Request changes (with a note the agent gets). A draft says
@@ -19,6 +21,9 @@ export function BriefDialog(props: {
   plan?: ReactNode;
   /** The plan is approved from `plan`: accepting the brief alone becomes the secondary choice. */
   planOffered?: boolean;
+  /** The trail's decisions still open: Accept warns first (DecisionsOpenAsk), never blocks. */
+  decisions?: OpenDecision[];
+  onAnswer?: (ticketId: string) => void;
   onAccept: () => void;
   onRequestChanges: (note: string) => void;
   onClose: () => void;
@@ -26,6 +31,9 @@ export function BriefDialog(props: {
   const { brief: b } = props;
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState('');
+  const [warn, setWarn] = useState(false);
+  const decisions = props.decisions ?? [];
+  const accept = () => (decisions.length && !warn ? setWarn(true) : props.onAccept());
   const now = useNow(30_000);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
@@ -54,15 +62,20 @@ export function BriefDialog(props: {
         )}
         {props.changed && props.onReviewAgain && <ChangedNotice what="The brief" onReviewAgain={props.onReviewAgain} />}
         {props.error && <p className="urgent-text">{props.error}</p>}
+        {warn && (
+          <DecisionsOpenAsk
+            decisions={decisions}
+            anyway="Accept anyway"
+            onAnyway={props.onAccept}
+            onAnswer={props.onAnswer}
+            onBack={() => setWarn(false)}
+          />
+        )}
         <div className="actions">
-          {b.status === 'submitted' && !asking && (
+          {b.status === 'submitted' && !asking && !warn && (
             <>
               <Button onClick={() => setAsking(true)}>Request changes</Button>
-              <Button
-                variant={props.planOffered ? 'default' : 'primary'}
-                disabled={props.changed}
-                onClick={props.onAccept}
-              >
+              <Button variant={props.planOffered ? 'default' : 'primary'} disabled={props.changed} onClick={accept}>
                 {props.planOffered ? 'Accept the brief only' : 'Accept brief'}
               </Button>
             </>

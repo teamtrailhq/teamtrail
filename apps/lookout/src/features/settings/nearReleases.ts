@@ -1,7 +1,14 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.75.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.76.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.76.0',
+    date: '2026-12-02',
+    items: [
+      'When review sends work back on three tickets in the same folder, Needs you suggests a diff rule there, prefilled, so the next agent hears it before review does',
+    ],
+  },
   {
     version: '0.75.0',
     date: '2026-12-02',

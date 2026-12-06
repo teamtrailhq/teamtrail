@@ -1,6 +1,6 @@
 import type { AttentionItem } from '@teamtrail/core';
 import { Button } from '../../components/ui';
-import { PlanApproval, useBrief, usePlanApproval } from '../discovery';
+import { openDecisions, PlanApproval, useBrief, usePlanApproval } from '../discovery';
 import { NeedRow } from './NeedRow';
 import type { NeedContext } from './types';
 
@@ -21,7 +21,12 @@ export function PlanNeedRow(props: { item: AttentionItem; ctx: NeedContext; open
       {...props}
       text={{ chip: 'Plan', title, quick: 'Approve' }}
       body={
-        <PlanApproval plan={plan} withBrief>
+        <PlanApproval
+          plan={plan}
+          withBrief
+          decisions={openDecisions(snap)}
+          onAnswer={(ticketId) => ctx.openTicket(item.mapId, ticketId)}
+        >
           <Button onClick={() => ctx.handlers.openBrief(item.mapId)}>Review it first</Button>
         </PlanApproval>
       }

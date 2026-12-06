@@ -5,6 +5,7 @@ import {
   BriefInboxCard,
   BriefReadyDialog,
   DiscoveryBanner,
+  openDecisions,
   PlanApproval,
   useBrief,
   useBriefReady,
@@ -32,7 +33,11 @@ function startCommand(snap: MapSnapshot | undefined, runs: AgentRunsControl) {
  * The discovery step's UI pieces for the current trail: map banner, Communication card (until the queue loads), the
  * "research is done" dialog once per submitted brief, and the review dialog.
  */
-export function useDiscoveryUi(snap: MapSnapshot | undefined, runs: AgentRunsControl) {
+export function useDiscoveryUi(
+  snap: MapSnapshot | undefined,
+  runs: AgentRunsControl,
+  openTicket?: (mapId: string, ticketId: string) => void,
+) {
   const d = useBrief(snap);
   const mapId = snap?.map.id;
   const [open, setOpen] = useState(false);
@@ -44,6 +49,15 @@ export function useDiscoveryUi(snap: MapSnapshot | undefined, runs: AgentRunsCon
   // the brief and every ticket's criteria, approved in one step from the same dialog
   const plan = usePlanApproval({ snap, brief: b, hash: d.hash });
   const s = b?.sections;
+  // Accept and Approve warn while the trail's decisions are still open; Answer first opens the first of them
+  const decisions = openDecisions(snap);
+  const answer =
+    openTicket && mapId
+      ? (ticketId: string) => {
+          setOpen(false);
+          openTicket(mapId, ticketId);
+        }
+      : undefined;
   const reviewing = b && open && (
     <BriefDialog
       brief={b}
@@ -51,7 +65,13 @@ export function useDiscoveryUi(snap: MapSnapshot | undefined, runs: AgentRunsCon
       changed={shown.changed}
       onReviewAgain={shown.reviewAgain}
       planOffered={plan.available}
-      plan={plan.available && <PlanApproval plan={plan} onApproved={() => setOpen(false)} />}
+      decisions={decisions}
+      onAnswer={answer}
+      plan={
+        plan.available && (
+          <PlanApproval plan={plan} decisions={decisions} onAnswer={answer} onApproved={() => setOpen(false)} />
+        )
+      }
       onAccept={() => void d.accept(shown.hash).then((ok) => ok && setOpen(false))}
       onRequestChanges={(note) => void d.requestChanges(note).then((ok) => ok && setOpen(false))}
       onClose={() => setOpen(false)}
