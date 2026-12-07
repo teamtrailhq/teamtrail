@@ -31,6 +31,8 @@ export function useTrailUi(input: {
         {reroute.banner}
       </>
     ),
+    /** Hands-off's home: the brief waiting on an agent's revision, since it has no map for the banner. */
+    awaitingRevision: discovery.awaitingRevision,
     preview: reroute.preview,
     proofs: done.proofs,
     done: done.done,

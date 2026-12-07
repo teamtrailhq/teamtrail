@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { OperationError, type TrailAgent, type WaitControl } from './agent';
 import { assertLineSafe, toolShapes } from './lineSafety';
 import { assertNoHumanInputs, humanRoles, markHumanInputs, type HumanRole } from './remoteGate';
+import { withBriefChanges } from './withBriefChanges';
 import { withRefusedWrites } from './withRefusedWrites';
 
 export const ticketType = z.enum(TICKET_TYPES as [TicketType, ...TicketType[]]);
@@ -132,7 +133,8 @@ export function toolDefiner(server: McpServer, agent: TrailAgent) {
           assertLineSafe(name, shape, args);
           if (agent.remote) assertNoHumanInputs(name, meta.human, args);
           const told = withLostLeases(await fn(args, extra), agent.takeLostLeases());
-          return result(withRefusedWrites(told, () => agent.takeRefusedWrites()));
+          const refused = withRefusedWrites(told, () => agent.takeRefusedWrites());
+          return result(withBriefChanges(refused, () => agent.takeBriefChanges()));
         } catch (e) {
           return failure(e);
         } finally {

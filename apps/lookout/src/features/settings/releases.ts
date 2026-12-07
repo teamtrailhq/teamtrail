@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.95.2',
+    date: '2026-12-07',
+    items: [
+      'After you ask for changes to a brief, the Lookout shows your note and which agent revises it, in Hands-off too',
+      'Agents on the trail hear about your change request at their next step, not only when they next claim work',
+    ],
+  },
+  {
     version: '0.95.0',
     date: '2026-12-07',
     items: [
