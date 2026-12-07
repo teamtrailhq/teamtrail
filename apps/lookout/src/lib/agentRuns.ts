@@ -23,6 +23,12 @@ export interface AgentRunsView {
   runs: AgentRun[];
   /** The models Start the trail may pick (Claude Code's aliases). */
   models: string[];
+  /** The most agents a trail may run at once. */
+  most: number;
+  /** Trails started with a crew and not stopped, each with how many agents may run at once. */
+  crews: { trail: string; most: number }[];
+  /** Each ticket gets its own worktree: without, a crew's extra agents take only work that changes no code. */
+  worktrees: boolean;
 }
 
 const post = async (body: unknown): Promise<{ ok: true; run?: AgentRun } | { ok: false; text: string }> => {
@@ -47,14 +53,29 @@ export async function loadAgentRuns(): Promise<AgentRunsView | undefined> {
     if (!res.ok) return undefined;
     const v = (await res.json()) as Partial<AgentRunsView>;
     const list = <T>(x: T[] | undefined) => (Array.isArray(x) ? x : []);
-    return { available: v.available === true, blocked: v.blocked, runs: list(v.runs), models: list(v.models) };
+    return {
+      available: v.available === true,
+      blocked: v.blocked,
+      runs: list(v.runs),
+      models: list(v.models),
+      most: typeof v.most === 'number' ? v.most : 1,
+      crews: list(v.crews),
+      worktrees: v.worktrees === true,
+    };
   } catch {
     return undefined;
   }
 }
 
-/** Start the trail: the Lookout runs Claude Code on it in the background, on `model` when one is picked. */
-export const startAgentRun = (trail: string, model?: string) => post(model ? { trail, model } : { trail });
+/**
+ * Start the trail: the Lookout runs Claude Code on it in the background, on `model` when one is picked, up to `agents`
+ * at once, each on its own ticket.
+ */
+export const startAgentRun = (trail: string, o: { model?: string; agents?: number } = {}) =>
+  post({ trail, ...(o.model ? { model: o.model } : {}), ...(o.agents && o.agents > 1 ? { agents: o.agents } : {}) });
 
 /** Stop a background agent and what it started. */
 export const stopAgentRun = (id: string) => post({ stop: id });
+
+/** Stop the trail's crew and every agent it runs. */
+export const stopTrailRuns = (trail: string) => post({ stopTrail: trail });

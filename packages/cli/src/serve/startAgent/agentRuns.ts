@@ -30,11 +30,11 @@ interface Run extends AgentRunView {
   stopAsked?: boolean;
 }
 
-const KEEP = 20;
+const KEEP = 40;
 const KILL_AFTER_MS = 5000;
 
 /**
- * The agents this Lookout runs in the background, one per trail at a time: each its own process group, so Stop ends
+ * The agents this Lookout runs in the background, several on a trail when it was started with a crew (crewRunner.ts): each its own process group, so Stop ends
  * the agent and what it started; its output in `.agents/agent-runs/<id>.log` (local only). Kept in memory: when
  * the Lookout stops, it stops them (`stopAll`), so no run outlives the page that shows it.
  */
@@ -45,6 +45,11 @@ export class AgentRuns {
 
   list(): AgentRunView[] {
     return this.runs.map(({ child: _c, stopAsked: _s, ...view }) => view);
+  }
+
+  /** The trail's runs, newest first. */
+  onTrail(trail: string): AgentRunView[] {
+    return this.list().filter((r) => r.trail === trail);
   }
 
   running(trail: string) {

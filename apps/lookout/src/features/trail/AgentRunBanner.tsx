@@ -26,32 +26,44 @@ function detail(run: AgentRun) {
   return run.last ?? '';
 }
 
+/** The lead while a crew runs: how many are at work of how many may, or that it waits for work. */
+function crewLead(running: number, most: number) {
+  if (running === 0) return `Waiting for work for up to ${most} agents`;
+  if (running === 1) return `1 agent at work · up to ${most} as tickets get ready`;
+  return `${running} agents at work in the background`;
+}
+
 /**
- * The trail's background agent over the map: what it last said and Stop while it runs; once it ends, how, with Start
- * again (and ×, which hides it until the next run). Nothing when this Lookout never ran one on the trail.
+ * The trail's background agents over the map: what the newest last said and Stop (every agent on the trail) while
+ * they run; with a crew, how many work of how many may; once they end, how, with Start again (and ×, which hides it
+ * until the next run). Nothing when this Lookout never ran one on the trail.
  */
 export function AgentRunBanner({ runs, trail }: { runs: AgentRunsControl; trail?: string }) {
   const [hidden, setHidden] = useState<string>();
   const run = trail ? runs.latest(trail) : undefined;
-  if (!run || run.id === hidden) return null;
-  const live = run.state === 'running' || run.state === 'stopping';
-  const edge = run.state === 'failed' ? 'edge-attention' : 'edge-neutral';
+  if (!trail || !run || run.id === hidden) return null;
+  const live = runs.live(trail);
+  const most = runs.crew(trail);
+  const started = live.length > 0 || most !== undefined;
+  const shown = live[0] ?? run;
+  const lead = most && shown.state !== 'stopping' ? crewLead(live.length, most) : LEAD[shown.state];
+  const edge = !started && run.state === 'failed' ? 'edge-attention' : 'edge-neutral';
   return (
     <div className={`map-banner agent-run-banner ${edge}`} role="status">
       <span className="mb-text">
-        <span className="mb-lead">{LEAD[run.state]}</span>
-        <span className="t-meta" title={[runBilling(run)?.text, run.last].filter(Boolean).join('\n')}>
-          {runs.error ?? detail(run)}
+        <span className="mb-lead">{lead}</span>
+        <span className="t-meta" title={[runBilling(shown)?.text, shown.last].filter(Boolean).join('\n')}>
+          {runs.error ?? detail(shown)}
         </span>
       </span>
-      {run.state === 'running' && (
-        <Button size="sm" variant="ghost" disabled={runs.busy} onClick={() => void runs.stop(run.id)}>
-          Stop
+      {started && (
+        <Button size="sm" variant="ghost" disabled={runs.busy} onClick={() => void runs.stopTrail(trail)}>
+          {live.length > 1 ? 'Stop all' : 'Stop'}
         </Button>
       )}
-      {!live && (
+      {!started && (
         <>
-          <Button size="sm" disabled={runs.busy || !!runs.blocked} onClick={() => void runs.start(run.trail)}>
+          <Button size="sm" disabled={runs.busy || !!runs.blocked} onClick={() => void runs.start(trail)}>
             Start again
           </Button>
           <Button size="sm" variant="ghost" aria-label="Hide" onClick={() => setHidden(run.id)}>
