@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/teamtrailhq/teamtrail?style=social)](https://github.com/teamtrailhq/teamtrail/stargazers)
 
-**[teamtrail.app](https://teamtrail.app)** · [Docs](https://teamtrail.app/docs/) · [How it works, on one page](https://claude.ai/artifact/4qqWGFL9Ecf2w2EcmJyzkX) · [Where we're going next](https://claude.ai/artifact/F3LBgM1NfpK5pNSWqSdvTy) · [Try it: `npx teamtrail`](https://www.npmjs.com/package/teamtrail)
+**[teamtrail.app](https://teamtrail.app)** · [Docs](https://teamtrail.app/docs/) · [How it works, on one page](https://claude.ai/artifact/4qqWGFL9Ecf2w2EcmJyzkX) · [Try it: `npx teamtrail`](https://www.npmjs.com/package/teamtrail)
 
 Teamtrail gives you verified work from AI coding agents. It breaks big work into decision tickets that Claude Code, Codex or any MCP agent picks up, sends you only the calls that are yours, and counts nothing as done until it's verified: your checks, run by Teamtrail, your app walked like a user, a review by an agent on another model, the whole trail checked again on main, and a signed proof for every finished ticket. You steer from the Lookout, a web app on your machine, where Scout briefs you on what changed while you were away.
 
