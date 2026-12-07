@@ -25,6 +25,12 @@ const criteriaInput = z.array(
       .describe(
         'For a criterion a user can see (kind e2e): the steps Teamtrail walks in the running app to check it, written now, before the work. Starts with goto, ends with what the user sees (expect-text or expect-url). The agent that builds the ticket must pass it and cannot change it.',
       ),
+    covers: z
+      .array(z.string())
+      .optional()
+      .describe(
+        "The brief's risks this criterion checks, by id (RK-1, RK-2, … in the order the brief lists them). The human sees each risk as covered or not when approving the plan.",
+      ),
   }),
 );
 

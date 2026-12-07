@@ -71,3 +71,6 @@ export { setupCompletionRefusal } from './readiness/setupCompletionRefusal';
 export { isNewRepo } from './readiness/newRepo';
 export { readReadiness } from './readiness/readReadiness';
 export { linkQuestions, questionLinks } from './discovery/questionLinks';
+export { readBriefRisks } from './discovery/readBriefRisks';
+export { riskAcceptances, setRiskAccepted } from './discovery/riskAcceptances';
+export { linkRisks, riskLinks } from './discovery/riskLinks';

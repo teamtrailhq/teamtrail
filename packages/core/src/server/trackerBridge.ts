@@ -7,6 +7,7 @@ import { handleAgents } from './agentRoutes';
 import { handleAttention } from './attentionRoutes';
 import { sendBridgeError } from './bridgeErrors';
 import type { BridgeOptions, TrackerBridge } from './bridgeTypes';
+import { handleBriefRisks } from './briefRiskRoutes';
 import { handleBriefs } from './briefRoutes';
 import { handleCriteriaProposals } from './criteriaProposalRoutes';
 import { handleCriteria } from './criteriaRoutes';
@@ -143,6 +144,8 @@ export function createTrackerBridge(root: string, options: BridgeOptions = {}): 
     (req, res, url) =>
       handleProof({ ...ctx, configDir: trackers.configDir, kick: () => reconciler.kick() }, req, res, url),
     (req, res, url) => handleAgents(abs, req, res, url),
+    // before handleBriefs, which reads every /briefs POST's body
+    (req, res, url) => handleBriefRisks(ctx, req, res, url),
     (req, res, url) => handleBriefs(ctx, req, res, url),
     (req, res, url) => handleSources(ctx, req, res, url),
     (req, res, url) => handlePlan(ctx, req, res, url),

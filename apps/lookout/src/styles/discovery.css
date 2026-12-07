@@ -63,3 +63,17 @@
 .decisions-open p {
   margin: 0;
 }
+
+/* a brief's risk nothing covers: its two ways on under it, and the reason asked for in place */
+.risk-actions {
+  margin-top: var(--sp-8);
+}
+.risk-accept {
+  display: flex;
+  gap: var(--sp-8);
+  align-items: flex-start;
+  margin-top: var(--sp-8);
+}
+.risk-accept .input-row {
+  flex: 1;
+}

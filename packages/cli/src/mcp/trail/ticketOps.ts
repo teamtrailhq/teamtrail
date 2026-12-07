@@ -12,6 +12,7 @@ import {
 import { levelFor, listGuides, recordCharted, recordTypes } from '@teamtrail/core/agents';
 import { linkQuestions } from '@teamtrail/core/node';
 import type { AgentContext } from './agentContext';
+import { afterCriteria, coveredRisks, linkCovers } from './coversRisks';
 import { criteriaView, saveCriteria, type CriterionInput } from './criteria';
 import { assertGuide } from './guides';
 import { knowledgeFor } from './knowledge';
@@ -89,6 +90,7 @@ export async function addTicket(
   const snap = await ctx.resolveTrail(input.trail);
   assertNotArchived(snap.map);
   const settles = settledQuestions(ctx.root, snap.map.id, input.settles);
+  const covers = coveredRisks(ctx.root, snap.map.id, input.criteria ?? []);
   if (input.setup) await assertMaySetUp(ctx, snap, input.type);
   if (input.guide) assertGuide(listGuides(ctx.root), input.guide, input.type);
   if (!allowedTypes(snap.map.mode).includes(input.type))
@@ -122,11 +124,15 @@ export async function addTicket(
   recordTypes(ctx.root, snap.map.id, [t]);
   await ctx.adapter.comment(snap.map.id, t.id, await ctx.agentId(), addedLine(ctx, attention(t) === 'hitl'));
   if (input.guide) await addGuide(ctx, { mapId: snap.map.id, ticketId: t.id }, input.guide);
+  if (covers.length) linkCovers(ctx.root, snap.map.id, t, covers);
   if (input.criteria?.length) saveCriteria(ctx.root, snap.map, t, input.criteria);
   const fresh = await ctx.load(snap.map.id);
   const created = fresh.tickets.find((x) => x.id === t.id)!;
+  // what its criteria cover, and the brief's risks still uncovered (coversRisks.ts)
+  const risks = input.criteria?.length ? afterCriteria(ctx.root, fresh) : {};
   return {
     ticket: ticketInfo(ctx.root, fresh, created),
     criteria: criteriaView(ctx.root, fresh, created, levelFor(ctx.root, fresh, created).info.level),
+    ...risks,
   };
 }

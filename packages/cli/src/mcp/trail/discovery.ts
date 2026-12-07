@@ -7,7 +7,7 @@ import {
   type Ticket,
 } from '@teamtrail/core';
 import { claimableNow, discoveryRefusal, readBrief, writeBrief } from '@teamtrail/core/agents';
-import { linkQuestions } from '@teamtrail/core/node';
+import { linkQuestions, readBriefRisks } from '@teamtrail/core/node';
 import type { AgentContext } from './agentContext';
 import { takenUpBy, type TakenUp } from './takenUpBy';
 
@@ -31,12 +31,15 @@ export function briefView(root: string, snap: MapSnapshot) {
   const ticket = b.ticketId ? snap.tickets.find((t) => t.id === b.ticketId) : undefined;
   const toWrite = b.status === 'draft' || b.status === 'changes-requested';
   const closed = toWrite && ticket?.state === 'closed';
+  // the risks by id, for criteria's covers (coversRisks.ts), with where each stands
+  const risks = readBriefRisks(root, snap.map.id, snap.tickets).map(({ id, state, text }) => ({ id, state, text }));
   return {
     status: b.status,
     ticket: ticket ? ticket.key : undefined,
     ...(b.note ? { changesRequested: b.note } : {}),
     implementationClaimable: b.status === 'accepted',
     next: closed ? closedTicketNext(ticket.key) : BRIEF_NEXT[b.status],
+    ...(risks.length ? { risks } : {}),
   };
 }
 

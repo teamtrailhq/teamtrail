@@ -161,7 +161,11 @@ export function registerTrailTools(tool: DefineTool, agent: TrailAgent) {
       conventions: text().optional().describe('Conventions and abstractions to follow.'),
       dataModel: text().optional().describe('Data model impact.'),
       api: text().optional().describe('API impact.'),
-      risks: text().optional().describe('Risks and possible regressions.'),
+      risks: text()
+        .optional()
+        .describe(
+          'Risks and possible regressions, one list item each. They are RK-1, RK-2, … in this order: when you write criteria, name the risk each criterion checks (covers), so the human sees every risk covered or not when approving the plan.',
+        ),
       assumptions: z.array(z.string()).optional().describe('Assumptions you rely on, one each.'),
       openQuestions: z
         .array(z.string())
