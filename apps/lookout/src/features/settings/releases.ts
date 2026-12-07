@@ -26,6 +26,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.95.1',
+    date: '2026-12-07',
+    items: [
+      'Setup saves the checks you leave ticked the first time, and starts again at the checks in a repo set up anew',
+    ],
+  },
+  {
     version: '0.95.0',
     date: '2026-12-07',
     items: [
