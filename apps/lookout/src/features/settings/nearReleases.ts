@@ -1,7 +1,21 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.78.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.80.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.80.0',
+    date: '2026-12-02',
+    items: [
+      'Acceptance criteria a user can see can carry a user flow: the steps a person takes in the running app, written before the work and confirmed with the criteria',
+    ],
+  },
+  {
+    version: '0.79.0',
+    date: '2026-12-02',
+    items: [
+      "Agents can give a screenshot as evidence for a criterion (screenshot:<path>): it's kept with the attempt and shown in the ticket on a click, marked as the agent's word",
+    ],
+  },
   {
     version: '0.78.0',
     date: '2026-12-02',

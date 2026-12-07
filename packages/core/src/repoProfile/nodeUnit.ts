@@ -39,7 +39,7 @@ async function nodePin(ctx: UnitContext, pkg: Record<string, unknown>) {
 }
 
 /**
- * A folder with a package.json: its package manager (its own, else its workspace's, else npm), lockfile, Node
+ * A folder with a package.json: its package manager (its workspace's, else its own, else npm), lockfile, Node
  * version pin, scripts as commands in its own folder, and the browser or Docker its dev dependencies need.
  */
 export async function nodeUnit(ctx: UnitContext): Promise<RepoUnit[]> {
@@ -48,7 +48,8 @@ export async function nodeUnit(ctx: UnitContext): Promise<RepoUnit[]> {
   const pkg = jsonObject(await ctx.read('package.json')) ?? {};
   const own = nodeManager(folder, pkg);
   const workspace = ctx.memberOf([...NODE_WORKSPACES]);
-  const manager = own?.manager ?? workspace?.tool ?? 'npm';
+  // a workspace member runs with its workspace's manager: a lockfile of its own there is a stray (pnpm repo, package-lock.json)
+  const manager = workspace?.tool ?? own?.manager ?? 'npm';
   const file = folder.dir ? `${folder.dir}/package.json` : 'package.json';
   const scripts = (pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {}) as Record<string, unknown>;
   const deps = [...names(pkg.dependencies), ...names(pkg.devDependencies)];

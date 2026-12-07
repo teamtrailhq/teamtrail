@@ -26,6 +26,13 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.94.1',
+    date: '2026-12-07',
+    items: [
+      "Setup suggests a pnpm or yarn monorepo's checks with its own package manager, and ticks each package's lint and types instead of the top's that runs them all again",
+    ],
+  },
+  {
     version: '0.94.0',
     date: '2026-12-07',
     items: [
@@ -172,20 +179,6 @@ export const RELEASES: Release[] = [
     date: '2026-12-02',
     items: [
       'verification.json can say how to start your app for user flows (app: start, cwd, readyUrl), approved with your checks and shown in Approvals',
-    ],
-  },
-  {
-    version: '0.80.0',
-    date: '2026-12-02',
-    items: [
-      'Acceptance criteria a user can see can carry a user flow: the steps a person takes in the running app, written before the work and confirmed with the criteria',
-    ],
-  },
-  {
-    version: '0.79.0',
-    date: '2026-12-02',
-    items: [
-      "Agents can give a screenshot as evidence for a criterion (screenshot:<path>): it's kept with the attempt and shown in the ticket on a click, marked as the agent's word",
     ],
   },
   ...NEAR_RELEASES,
