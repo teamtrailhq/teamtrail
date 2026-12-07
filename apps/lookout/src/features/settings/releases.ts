@@ -34,6 +34,13 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '0.95.1',
+    date: '2026-12-07',
+    items: [
+      'Setup saves the checks you leave ticked the first time, and starts again at the checks in a repo set up anew',
+    ],
+  },
+  {
     version: '0.95.0',
     date: '2026-12-07',
     items: [
@@ -173,26 +180,4 @@ export const RELEASES: Release[] = [
       "User flows work for remote agents too: the server's check runner (Teamtrail Cloud) walks the confirmed flows where the work is and sends back each result with its screenshot",
     ],
   },
-  {
-    version: '0.84.0',
-    date: '2026-12-02',
-    items: [
-      'Settings → Verification → Run the app: say how your app starts for user flows, saved and approved in one step',
-      "Repo readiness says when user flows can't be walked here: no app set, Playwright not installed, or no browser",
-    ],
-  },
-  {
-    version: '0.83.0',
-    date: '2026-12-02',
-    items: [
-      "A new gate, User flows (Settings → This trail → Gates): it notes criteria a user can see that Teamtrail didn't walk in the running app, and in enforce holds the pass for you",
-    ],
-  },
-  ...NEAR_RELEASES,
-  ...RECENT_RELEASES,
-  ...PAST_RELEASES,
-  ...NEWER_RELEASES,
-  ...LATER_RELEASES,
-  ...MID_RELEASES,
-  ...OLDER_RELEASES,
 ];

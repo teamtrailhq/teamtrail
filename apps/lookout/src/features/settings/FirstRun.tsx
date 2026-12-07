@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Prefs, TrackerChoice } from '../../lib';
 import { managedSignIn } from '../../lib/managedSignIn';
 import { SetupWizard, setupPatch, setupStepFor, useFreshProject } from '../setup';
@@ -27,15 +28,20 @@ export function FirstRun(props: {
 }) {
   const { prefs, update } = props;
   const fresh = useFreshProject({ project: props.project, loaded: props.loaded, hasTrail: props.hasTrail });
+  // whether setup moved on this page: a step saved by an earlier one reopens at the checks while nothing is set up
+  const [movedHere, setMovedHere] = useState(false);
   if (managedSignIn()?.tracker) return null;
   if (!prefs.onboarded) return <Onboarding prefs={prefs} update={update} activeTracker={props.activeTracker} />;
   const { project } = props;
-  const step = setupStepFor(prefs, project, fresh);
+  const step = setupStepFor(prefs, project, { fresh, movedHere });
   if (!project || !step || props.covered) return null;
   return (
     <SetupWizard
       step={step}
-      go={(next) => update(setupPatch(prefs, project, next, fresh))}
+      go={(next) => {
+        setMovedHere(true);
+        update(setupPatch(prefs, project, next, fresh));
+      }}
       agent={prefs.agent}
       onAgent={(agent) => update({ agent })}
       connected={props.connected}

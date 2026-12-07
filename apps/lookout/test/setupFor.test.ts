@@ -34,14 +34,25 @@ describe('setup kept per project', () => {
 
   it('opens again where it was done once the tracker folder is made anew (no trails, no checks file)', () => {
     const done = { setup: { abc123: SETUP_DONE } };
-    expect(setupStepFor(done, 'abc123', true)).toBe('checks');
-    expect(setupStepFor(done, 'abc123', false)).toBeUndefined();
+    expect(setupStepFor(done, 'abc123', { fresh: true })).toBe('checks');
+    expect(setupStepFor(done, 'abc123', { fresh: false })).toBeUndefined();
   });
 
   it('stays closed when put off in a project with nothing set up, so the next load does not reopen it', () => {
     const prefs = setupPatch({}, 'abc123', undefined, true);
     expect(prefs.setup).toEqual({ abc123: SETUP_PUT_OFF });
-    expect(setupStepFor(prefs, 'abc123', true)).toBeUndefined();
+    expect(setupStepFor(prefs, 'abc123', { fresh: true })).toBeUndefined();
     expect(setupPatch({}, 'abc123', undefined, false).setup).toEqual({ abc123: SETUP_DONE });
+  });
+
+  it('opens at the checks where an earlier page left it part-way and nothing is set up now', () => {
+    const left = { setup: { abc123: 'agent' } };
+    expect(setupStepFor(left, 'abc123', { fresh: true })).toBe('checks');
+    expect(setupStepFor(left, 'abc123', { fresh: false })).toBe('agent');
+  });
+
+  it('keeps a step moved to on this page, so a skipped check step stays skipped', () => {
+    const skipped = setupPatch({}, 'abc123', 'agent', true);
+    expect(setupStepFor(skipped, 'abc123', { fresh: true, movedHere: true })).toBe('agent');
   });
 });

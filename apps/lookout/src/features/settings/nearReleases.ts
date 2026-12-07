@@ -3,6 +3,28 @@ import type { Release } from './releases';
 /** Releases 0.71.0–0.82.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
   {
+    version: '0.84.0',
+    date: '2026-12-02',
+    items: [
+      'Settings → Verification → Run the app: say how your app starts for user flows, saved and approved in one step',
+      "Repo readiness says when user flows can't be walked here: no app set, Playwright not installed, or no browser",
+    ],
+  },
+  {
+    version: '0.83.0',
+    date: '2026-12-02',
+    items: [
+      "A new gate, User flows (Settings → This trail → Gates): it notes criteria a user can see that Teamtrail didn't walk in the running app, and in enforce holds the pass for you",
+    ],
+  },
+  ...NEAR_RELEASES,
+  ...RECENT_RELEASES,
+  ...PAST_RELEASES,
+  ...NEWER_RELEASES,
+  ...LATER_RELEASES,
+  ...MID_RELEASES,
+  ...OLDER_RELEASES,
+  {
     version: '0.82.0',
     date: '2026-12-02',
     items: [
