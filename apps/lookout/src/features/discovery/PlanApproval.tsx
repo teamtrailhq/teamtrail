@@ -5,6 +5,7 @@ import { CriteriaList } from '../criteria';
 import { BriefBody } from './BriefBody';
 import { DecisionsOpenAsk } from './DecisionsOpenAsk';
 import type { OpenDecision } from './openDecisions';
+import { useBriefRisks } from './useBriefRisks';
 import type { PlanApprovalApi } from './usePlanApproval';
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -27,6 +28,8 @@ export function PlanApproval(props: {
   const { plan } = props;
   const [warn, setWarn] = useState(false);
   const decisions = props.decisions ?? [];
+  const risks = useBriefRisks(plan.brief?.mapId);
+  const uncovered = risks.risks.filter((r) => r.state === 'not-covered');
   const approve = () => void plan.approve().then((ok) => ok && props.onApproved?.());
   const without = plan.without.map((t) => t.key).join(', ');
   return (
@@ -37,7 +40,7 @@ export function PlanApproval(props: {
       </p>
       <div className="plan-approval-items">
         {props.withBrief && plan.brief && (
-          <BriefBody brief={plan.brief} questions={props.questions} onOpenTicket={props.onAnswer} />
+          <BriefBody brief={plan.brief} questions={props.questions} onOpenTicket={props.onAnswer} risks={risks} />
         )}
         {plan.tickets.map((t) => (
           <section key={t.ticketId} className="plan-approval-ticket">
@@ -54,6 +57,7 @@ export function PlanApproval(props: {
       {warn ? (
         <DecisionsOpenAsk
           decisions={decisions}
+          risks={uncovered}
           anyway="Approve anyway"
           onAnyway={approve}
           onAnswer={props.onAnswer}
@@ -64,7 +68,7 @@ export function PlanApproval(props: {
           <Button
             variant="primary"
             disabled={plan.changed || plan.busy}
-            onClick={() => (decisions.length ? setWarn(true) : approve())}
+            onClick={() => (decisions.length || uncovered.length ? setWarn(true) : approve())}
           >
             Approve the plan
           </Button>

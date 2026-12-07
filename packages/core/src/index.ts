@@ -51,7 +51,7 @@ export * from './planning/performanceRecommendations';
 export { vendorOf } from './agents/vendorOf';
 export * from './planning/deliveryMarkdown';
 export * from './discovery/brief';
-export * from './discovery/briefQuestions';
+export * from './discovery/briefReview';
 export { BRIEF_SECTION_LABEL, parseBrief, serializeBrief } from './discovery/briefFile';
 export * from './criteria/criteria';
 export { parseCriteria, serializeCriteria } from './criteria/criteriaFile';

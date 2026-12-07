@@ -271,7 +271,10 @@ export type TrustAction =
   | 'tracker-kept'
   /** A write GitHub or Linear refused for good, sent again or forgotten by the trail lead (refusedWriteRoutes.ts). */
   | 'write-retried'
-  | 'write-discarded';
+  | 'write-discarded'
+  /** A brief's risk nothing covers, accepted by the trail lead with a reason, or that acceptance taken back. */
+  | 'risk-accepted'
+  | 'risk-reopened';
 
 /**
  * The trail lead approving, on this machine, something the repo's files ask it to trust: the check commands, an

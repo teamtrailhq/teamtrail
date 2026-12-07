@@ -19,10 +19,18 @@ import {
   writeTicketCriteria,
 } from '@teamtrail/core/agents';
 import type { AgentContext } from './agentContext';
+import { afterCriteria, coveredRisks, linkCovers } from './coversRisks';
 import { knowledgeFor } from './knowledge';
 import { assertOwnClaim } from './ownClaim';
 
-export type CriterionInput = { text: string; kind: CriterionKind; source?: string; flow?: FlowStep[] };
+export type CriterionInput = {
+  text: string;
+  kind: CriterionKind;
+  source?: string;
+  flow?: FlowStep[];
+  /** The brief's risks it covers (`RK-1`, …): kept apart, never in the criteria file (coversRisks.ts). */
+  covers?: string[];
+};
 
 /** Writes a ticket's criteria, numbered AC-1, AC-2, … (replacing earlier ones and clearing the trail lead's confirm). */
 export function saveCriteria(root: string, map: { id: string; title: string }, t: Ticket, items: CriterionInput[]) {
@@ -41,7 +49,8 @@ function checkedCriteria(items: CriterionInput[]) {
     const problem = c.flow?.length ? flowProblem(c.flow) : undefined;
     if (problem) throw new OperationError(`criterion ${i + 1}'s flow: ${problem}`);
   }
-  return numbered(items.map((c) => ({ ...c, ...(c.source ? { source: c.source.trim() } : {}) })));
+  // covers is display only, kept in the risk links: a criterion's text and hash stay what they were
+  return numbered(items.map(({ covers: _, ...c }) => ({ ...c, ...(c.source ? { source: c.source.trim() } : {}) })));
 }
 
 /** What an agent sees about a ticket's criteria: the list, whether they're required, and business rules to cover. */
@@ -92,6 +101,7 @@ export async function setCriteria(
   const agent = await ctx.agentId();
   assertMayWriteCriteria(ctx, { snap, t, agent });
   const criteria = checkedCriteria(input.criteria);
+  linkCovers(ctx.root, snap.map.id, t, coveredRisks(ctx.root, snap.map.id, input.criteria));
   const current = readCriteria(ctx.root, snap.map.id).find((x) => x.ticketId === t.id);
   if (current?.confirmed) {
     writeCriteriaProposal(ctx.root, snap.map.id, {
@@ -104,6 +114,7 @@ export async function setCriteria(
     ctx.sessions.current?.log(`${t.key}: proposed new acceptance criteria for the human`, 'warn', 'asks-you');
     return {
       ticket: t.key,
+      ...afterCriteria(ctx.root, snap),
       proposed: criteria,
       inForce: current.criteria,
       note: 'The human confirmed these criteria, so yours are a proposal: the confirmed ones stay in force, and your completion is checked against them, until the human takes yours in the Lookout.',
@@ -111,7 +122,7 @@ export async function setCriteria(
   }
   const saved = writeTicketCriteria(ctx.root, snap.map, t, { criteria });
   ctx.sessions.current?.log(`${t.key}: ${saved.criteria.length} acceptance criteria`, 'ok');
-  return { ticket: t.key, criteria: saved.criteria };
+  return { ticket: t.key, criteria: saved.criteria, ...afterCriteria(ctx.root, snap) };
 }
 
 function assertMayWriteCriteria(ctx: AgentContext, at: { snap: MapSnapshot; t: Ticket; agent: string }) {

@@ -1,7 +1,21 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.80.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.82.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.82.0',
+    date: '2026-12-02',
+    items: [
+      "Teamtrail walks user flows: once a ticket's checks pass, it starts your app, walks each confirmed flow with your project's Playwright and keeps its own screenshot; a passing flow proves its criterion, a failing one sends the work back naming the step",
+    ],
+  },
+  {
+    version: '0.81.0',
+    date: '2026-12-02',
+    items: [
+      'verification.json can say how to start your app for user flows (app: start, cwd, readyUrl), approved with your checks and shown in Approvals',
+    ],
+  },
   {
     version: '0.80.0',
     date: '2026-12-02',

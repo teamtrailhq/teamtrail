@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.95.0',
+    date: '2026-12-07',
+    items: [
+      "A brief's risks show what checks each: a criterion agents name, a diff rule, or your acceptance with a reason",
+      'Approve the plan warns while a risk has nothing covering it, with Accept the risk… and Make it a rule… on the brief',
+    ],
+  },
+  {
     version: '0.94.2',
     date: '2026-12-07',
     items: ['The terminal greets you with the Teamtrail logo and name instead of a big green banner'],
@@ -170,20 +178,6 @@ export const RELEASES: Release[] = [
     date: '2026-12-02',
     items: [
       "A new gate, User flows (Settings → This trail → Gates): it notes criteria a user can see that Teamtrail didn't walk in the running app, and in enforce holds the pass for you",
-    ],
-  },
-  {
-    version: '0.82.0',
-    date: '2026-12-02',
-    items: [
-      "Teamtrail walks user flows: once a ticket's checks pass, it starts your app, walks each confirmed flow with your project's Playwright and keeps its own screenshot; a passing flow proves its criterion, a failing one sends the work back naming the step",
-    ],
-  },
-  {
-    version: '0.81.0',
-    date: '2026-12-02',
-    items: [
-      'verification.json can say how to start your app for user flows (app: start, cwd, readyUrl), approved with your checks and shown in Approvals',
     ],
   },
   ...NEAR_RELEASES,
