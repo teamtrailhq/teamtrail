@@ -22,6 +22,7 @@ import { printGreeting } from '../printGreeting';
 import { selfCommand } from '../selfCommand';
 import { agentVersionWarnings } from './agentVersionWarnings';
 import { connectAgentPlugin } from './connectAgent/connectAgentPlugin';
+import { followLookoutVersion } from './connectAgent/followLookoutVersion';
 import { keepServing } from './keepServing';
 import { lanUrls } from './lanUrls';
 import { listen, type Listening } from './listen';
@@ -124,6 +125,11 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
   const unlock = writeLookoutLock(bridge.root, url);
   for (const w of await agentVersionWarnings(bridge.root, __VERSION__))
     process.stdout.write(`  Heads up        ${w}\n`);
+  // the agent follows this Lookout's version: a repo connected to another published version is connected again
+  const dir = path.relative(process.cwd(), bridge.root) || '.';
+  void followLookoutVersion({ cwd: process.cwd(), dir, self }).then((line) => {
+    if (line) process.stdout.write(`  Agent           ${line}\n`);
+  });
   const unlist = writeMcpEndpoint(bridge.root, {
     url: endpointUrl('127.0.0.1', port),
     kind: 'lookout',

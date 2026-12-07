@@ -153,6 +153,12 @@
   list-style: none;
   border: 1px solid var(--line2);
 }
+/* about five rows, so a monorepo's many checks scroll in place and the step stays one screen */
+.ck-list.ck-capped {
+  max-height: 232px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .ck-list.sunk {
   background: var(--sunken);
 }
