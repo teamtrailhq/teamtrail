@@ -26,6 +26,11 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.94.2',
+    date: '2026-12-07',
+    items: ['The terminal greets you with the Teamtrail logo and name instead of a big green banner'],
+  },
+  {
     version: '0.94.1',
     date: '2026-12-07',
     items: [
