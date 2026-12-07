@@ -14,7 +14,16 @@ afterEach(() => {
 });
 
 const ticket = (id: string, o: Partial<Ticket> = {}): Ticket =>
-  ({ id, key: `#${id}`, title: id, type: 'research', state: 'open', blockedBy: [], createdAt: Number(id), ...o }) as Ticket;
+  ({
+    id,
+    key: `#${id}`,
+    title: id,
+    type: 'research',
+    state: 'open',
+    blockedBy: [],
+    createdAt: Number(id),
+    ...o,
+  }) as Ticket;
 
 describe('ready work a crew sizes itself by', () => {
   it('counts open, unclaimed, unblocked tickets an agent may claim, and rework', () => {
