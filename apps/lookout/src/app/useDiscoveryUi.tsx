@@ -40,8 +40,6 @@ function runOf(runs: AgentRunsControl, mapId: string | undefined) {
     blocked: runs.blocked,
     error: runs.error,
     models: runs.models,
-    most: runs.most,
-    worktrees: runs.worktrees,
     start: () => void runs.start(mapId),
   };
 }

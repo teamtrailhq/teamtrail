@@ -1,12 +1,11 @@
+import os from 'node:os';
 import type { RunModel } from './runCommand';
 
-/** The agents a trail was started with: at most `most` at once, on `model`. */
+/** The agents a trail was started with, on `model`: one for each ticket ready and unheld, up to `most` at once. */
 export interface Crew {
   trail: string;
   most: number;
   model?: RunModel;
-  /** When its last agent was started: the next waits a moment, so that one claims its ticket first. */
-  lastStart: number;
 }
 
 /** What a crew needs to know, read afresh on every tick. */
@@ -15,16 +14,30 @@ export interface CrewState {
   running: number;
   /** Tickets an agent could take that nobody holds (readyWork.ts). */
   ready: number;
+  /** Open tickets of the trail an agent works on now (not ones waiting on their checks: their agent moved on). */
+  holding: number;
 }
 
-/** How long a new agent gets to claim a ticket before another starts for the work still left. */
-export const SETTLE_MS = 60_000;
+const GIB = 1024 ** 3;
 
 /**
- * Whether a crew starts one more agent now: fewer running than its most, work nobody holds, and the agent started
- * last had time to claim some (else it would be counted twice). With none running, one starts at once for any work.
+ * The most agents this machine runs at once: one per 1.5 GiB of memory (each Claude Code takes several hundred MB,
+ * and its tools more), at least two; `$TEAMTRAIL_MAX_AGENTS` sets it. Not the person's choice per trail: the crew
+ * gives every ready ticket an agent, and this only keeps the machine usable.
  */
-export function startsAnother(crew: Crew, s: CrewState, now: number): boolean {
-  if (s.running >= crew.most || s.ready === 0) return false;
-  return s.running === 0 || now - crew.lastStart >= SETTLE_MS;
+export function machineMost(env: NodeJS.ProcessEnv = process.env, memory = os.totalmem()): number {
+  const set = Number(env.TEAMTRAIL_MAX_AGENTS);
+  if (Number.isInteger(set) && set >= 1) return set;
+  return Math.max(2, Math.floor(memory / (1.5 * GIB)));
+}
+
+/**
+ * How many agents a crew starts now: one for each ready ticket nobody holds, less the agents already free for it
+ * (running and holding nothing yet: a new one about to claim, or one between tickets), within the machine's most.
+ */
+export function agentsToStart(crew: Crew, s: CrewState): number {
+  const free = Math.max(0, s.running - s.holding);
+  const wanted = s.ready - free;
+  const room = crew.most - s.running;
+  return Math.max(0, Math.min(wanted, room));
 }

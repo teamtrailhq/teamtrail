@@ -5,7 +5,7 @@ import type { MapSnapshot, Ticket, TrackerAdapter } from '@teamtrail/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AgentRuns, AgentRunView } from '../src/serve/startAgent/agentRuns';
 import { CrewRunner } from '../src/serve/startAgent/crewRunner';
-import { SETTLE_MS, startsAnother } from '../src/serve/startAgent/crews';
+import { agentsToStart, machineMost } from '../src/serve/startAgent/crews';
 import { readyWork } from '../src/serve/startAgent/readyWork';
 
 const made: string[] = [];
@@ -47,16 +47,28 @@ describe('ready work a crew sizes itself by', () => {
   });
 });
 
-describe('when a crew starts another agent', () => {
-  const crew = { trail: 't', most: 3, lastStart: 0 };
-  it('starts one at once with none running and work left', () => {
-    expect(startsAnother(crew, { running: 0, ready: 1 }, 1)).toBe(true);
-    expect(startsAnother(crew, { running: 0, ready: 0 }, 1)).toBe(false);
+describe('how many agents a crew starts', () => {
+  const crew = { trail: 't', most: 20 };
+  it('starts one for every ready ticket nobody holds, at once', () => {
+    expect(agentsToStart(crew, { running: 0, ready: 7, holding: 0 })).toBe(7);
+    expect(agentsToStart(crew, { running: 0, ready: 0, holding: 0 })).toBe(0);
   });
-  it('waits for the last one to claim, and never runs more than its most', () => {
-    expect(startsAnother(crew, { running: 1, ready: 2 }, SETTLE_MS - 1)).toBe(false);
-    expect(startsAnother(crew, { running: 1, ready: 2 }, SETTLE_MS)).toBe(true);
-    expect(startsAnother(crew, { running: 3, ready: 2 }, SETTLE_MS * 2)).toBe(false);
+  it('counts agents holding nothing as free for the work, so no ticket gets two', () => {
+    // two just started and haven't claimed: the four ready tickets need two more
+    expect(agentsToStart(crew, { running: 2, ready: 4, holding: 0 })).toBe(2);
+    // three at work on tickets, one between tickets: three more for four ready
+    expect(agentsToStart(crew, { running: 4, ready: 4, holding: 3 })).toBe(3);
+    expect(agentsToStart(crew, { running: 4, ready: 1, holding: 0 })).toBe(0);
+  });
+  it("never runs more than the machine's most", () => {
+    expect(agentsToStart({ trail: 't', most: 5 }, { running: 3, ready: 10, holding: 3 })).toBe(2);
+  });
+  it('sizes the most by memory, at least two, or as $TEAMTRAIL_MAX_AGENTS says', () => {
+    const gib = 1024 ** 3;
+    expect(machineMost({}, 32 * gib)).toBe(21);
+    expect(machineMost({}, 2 * gib)).toBe(2);
+    expect(machineMost({ TEAMTRAIL_MAX_AGENTS: '100' }, 8 * gib)).toBe(100);
+    expect(machineMost({ TEAMTRAIL_MAX_AGENTS: 'lots' }, 8 * gib)).toBe(5);
   });
 });
 
@@ -79,41 +91,49 @@ function fakeRuns() {
   return { runs: runs as unknown as AgentRuns, list };
 }
 
-function crewOn(tickets: Ticket[]) {
+function crewOn(tickets: Ticket[], most = 20) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'teamtrail-crew-'));
   made.push(root);
-  let now = 0;
   const snap = { map: { id: 'export' }, tickets } as unknown as MapSnapshot;
   const tracker = { loadMap: async () => snap } as unknown as TrackerAdapter;
   const { runs, list } = fakeRuns();
-  const crews = new CrewRunner({ root, runs, tracker: async () => tracker, now: () => now, tickMs: 60_000 });
-  return { crews, list, advance: (ms: number) => (now += ms) };
+  const crews = new CrewRunner({ root, runs, tracker: async () => tracker, most, tickMs: 60_000 });
+  return { crews, list, snap };
 }
 
 describe('a trail started with a crew', () => {
-  it('starts one agent, then another for work nobody holds once the first had time to claim, up to its most', async () => {
-    const tickets = [ticket('1'), ticket('2'), ticket('3'), ticket('4')];
+  it('gives every ready ticket an agent, and one more as each ticket gets ready', async () => {
+    const tickets = [ticket('1'), ticket('2'), ticket('3'), ticket('4', { blockedBy: ['1'] })];
     const c = crewOn(tickets);
-    c.crews.start('export', { most: 3 });
+    c.crews.start('export');
     expect(c.list).toHaveLength(1);
     await c.crews.tick();
-    expect(c.list).toHaveLength(1);
-    c.advance(SETTLE_MS);
+    expect(c.list).toHaveLength(3);
+    // the agents claim; nothing more starts while they hold every ready ticket
+    for (const [i, t] of tickets.slice(0, 3).entries()) t.assignee = `claude-0${i + 1}`;
     await c.crews.tick();
-    expect(c.list).toHaveLength(2);
-    c.advance(SETTLE_MS);
-    await c.crews.tick();
-    c.advance(SETTLE_MS);
+    expect(c.list).toHaveLength(3);
+    // #1 closes: #4 is ready, and #1's agent is free for it
+    Object.assign(tickets[0], { state: 'closed', assignee: undefined });
     await c.crews.tick();
     expect(c.list).toHaveLength(3);
     c.crews.close();
   });
 
+  it("stays within the machine's most", async () => {
+    const c = crewOn(
+      Array.from({ length: 10 }, (_, i) => ticket(String(i + 1))),
+      4,
+    );
+    c.crews.start('export');
+    await c.crews.tick();
+    expect(c.list).toHaveLength(4);
+    c.crews.close();
+  });
+
   it('starts none while every ready ticket is held, and stops every agent on Stop', async () => {
-    const tickets = [ticket('1', { assignee: 'claude-01' })];
-    const c = crewOn(tickets);
-    c.crews.start('export', { most: 3 });
-    c.advance(SETTLE_MS);
+    const c = crewOn([ticket('1', { assignee: 'claude-01' })]);
+    c.crews.start('export');
     await c.crews.tick();
     expect(c.list).toHaveLength(1);
     expect(c.crews.stop('export')).toBe(true);
@@ -124,15 +144,14 @@ describe('a trail started with a crew', () => {
 
   it('ends once every ticket is closed and no agent runs, and after an agent that failed', async () => {
     const done = crewOn([ticket('1', { state: 'closed' })]);
-    done.crews.start('export', { most: 2 });
+    done.crews.start('export');
     done.list[0].state = 'finished';
     await done.crews.tick();
     expect(done.crews.list()).toEqual([]);
 
     const failed = crewOn([ticket('1'), ticket('2')]);
-    failed.crews.start('export', { most: 2 });
+    failed.crews.start('export');
     failed.list[0].state = 'failed';
-    failed.advance(SETTLE_MS);
     await failed.crews.tick();
     expect(failed.list).toHaveLength(1);
     expect(failed.crews.list()).toEqual([]);

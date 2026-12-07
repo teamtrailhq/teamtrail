@@ -21,8 +21,6 @@ export function DiscoveryBanner(props: {
     blocked?: string;
     error?: string;
     models: string[];
-    most: number;
-    worktrees: boolean;
     start: () => void;
   };
 }) {
