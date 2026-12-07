@@ -12,17 +12,20 @@ export const SETUP_PUT_OFF = 'put-off';
  * A project with no record starts at the first step, so an upgrade or a second repo gets the wizard too; the
  * single `setupStep` of 0.86.0 is still honoured for a project with none. Undefined until the project is known.
  * `fresh`: the project has nothing set up (no trail, no checks file), so a `done` from before was for a tracker
- * folder that was deleted since (the project's id is its path): setup opens again at the first step.
+ * folder that was deleted since (the project's id is its path): setup opens again at the first step. So does a step
+ * saved part-way by an earlier page (`movedHere` false): the checks and trail it stood on may be gone, and the checks
+ * come first. A step moved to on this page stands, so a skipped one stays skipped.
  */
 export function setupStepFor(
   prefs: Pick<Prefs, 'setup' | 'setupStep'>,
   project: string | undefined,
-  fresh = false,
+  o: { fresh?: boolean; movedHere?: boolean } = {},
 ): SetupStep | undefined {
   if (!project) return undefined;
   const saved = prefs.setup?.[project];
   if (saved === SETUP_PUT_OFF) return undefined;
-  if (saved === SETUP_DONE) return fresh ? SETUP_STEPS[0] : undefined;
+  if (saved === SETUP_DONE) return o.fresh ? SETUP_STEPS[0] : undefined;
+  if (saved && o.fresh && !o.movedHere) return SETUP_STEPS[0];
   if (saved) return knownStep(saved);
   return knownStep(prefs.setupStep) ?? SETUP_STEPS[0];
 }
