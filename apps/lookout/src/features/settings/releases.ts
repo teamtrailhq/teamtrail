@@ -180,4 +180,11 @@ export const RELEASES: Release[] = [
       "User flows work for remote agents too: the server's check runner (Teamtrail Cloud) walks the confirmed flows where the work is and sends back each result with its screenshot",
     ],
   },
+  ...NEAR_RELEASES,
+  ...RECENT_RELEASES,
+  ...PAST_RELEASES,
+  ...NEWER_RELEASES,
+  ...LATER_RELEASES,
+  ...MID_RELEASES,
+  ...OLDER_RELEASES,
 ];
