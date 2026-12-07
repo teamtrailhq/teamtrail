@@ -1,7 +1,22 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.82.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.86.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.86.0',
+    date: '2026-12-04',
+    items: [
+      'Setup walks you through everything once, right after you pick a tracker: what done must pass, a branch per ticket, connecting your agent and Slack',
+      'Every step can be skipped, and Settings → Project → Setup opens it again',
+    ],
+  },
+  {
+    version: '0.85.0',
+    date: '2026-12-02',
+    items: [
+      "User flows work for remote agents too: the server's check runner (Teamtrail Cloud) walks the confirmed flows where the work is and sends back each result with its screenshot",
+    ],
+  },
   {
     version: '0.84.0',
     date: '2026-12-02',

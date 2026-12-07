@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.97.0',
+    date: '2026-12-07',
+    items: [
+      'Start the trail gives every ready ticket its own agent, as tickets get ready: no number to pick',
+      'Without a worktree per ticket, the banner says build tickets run one at a time',
+    ],
+  },
+  {
     version: '0.96.0',
     date: '2026-12-07',
     items: [
@@ -171,21 +179,6 @@ export const RELEASES: Release[] = [
     items: [
       'Setup now opens in every repo that has not been set up, also if you used Teamtrail before.',
       'Each setup step turns green with a tick once it is set up.',
-    ],
-  },
-  {
-    version: '0.86.0',
-    date: '2026-12-04',
-    items: [
-      'Setup walks you through everything once, right after you pick a tracker: what done must pass, a branch per ticket, connecting your agent and Slack',
-      'Every step can be skipped, and Settings → Project → Setup opens it again',
-    ],
-  },
-  {
-    version: '0.85.0',
-    date: '2026-12-02',
-    items: [
-      "User flows work for remote agents too: the server's check runner (Teamtrail Cloud) walks the confirmed flows where the work is and sends back each result with its screenshot",
     ],
   },
   ...NEAR_RELEASES,

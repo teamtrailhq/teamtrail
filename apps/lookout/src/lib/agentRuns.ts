@@ -23,9 +23,9 @@ export interface AgentRunsView {
   runs: AgentRun[];
   /** The models Start the trail may pick (Claude Code's aliases). */
   models: string[];
-  /** The most agents a trail may run at once. */
+  /** The most agents this machine runs at once on a trail. */
   most: number;
-  /** Trails started with a crew and not stopped, each with how many agents may run at once. */
+  /** Trails started with a crew and not stopped. */
   crews: { trail: string; most: number }[];
   /** Each ticket gets its own worktree: without, a crew's extra agents take only work that changes no code. */
   worktrees: boolean;
@@ -68,11 +68,11 @@ export async function loadAgentRuns(): Promise<AgentRunsView | undefined> {
 }
 
 /**
- * Start the trail: the Lookout runs Claude Code on it in the background, on `model` when one is picked, up to `agents`
- * at once, each on its own ticket.
+ * Start the trail: the Lookout runs Claude Code on it in the background, an agent for each ready ticket, on `model`
+ * when one is picked.
  */
-export const startAgentRun = (trail: string, o: { model?: string; agents?: number } = {}) =>
-  post({ trail, ...(o.model ? { model: o.model } : {}), ...(o.agents && o.agents > 1 ? { agents: o.agents } : {}) });
+export const startAgentRun = (trail: string, o: { model?: string } = {}) =>
+  post({ trail, ...(o.model ? { model: o.model } : {}) });
 
 /** Stop a background agent and what it started. */
 export const stopAgentRun = (id: string) => post({ stop: id });

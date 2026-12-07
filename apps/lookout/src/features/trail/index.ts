@@ -14,5 +14,4 @@ export { CreatedNote } from './CreatedNote';
 export { resumeCommand } from './resumeCommand';
 export { useAgentRuns, type AgentRunsControl } from './useAgentRuns';
 export { AgentRunBanner } from './AgentRunBanner';
-export { StartAgentsPick } from './StartAgentsPick';
 export { StartModelPick } from './StartModelPick';
