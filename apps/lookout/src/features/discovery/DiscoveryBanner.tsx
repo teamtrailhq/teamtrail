@@ -16,7 +16,15 @@ export function DiscoveryBanner(props: {
   /** The agent on the trail, when one is. */
   agent?: string;
   /** Start the trail in the background from here (useAgentRuns.ts), where this Lookout can; `blocked` says why not yet. */
-  run?: { busy: boolean; blocked?: string; error?: string; models: string[]; start: () => void };
+  run?: {
+    busy: boolean;
+    blocked?: string;
+    error?: string;
+    models: string[];
+    most: number;
+    worktrees: boolean;
+    start: () => void;
+  };
 }) {
   const { brief, onReview, start, run } = props;
   if (brief.status === 'accepted') return null;

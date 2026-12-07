@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.96.0',
+    date: '2026-12-07',
+    items: [
+      'Start the trail runs up to five agents at once, each on its own ticket: pick how many beside the model',
+      'More agents start only while ready tickets wait, and Stop all ends them together',
+    ],
+  },
+  {
     version: '0.95.2',
     date: '2026-12-07',
     items: [

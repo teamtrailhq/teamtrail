@@ -71,6 +71,8 @@ async function serve(o: { claude?: boolean; checks?: boolean } = {}) {
       available: boolean;
       blocked?: string;
       models: string[];
+      most: number;
+      crews: { trail: string; most: number }[];
       runs: {
         id: string;
         trail: string;
@@ -156,6 +158,21 @@ it('refuses a trail that is not one, a run that is not one, and a cross-site pag
   expect((await s.post({ trail: 'data-export' }, { Origin: 'https://evil.example' })).status).toBe(403);
   expect((await s.get()).available).toBe(true);
   expect((await s.get()).runs).toEqual([]);
+});
+
+it('takes how many agents may run at once, and stops every agent on the trail with stopTrail', async () => {
+  const s = await serve();
+  expect((await s.get()).most).toBe(5);
+  expect((await s.post({ trail: 'data-export', agents: 9 })).status).toBe(400);
+  expect((await s.post({ trail: 'data-export', agents: 2.5 })).status).toBe(400);
+  expect((await s.post({ trail: 'data-export', agents: 3 })).status).toBe(200);
+  await s.until('data-export', 'running');
+  expect((await s.get()).crews).toEqual([{ trail: 'data-export', most: 3 }]);
+  expect((await s.post({ stopTrail: '../x' })).status).toBe(404);
+  expect((await s.post({ stopTrail: 'data-export' })).status).toBe(200);
+  await s.until('data-export', 'stopped');
+  expect((await s.get()).crews).toEqual([]);
+  expect((await s.post({ stopTrail: 'data-export' })).status).toBe(409);
 });
 
 it('passes the picked model to Claude Code as --model', () => {

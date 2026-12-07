@@ -25,6 +25,8 @@ function startCommand(snap: MapSnapshot | undefined, runs: AgentRunsControl) {
   // an agent this Lookout started is on it (AgentRunBanner says so)
   const run = runs.latest(snap.map.id);
   if (run?.state === 'running' || run?.state === 'stopping') return undefined;
+  // a crew started here waits for work and starts its agents itself
+  if (runs.crew(snap.map.id) !== undefined) return undefined;
   // a server that runs agents itself has its own way to start them (Run agents, Start the trail)
   if (managedSignIn()?.agents || managedSignIn()?.trailAgents) return undefined;
   return resumeCommand(agentOf(), snap.map.id);
@@ -38,6 +40,8 @@ function runOf(runs: AgentRunsControl, mapId: string | undefined) {
     blocked: runs.blocked,
     error: runs.error,
     models: runs.models,
+    most: runs.most,
+    worktrees: runs.worktrees,
     start: () => void runs.start(mapId),
   };
 }
