@@ -70,16 +70,19 @@ export function AppHome(props: {
     <HandsOffHome
       needs={view && <NeedsYou items={needsShown(view.items)} limit={props.phone ? 3 : 5} row={row} />}
       progress={
-        <Progress
-          segments={live.segments}
-          counts={live.counts}
-          proofs={trail.proofs}
-          done={trail.done}
-          working={working}
-          now={now}
-          onTicket={onTicket}
-          onFullMap={props.onFullMap}
-        />
+        <>
+          {trail.awaitingRevision}
+          <Progress
+            segments={live.segments}
+            counts={live.counts}
+            proofs={trail.proofs}
+            done={trail.done}
+            working={working}
+            now={now}
+            onTicket={onTicket}
+            onFullMap={props.onFullMap}
+          />
+        </>
       }
       since={
         <SinceAway

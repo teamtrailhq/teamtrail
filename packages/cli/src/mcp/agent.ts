@@ -1,6 +1,7 @@
 import { OperationError, type DecisionRecord, type MapSnapshot, type Ticket } from '@teamtrail/core';
 import { AgentContext } from './trail/agentContext';
 import { answerQuestion } from './trail/answerQuestion';
+import { BriefNotices } from './trail/briefNotices';
 import { claimTicket } from './trail/claimTicket';
 import { closeTicket } from './trail/closeTicket';
 import { verificationStatus } from './trail/completion';
@@ -36,10 +37,13 @@ export class TrailAgent {
   private ctx: AgentContext;
   /** This connection's tracker writes that GitHub or Linear refused for good, told once. */
   private refused: RefusedNotices;
+  /** The trail lead's change requests on the brief of this agent's trail, told once. */
+  private briefChanges: BriefNotices;
 
   constructor(opts: AgentOptions) {
     this.ctx = new AgentContext(opts);
     this.refused = new RefusedNotices({ root: opts.root, origin: this.ctx.origin });
+    this.briefChanges = new BriefNotices({ root: opts.root, trail: () => this.ctx.trail });
     this.adapter = this.ctx.adapter;
     this.activity = this.ctx.activity;
   }
@@ -208,6 +212,11 @@ export class TrailAgent {
   /** This connection's tracker writes refused for good since the last call (trail/refusedNotices.ts). */
   takeRefusedWrites() {
     return this.refused.take();
+  }
+
+  /** A change request on the brief of this agent's trail since the last call (trail/briefNotices.ts). */
+  takeBriefChanges() {
+    return this.briefChanges.take();
   }
 
   /** Who is behind this agent beyond its trail name: kept on its queued tracker writes, to tell it of a refusal. */

@@ -1,33 +1,26 @@
 import type { DiscoveryBrief } from '@teamtrail/core';
 import { Button, InfoTip } from '../../components/ui';
 import { AgentCommand } from '../trail/AgentCommand';
+import { bannerText } from './bannerText';
 import { StartRun } from './StartRun';
-
-const TEXT: Record<DiscoveryBrief['status'], [string, string]> = {
-  draft: ['Discovery in progress', 'An agent maps the existing system before anything is built.'],
-  submitted: ['Discovery brief ready for your review', 'Implementation starts once you accept it.'],
-  'changes-requested': ['You asked for changes', 'Waiting for the revised discovery brief.'],
-  accepted: ['Discovery brief accepted', ''],
-};
-
-/** While discovery waits with no agent on the trail: say so, with the command that starts one. */
-const WAITING: [string, string] = ['Waiting for an agent', 'Start one in this repo’s folder:'];
 
 /**
  * Slim banner over the map while a trail's discovery step is open. With no agent on the trail (`start`, the command
- * that starts one), a draft says it waits for one instead of saying discovery is under way.
+ * that starts one), a draft says it waits for one instead of saying discovery is under way. After a change request it
+ * quotes the note and says who revises the brief (`agent`), or that nobody is there to (bannerText.ts).
  */
 export function DiscoveryBanner(props: {
   brief: DiscoveryBrief;
   onReview: () => void;
   start?: string;
+  /** The agent on the trail, when one is. */
+  agent?: string;
   /** Start the trail in the background from here (useAgentRuns.ts), where this Lookout can; `blocked` says why not yet. */
   run?: { busy: boolean; blocked?: string; error?: string; models: string[]; start: () => void };
 }) {
   const { brief, onReview, start, run } = props;
   if (brief.status === 'accepted') return null;
-  const waiting = brief.status === 'draft' && !!start;
-  const [lead, rest] = waiting ? WAITING : TEXT[brief.status];
+  const { lead, rest, waiting } = bannerText({ brief, start, agent: props.agent });
   const note = waiting ? (run?.error ?? run?.blocked) : undefined;
   const edge = brief.status === 'submitted' ? 'edge-attention' : 'edge-neutral';
   return (
@@ -35,7 +28,7 @@ export function DiscoveryBanner(props: {
       <span className="mb-text">
         <span className="mb-lead">{lead}</span>
         <span className="t-meta">{rest}</span>
-        {waiting && <AgentCommand command={start} />}
+        {waiting && start && <AgentCommand command={start} />}
         {note && <span className="t-meta">{note}</span>}
       </span>
       {waiting && run && <StartRun run={run} />}
