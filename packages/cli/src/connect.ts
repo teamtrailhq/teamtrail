@@ -49,7 +49,7 @@ export function serverCommand(self: SelfCommand, dir?: string) {
 function versionLine(self: SelfCommand, target: ConnectTarget) {
   if (!self.pinned)
     return `  Version         this local build (${shellLine([self.command, ...self.args])}), not a published version: nothing is fetched from npm. Run connect again if it moves`;
-  return `  Version         pinned to ${self.pinned}: agents start exactly this version, not the newest on npm. To update, run connect again with the one you want: npx -y ${BRAND.npm}@<version> connect ${target}`;
+  return `  Version         pinned to ${self.pinned}: agents start exactly this version, not the newest on npm. Starting a Lookout of another version connects Claude Code to that one. To update by hand, run connect again with the one you want: npx -y ${BRAND.npm}@<version> connect ${target}`;
 }
 
 /** How connecting went: `missing` when the agent's own CLI isn't on PATH, so nothing was registered with it. */

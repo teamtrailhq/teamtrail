@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.94.0',
+    date: '2026-12-07',
+    items: [
+      "Claude Code follows the Lookout's version: starting a newer Teamtrail connects the repo's agent to it, so its tools match",
+      "Setup's checks list stays one screen: a monorepo's many checks scroll in place",
+    ],
+  },
+  {
     version: '0.93.0',
     date: '2026-12-06',
     items: [

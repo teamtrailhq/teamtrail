@@ -12,7 +12,7 @@ import { useCheckChoices } from './useCheckChoices';
 const SHOWN = 3;
 
 /**
- * Setup step 1, what must pass: the usual checks ticked (tests, lint, types), the rest the repo runs under Also in
+ * Setup step 1, what must pass: the usual checks ticked (tests, lint, types; a long list scrolls in place), the rest the repo runs under Also in
  * your repo, three at a time, and Add your own. Use these N checks saves and approves exactly the ticked ones, then
  * offers the install steps checks on main need (InstallStepOffer.tsx); Skip leaves the checks as they are. What else stops checks running here (a program missing) shows under it.
  */
@@ -60,9 +60,9 @@ export function ChecksPick(props: { onNext: () => void; onSkip: () => void }) {
           <section className="ck-group">
             <div className="src-head">
               <span className="new-trail-label">Recommended</span>
-              <span className="t-meta">Tests, lint and types</span>
+              <span className="t-meta">Tests, lint and types · {recommended.length}</span>
             </div>
-            <ul className="ck-list sunk">
+            <ul className="ck-list ck-capped sunk">
               {recommended.map((x) => (
                 <CheckChoiceRow key={x.key} choice={x} onToggle={() => c.toggle(x.key)} />
               ))}
@@ -79,7 +79,7 @@ export function ChecksPick(props: { onNext: () => void; onSkip: () => void }) {
                 </button>
               )}
             </div>
-            <ul className="ck-list">
+            <ul className="ck-list ck-capped">
               {shown.map((x) => (
                 <CheckChoiceRow key={x.key} choice={x} onToggle={() => c.toggle(x.key)} />
               ))}
