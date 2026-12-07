@@ -19,7 +19,8 @@ const keyOf = (run: string[], cwd = '') => `${cwd.replace(/^\.\/?/, '')}\0${run.
 
 /**
  * Setup's checks: the ones already saved first (ticked), then what reading the repo suggests, each once. With none
- * saved yet, tests, lint and type checks of a known shape come ticked; everything else waits to be ticked.
+ * saved yet, tests, lint and type checks of a known shape come ticked (in a monorepo the packages' own, not the top's
+ * that runs them all again); everything else waits to be ticked.
  */
 export function checkChoices(config: VerificationConfig | undefined, suggestions: CheckSuggestion[]): CheckChoice[] {
   const saved = (config?.run ?? []).flatMap((name) => {
@@ -32,10 +33,14 @@ export function checkChoices(config: VerificationConfig | undefined, suggestions
   });
   const had = new Set(saved.map((c) => c.key));
   const fresh = !saved.length;
+  const usual = (s: CheckSuggestion) => s.known && RECOMMENDED.has(s.role);
+  // a monorepo's top-level `lint` usually runs every package's (turbo, pnpm -r): with the packages' own on offer,
+  // ticking it too would run the same work twice on every finished ticket, so it waits under Also in your repo
+  const inPackages = new Set(suggestions.filter((s) => s.cwd && usual(s)).map((s) => s.role));
   const offered = suggestions
     .filter((s) => !had.has(keyOf(s.run, s.cwd)))
     .map((s) => {
-      const recommended = s.known && RECOMMENDED.has(s.role);
+      const recommended = usual(s) && !(!s.cwd && inPackages.has(s.role));
       return {
         key: keyOf(s.run, s.cwd),
         name: s.name,

@@ -68,6 +68,13 @@ describe('repo profile: Node', () => {
     expect(p.layout).toBe('multi');
   });
 
+  it("a pnpm member with a stray package-lock.json still runs with pnpm, its workspace's manager", async () => {
+    const p = await profileOf('node-pnpm', { 'packages/api/package-lock.json': '{}' });
+    expect(unitAt(p, 'packages/api')).toMatchObject({ manager: 'pnpm', memberOf: '' });
+    expect(runs(unitAt(p, 'packages/api'))).toEqual(['test: pnpm test']);
+    expect(unitAt(p, 'packages/api').install).toBeUndefined();
+  });
+
   it('yarn berry, bun, and a build when the only test script is npm’s placeholder', async () => {
     const yarn = await profileOf('node-yarn');
     expect(unitAt(yarn, '').install).toEqual(['yarn', 'install', '--immutable']);
