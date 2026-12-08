@@ -1,11 +1,12 @@
-import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { BRAND, shellLine } from '@teamtrail/core';
 import { configDir } from '@teamtrail/core/bridge';
 import { autoRegister } from '@teamtrail/core/node';
 import SCOUT_COMMAND from '../commands/scout.md';
+import { connectCli, type RunCli } from './connectCli';
 import { writeIfChanged } from './files';
+import { oneAtATime } from './oneAtATime';
 import { applySandbox } from './protect/applySandbox';
 import { claudeLocalSettings } from './protect/claudeLocalSettings';
 import { protectConfig } from './protect/protectConfig';
@@ -18,8 +19,6 @@ import { installClaudeHook } from './usage/hook';
 
 export type ConnectTarget = 'claude' | 'codex';
 type Print = (s: string) => void;
-type CliResult = { status: number | null; out: string; missing: boolean };
-export type RunCli = (bin: string, args: string[]) => CliResult | Promise<CliResult>;
 
 export interface ConnectOptions {
   cwd: string;
@@ -39,23 +38,8 @@ export interface ConnectOptions {
   sandbox?: SandboxChoice;
 }
 
-/**
- * The agent's own CLI, run without blocking: the Lookout runs connect for its Connect button, and a slow or hung
- * `claude` must never stop it answering. Stopped after a minute, as a failure.
- */
-const runCli =
-  (cwd: string): RunCli =>
-  (bin, args) =>
-    new Promise((resolve) => {
-      let out = '';
-      const child = spawn(bin, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 });
-      child.stdout.on('data', (c: Buffer) => void (out += c.toString('utf8')));
-      child.stderr.on('data', (c: Buffer) => void (out += c.toString('utf8')));
-      child.once('error', (e: NodeJS.ErrnoException) =>
-        resolve({ status: null, out: out.trim(), missing: e.code === 'ENOENT' }),
-      );
-      child.once('close', (status) => resolve({ status, out: out.trim(), missing: false }));
-    });
+/** Connects in this process run one at a time: each replaces the agent's registration in steps. */
+const queued = oneAtATime();
 
 /** The command an agent runs to start the server; `--dir` only when the tracker folder is not the default. */
 export function serverCommand(self: SelfCommand, dir?: string) {
@@ -97,8 +81,15 @@ function wrapping(sink: Print, width: number): Print {
   };
 }
 
-/** `teamtrail connect claude|codex`: register the MCP server with the agent and install the `/scout` command. */
-export async function runConnect(target: ConnectTarget, opts: ConnectOptions): Promise<ConnectOutcome> {
+/**
+ * `teamtrail connect claude|codex`: register the MCP server with the agent and install the `/scout` command. Connects
+ * in one process wait for each other, so two never interleave their steps.
+ */
+export function runConnect(target: ConnectTarget, opts: ConnectOptions): Promise<ConnectOutcome> {
+  return queued(() => connectNow(target, opts));
+}
+
+async function connectNow(target: ConnectTarget, opts: ConnectOptions): Promise<ConnectOutcome> {
   const sink = opts.print ?? ((s: string) => void process.stdout.write(`${s}\n`));
   const print = wrapping(sink, opts.width ?? (opts.print ? Infinity : summary.width()));
   const project = autoRegister({
@@ -107,7 +98,7 @@ export async function runConnect(target: ConnectTarget, opts: ConnectOptions): P
     optOut: opts.noRegister,
   });
   if (project) print(row('Project', `${project.name} · listed in the Lookout's All projects (${project.id})`));
-  const o = { ...opts, print, run: opts.run ?? runCli(opts.cwd) };
+  const o = { ...opts, print, run: opts.run ?? connectCli(opts.cwd) };
   const outcome = target === 'claude' ? await connectClaude(o) : await connectCodex(o);
   for (const l of versionLines(opts.self, target)) print(l);
   const guarded = protectConfig(target, { print, enabled: opts.protectConfig });

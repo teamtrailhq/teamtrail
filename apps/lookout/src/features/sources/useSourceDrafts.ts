@@ -24,7 +24,9 @@ export function useSourceDrafts(mapId?: string) {
   live.current = mapId ?? made.current;
   const patch = (key: string, p: Partial<SourceDraft>) =>
     setDrafts((all) => all.map((d) => (d.key === key ? { ...d, ...p } : d)));
-  const send = async (id: string, d: SourceDraft) => {
+  // the uploads under way, by draft, so a second click awaits one instead of sending it again
+  const sending = useRef(new Map<string, Promise<boolean>>());
+  const upload = async (id: string, d: SourceDraft) => {
     patch(d.key, { busy: true, error: undefined });
     try {
       patch(d.key, { saved: await sendOne(id, d), busy: false, file: undefined });
@@ -33,6 +35,13 @@ export function useSourceDrafts(mapId?: string) {
       patch(d.key, { busy: false, error: (e as Error).message });
       return false;
     }
+  };
+  const send = (id: string, d: SourceDraft) => {
+    const under = sending.current.get(d.key);
+    if (under) return under;
+    const p = upload(id, d).finally(() => sending.current.delete(d.key));
+    sending.current.set(d.key, p);
+    return p;
   };
   useEffect(() => {
     if (!mapId) return;
@@ -58,11 +67,12 @@ export function useSourceDrafts(mapId?: string) {
     sendAll: async (id: string) => {
       // added from now on goes to the trail at once
       made.current = live.current = id;
-      return sendQueued(
-        drafts.filter((x) => !x.saved),
-        () => now.current,
-        (d) => send(id, d),
-      );
+      return sendQueued({
+        queued: now.current.filter((x) => !x.saved),
+        current: () => now.current,
+        send: (d) => send(id, d),
+        sending: (key) => sending.current.get(key),
+      });
     },
   };
 }
