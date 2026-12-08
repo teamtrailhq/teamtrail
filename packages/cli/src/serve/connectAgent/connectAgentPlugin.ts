@@ -1,6 +1,13 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
-import { crossSite, type BridgeContext, type BridgePlugin, type BridgePluginFactory } from '@teamtrail/core/bridge';
+import {
+  crossSite,
+  readJson,
+  sendJson as json,
+  type BridgeContext,
+  type BridgePlugin,
+  type BridgePluginFactory,
+} from '@teamtrail/core/bridge';
 import { runConnect, type ConnectOutcome, type ConnectTarget } from '../../connect';
 import type { SelfCommand } from '../../selfCommand';
 import { agentsSetUp } from './agentsSetUp';
@@ -13,23 +20,7 @@ export interface ConnectAgentReply {
   lines: string[];
 }
 
-type Run = typeof runConnect;
-
-const json = (res: ServerResponse, status: number, v: unknown) => {
-  res.statusCode = status;
-  res.setHeader('Content-Type', 'application/json');
-  res.end(JSON.stringify(v));
-};
-
-async function bodyOf(req: IncomingMessage): Promise<{ agent?: unknown; sandbox?: unknown } | undefined> {
-  const chunks: Buffer[] = [];
-  for await (const c of req) chunks.push(c as Buffer);
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') as { agent?: unknown; sandbox?: unknown };
-  } catch {
-    return undefined;
-  }
-}
+type Run = (...a: Parameters<typeof runConnect>) => ConnectOutcome | Promise<ConnectOutcome>;
 
 /** Claude Code's sandbox as the checkbox left it: on unless unticked. Codex keeps its own. */
 function sandboxOf(agent: ConnectTarget, ticked: unknown) {
@@ -58,17 +49,17 @@ export function connectAgentPlugin(o: {
       if (crossSite(req)) return (json(res, 403, { error: 'cross-site request refused' }), true);
       if (req.method === 'GET') return (json(res, 200, agentsSetUp(o.cwd)), true);
       if (req.method !== 'POST') return (json(res, 405, { error: 'method not allowed' }), true);
-      const b = await bodyOf(req);
-      const agent = b?.agent;
+      const b = await readJson<{ agent?: unknown; sandbox?: unknown }>(req, '{}');
+      const agent = b.agent;
       if (agent !== 'claude' && agent !== 'codex')
         return (json(res, 400, { error: '"agent" must be claude or codex' }), true);
       const lines: string[] = [];
-      const outcome = run(agent as ConnectTarget, {
+      const outcome = await run(agent as ConnectTarget, {
         cwd: o.cwd,
         dir: path.relative(o.cwd, ctx.root) || '.',
         self: o.self,
         protectConfig: true,
-        sandbox: sandboxOf(agent, b?.sandbox),
+        sandbox: sandboxOf(agent, b.sandbox),
         print: (s) => void lines.push(s),
       });
       print(`\n  Connected ${agent === 'claude' ? 'Claude Code' : 'Codex'} from the Lookout\n`);

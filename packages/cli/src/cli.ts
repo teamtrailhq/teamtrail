@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRAND, setRunningVersion } from '@teamtrail/core';
+import { serveSourceWorker } from '@teamtrail/core/node';
 import { approveCli } from './approve/approveCli';
 import { fail } from './args/help';
 import { parseArgs, parseSubArgs, type SubOptions } from './args/parseArgs';
@@ -96,7 +97,7 @@ async function connectCommand(argv: string[]) {
     const protect = !o.noProtectConfig;
     const sandbox =
       target === 'claude' ? await askSandbox({ cwd: process.cwd(), flag: o.sandbox, protect }) : undefined;
-    runConnect(target, {
+    await runConnect(target, {
       cwd: process.cwd(),
       dir: o.dir,
       noRegister: o.noRegister,
@@ -147,4 +148,5 @@ async function main() {
   await serveLookout(parseArgs(slackSetup ? argv.slice(2) : argv), slackSetup);
 }
 
-void main();
+// a worker reading an uploaded source's text (serveLookout.ts) loads this same file: it only reads
+if (!serveSourceWorker()) void main();

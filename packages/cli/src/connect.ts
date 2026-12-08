@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { BRAND, shellLine } from '@teamtrail/core';
@@ -17,7 +17,8 @@ import { installClaudeHook } from './usage/hook';
 
 export type ConnectTarget = 'claude' | 'codex';
 type Print = (s: string) => void;
-export type RunCli = (bin: string, args: string[]) => { status: number | null; out: string; missing: boolean };
+type CliResult = { status: number | null; out: string; missing: boolean };
+export type RunCli = (bin: string, args: string[]) => CliResult | Promise<CliResult>;
 
 export interface ConnectOptions {
   cwd: string;
@@ -34,13 +35,23 @@ export interface ConnectOptions {
   sandbox?: SandboxChoice;
 }
 
-const runCli = (cwd: string): RunCli => {
-  return (bin, args) => {
-    const r = spawnSync(bin, args, { cwd, encoding: 'utf8', timeout: 60_000 });
-    const missing = (r.error as NodeJS.ErrnoException | undefined)?.code === 'ENOENT';
-    return { status: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim(), missing };
-  };
-};
+/**
+ * The agent's own CLI, run without blocking: the Lookout runs connect for its Connect button, and a slow or hung
+ * `claude` must never stop it answering. Stopped after a minute, as a failure.
+ */
+const runCli =
+  (cwd: string): RunCli =>
+  (bin, args) =>
+    new Promise((resolve) => {
+      let out = '';
+      const child = spawn(bin, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 });
+      child.stdout.on('data', (c: Buffer) => void (out += c.toString('utf8')));
+      child.stderr.on('data', (c: Buffer) => void (out += c.toString('utf8')));
+      child.once('error', (e: NodeJS.ErrnoException) =>
+        resolve({ status: null, out: out.trim(), missing: e.code === 'ENOENT' }),
+      );
+      child.once('close', (status) => resolve({ status, out: out.trim(), missing: false }));
+    });
 
 /** The command an agent runs to start the server; `--dir` only when the tracker folder is not the default. */
 export function serverCommand(self: SelfCommand, dir?: string) {
@@ -71,7 +82,7 @@ function printWrapped(s: string) {
 }
 
 /** `teamtrail connect claude|codex`: register the MCP server with the agent and install the `/scout` command. */
-export function runConnect(target: ConnectTarget, opts: ConnectOptions): ConnectOutcome {
+export async function runConnect(target: ConnectTarget, opts: ConnectOptions): Promise<ConnectOutcome> {
   const print = opts.print ?? printWrapped;
   const project = autoRegister({
     configDir: configDir(),
@@ -80,7 +91,7 @@ export function runConnect(target: ConnectTarget, opts: ConnectOptions): Connect
   });
   if (project) print(`  Project         ${project.name} · listed in the Lookout's All projects (${project.id})`);
   const o = { ...opts, print, run: opts.run ?? runCli(opts.cwd) };
-  const outcome = target === 'claude' ? connectClaude(o) : connectCodex(o);
+  const outcome = target === 'claude' ? await connectClaude(o) : await connectCodex(o);
   print(versionLine(opts.self, target));
   const guarded = protectConfig(target, { print, enabled: opts.protectConfig });
   if (target === 'claude' && guarded !== undefined) {
@@ -96,25 +107,25 @@ export function runConnect(target: ConnectTarget, opts: ConnectOptions): Connect
 type Ready = ConnectOptions & { print: Print; run: RunCli };
 
 /** Registers the server with Claude Code; an earlier registration (an older version) is replaced. */
-function registerClaude(o: Ready, server: string[]): { line: string; outcome: ConnectOutcome } {
+async function registerClaude(o: Ready, server: string[]): Promise<{ line: string; outcome: ConnectOutcome }> {
   const add = ['mcp', 'add', BRAND.slug, '--', ...server];
   const shown = `claude mcp add ${BRAND.slug} -- ${shellLine(server)}`;
-  const first = o.run('claude', add);
+  const first = await o.run('claude', add);
   if (first.missing) return { line: `Claude Code not found on PATH. Run: ${shown}`, outcome: 'missing' };
   if (first.status === 0) return { line: `registered · ${shown}`, outcome: 'registered' };
   if (!/already exists/i.test(first.out))
     return { line: `not registered (${first.out || `exit ${first.status}`}). Run: ${shown}`, outcome: 'failed' };
-  o.run('claude', ['mcp', 'remove', BRAND.slug]);
-  const again = o.run('claude', add);
+  await o.run('claude', ['mcp', 'remove', BRAND.slug]);
+  const again = await o.run('claude', add);
   if (again.status === 0) return { line: `updated · ${shown}`, outcome: 'registered' };
   const line = `not updated (${again.out || `exit ${again.status}`}). Run: claude mcp remove ${BRAND.slug}, then ${shown}`;
   return { line, outcome: 'failed' };
 }
 
-function connectClaude(o: Ready): ConnectOutcome {
+async function connectClaude(o: Ready): Promise<ConnectOutcome> {
   const file = path.join(o.cwd, '.claude', 'commands', 'scout.md');
   o.print(`  /scout command   ${writeIfChanged(file, SCOUT_COMMAND)} · ${path.relative(o.cwd, file)}`);
-  const registered = registerClaude(o, serverCommand(o.self, o.dir));
+  const registered = await registerClaude(o, serverCommand(o.self, o.dir));
   o.print(`  MCP server      ${registered.line}`);
   const settings = claudeLocalSettings(o.cwd);
   o.print(
@@ -123,14 +134,14 @@ function connectClaude(o: Ready): ConnectOutcome {
   return registered.outcome;
 }
 
-function connectCodex(o: Ready): ConnectOutcome {
+async function connectCodex(o: Ready): Promise<ConnectOutcome> {
   const home = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
   const file = path.join(home, 'prompts', 'scout.md');
   o.print(`  /scout prompt    ${writeIfChanged(file, SCOUT_COMMAND)} · ${file}`);
   const [command, ...args] = serverCommand(o.self, o.dir);
   // Codex passes MCP servers only a few env vars; a custom CODEX_HOME must be forwarded for the rollout logs to be found.
   const env = process.env.CODEX_HOME ? ['--env', `CODEX_HOME=${process.env.CODEX_HOME}`] : [];
-  const r = o.run('codex', ['mcp', 'add', BRAND.slug, ...env, '--', command, ...args]);
+  const r = await o.run('codex', ['mcp', 'add', BRAND.slug, ...env, '--', command, ...args]);
   const config = path.join(home, 'config.toml');
   if (r.missing) o.print(`  MCP server      Codex not found on PATH. Add this to ${config}:`);
   else if (r.status === 0)

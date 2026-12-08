@@ -59,7 +59,9 @@ test('a markdown file is kept with its text, local only, and agents read it in p
   assert.equal(source.name, 'call with Northwind.md', 'only the last part of a name, never a path');
   const dir = path.join(root, '.sources');
   assert.equal(readFileSync(path.join(dir, '.gitignore'), 'utf8'), '*\n', 'never committed');
-  const files = readdirSync(path.join(dir, mapId)).sort();
+  const files = readdirSync(path.join(dir, mapId))
+    .filter((f) => !f.startsWith('.'))
+    .sort();
   assert.deepEqual(files, ['source-1.json', 'source-1.md', 'source-1.text']);
   const read = readSourceText({ root, mapId, id: 'source-1' });
   assert.match(read?.text ?? '', /export to Excel/);
@@ -118,4 +120,26 @@ test('removing a source deletes its files; an unknown id is a 404', async () => 
   );
   const next = await addFile('again.txt', 'more');
   assert.equal(next.json.source?.id, 'source-3', 'ids are never given again while the trail keeps sources');
+});
+
+test('removing the newest source never lets a new one take its id', async () => {
+  const last = (await list()).at(-1)!.id;
+  await send('/trail/sources/remove', JSON.stringify({ mapId, id: last }));
+  const next = await addFile('later.txt', 'later');
+  assert.notEqual(next.json.source?.id, last, `${last} named a source an agent may already know`);
+  assert.equal(next.json.source?.id, `source-${Number(last.slice('source-'.length)) + 1}`);
+});
+
+test('a dropped .json or .text file never takes the name of a source record or its text', async () => {
+  for (const name of ['notes.json', 'notes.text']) {
+    const r = await addFile(name, '{"call": "they export to Excel every month"}');
+    assert.equal(r.status, 200, name);
+    const id = r.json.source!.id;
+    const files = readdirSync(path.join(root, '.sources', mapId)).filter((f) => f.startsWith(`${id}.`));
+    assert.deepEqual(files.sort(), [`${id}.json`, `${id}.text`, `${id}.txt`]);
+    assert.match(readSourceText({ root, mapId, id })?.text ?? '', /export to Excel/);
+    assert.equal(JSON.parse(readFileSync(path.join(root, '.sources', mapId, `${id}.json`), 'utf8')).id, id);
+  }
+  const after = await addFile('after.md', '# still fine');
+  assert.equal(after.status, 200, 'later uploads still work');
 });

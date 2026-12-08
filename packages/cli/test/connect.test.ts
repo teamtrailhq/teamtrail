@@ -28,11 +28,11 @@ afterEach(() => {
 const npm = selfCommand({ version: '0.25.0', file: '/Users/a/.npm/_npx/abc/node_modules/teamtrail/dist/cli.js' });
 const local = selfCommand({ version: '0.25.0', file: '/Users/a/Code/teamtrail/packages/cli/dist/cli.js' });
 
-function connect(target: 'claude' | 'codex', o: { self?: typeof npm; dir?: string; exists?: boolean } = {}) {
+async function connect(target: 'claude' | 'codex', o: { self?: typeof npm; dir?: string; exists?: boolean } = {}) {
   const lines: string[] = [];
   const calls: string[][] = [];
   let registered = o.exists ?? false;
-  runConnect(target, {
+  await runConnect(target, {
     cwd,
     dir: o.dir,
     noRegister: true,
@@ -51,8 +51,8 @@ function connect(target: 'claude' | 'codex', o: { self?: typeof npm; dir?: strin
 }
 
 describe('connect pins the version it registers', () => {
-  it('Claude Code: the MCP server and the usage hook both name the exact version', () => {
-    const { text, calls } = connect('claude');
+  it('Claude Code: the MCP server and the usage hook both name the exact version', async () => {
+    const { text, calls } = await connect('claude');
     expect(calls).toEqual([['claude', 'mcp', 'add', 'teamtrail', '--', 'npx', '-y', 'teamtrail@0.25.0', 'mcp']]);
     const settings = JSON.parse(fs.readFileSync(path.join(cwd, '.claude', 'settings.local.json'), 'utf8'));
     expect(settings.hooks.SessionStart[0].hooks[0].command).toBe('npx -y teamtrail@0.25.0 hook claude');
@@ -61,15 +61,15 @@ describe('connect pins the version it registers', () => {
     expect(text).not.toMatch(/npx -y teamtrail (mcp|hook)/);
   });
 
-  it('Codex: the command, the printed config and --dir carry it too', () => {
-    const { text, calls } = connect('codex', { dir: 'plans' });
+  it('Codex: the command, the printed config and --dir carry it too', async () => {
+    const { text, calls } = await connect('codex', { dir: 'plans' });
     expect(calls[0].slice(-7)).toEqual(['--', 'npx', '-y', 'teamtrail@0.25.0', 'mcp', '--dir', 'plans']);
     expect(text).toContain('args = ["-y", "teamtrail@0.25.0", "mcp", "--dir", "plans"]');
     expect(text).toMatch(/pinned to teamtrail@0\.25\.0/);
   });
 
-  it('running connect again replaces an older registration with this version', () => {
-    const { text, calls } = connect('claude', { exists: true });
+  it('running connect again replaces an older registration with this version', async () => {
+    const { text, calls } = await connect('claude', { exists: true });
     expect(calls.map((c) => c.slice(0, 3).join(' '))).toEqual([
       'claude mcp add',
       'claude mcp remove',
@@ -79,8 +79,8 @@ describe('connect pins the version it registers', () => {
     expect(text).toMatch(/MCP server\s+updated/);
   });
 
-  it('a local build registers itself by path: nothing is fetched from npm', () => {
-    const { text, calls } = connect('claude', { self: local });
+  it('a local build registers itself by path: nothing is fetched from npm', async () => {
+    const { text, calls } = await connect('claude', { self: local });
     expect(calls[0].slice(4)).toEqual(['--', 'node', '/Users/a/Code/teamtrail/packages/cli/dist/cli.js', 'mcp']);
     expect(text).toMatch(/Version\s+this local build/);
     const file = path.join(cwd, '.claude', 'settings.local.json');
@@ -92,7 +92,7 @@ describe('connect pins the version it registers', () => {
     expect(JSON.parse(fs.readFileSync(file, 'utf8')).hooks.SessionStart).toHaveLength(1);
   });
 
-  it('what counts as a version: releases and pre-releases, never a tag or anything a shell would read', () => {
+  it('what counts as a version: releases and pre-releases, never a tag or anything a shell would read', async () => {
     expect(packageSpec('0.25.0')).toBe('teamtrail@0.25.0');
     expect(packageSpec('0.25.1-next.33')).toBe('teamtrail@0.25.1-next.33');
     for (const v of [undefined, '', 'dev', 'latest', '1.0', '1.0.0; rm -rf ~', '1.0.0 x'])
@@ -104,7 +104,7 @@ describe('connect pins the version it registers', () => {
 });
 
 describe('the hook command is quoted for a shell', () => {
-  it('--dir with spaces, quotes or shell syntax is one argument, not a command', () => {
+  it('--dir with spaces, quotes or shell syntax is one argument, not a command', async () => {
     expect(hookCommand('plans', npm)).toBe('npx -y teamtrail@0.25.0 hook claude --dir plans');
     expect(hookCommand('my plans', npm)).toBe("npx -y teamtrail@0.25.0 hook claude --dir 'my plans'");
     // JSON quoting left these live inside double quotes: $(…) and backticks ran.

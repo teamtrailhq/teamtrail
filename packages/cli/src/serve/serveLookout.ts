@@ -12,6 +12,7 @@ import {
   type LookoutSignIn,
   type ProjectsHub,
 } from '@teamtrail/core/bridge';
+import { extractInWorker } from '@teamtrail/core/node';
 import { fail } from '../args/help';
 import type { ServeOptions } from '../args/parseArgs';
 import { createMcpHttp } from '../mcp/http/createMcpHttp';
@@ -72,7 +73,10 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
   const url = lookoutUrl(port);
   // setup's Connect button runs `connect` as this same CLI, so agents start the version serving the Lookout
   const self = selfCommand({ version: __VERSION__, file: fileURLToPath(import.meta.url) });
+  // uploaded sources are read in a worker running this same file (cli.ts), off the server's event loop
+  const extractSource = extractInWorker(fileURLToPath(import.meta.url));
   const bridge = createTrackerBridge(root, {
+    extractSource,
     plugins: [
       slackPlugin(),
       connectAgentPlugin({ cwd: process.cwd(), self }),
@@ -95,6 +99,7 @@ export async function serveLookout(opts: ServeOptions, slackSetup: boolean) {
       createTrackerBridge(p.root, {
         cwd: p.path,
         url: () => url,
+        extractSource,
         plugins: [connectAgentPlugin({ cwd: p.path, self }), startAgentPlugin({ cwd: p.path })],
       }),
     url: () => url,

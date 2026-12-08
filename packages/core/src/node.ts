@@ -15,6 +15,7 @@ export { listSources } from './sources/listSources';
 export { readSourceText, SOURCE_PAGE_CHARS, type SourceText } from './sources/readSourceText';
 export { removeSource } from './sources/removeSource';
 export { SourceRefusal } from './sources/sourceRefusal';
+export { extractInWorker, serveSourceWorker } from './sources/sourceWorker';
 export { proofMarkdown } from './proof/proofMarkdown';
 export { signedProofMarkdown } from './proof/signedProofMarkdown';
 export { buildTrailProof, type TrailProofInput } from './proof/buildTrailProof';

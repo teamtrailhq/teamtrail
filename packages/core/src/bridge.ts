@@ -29,7 +29,7 @@ export {
   type ProjectsHubOptions,
 } from './server/projectsHub';
 export type { ExternalCaller, ExternalSignIn } from './signIn/externalSignIn';
-export { BadRequest, requestUrl, sendFailure } from './server/http';
+export { BadRequest, readJson, requestUrl, sendFailure, sendJson } from './server/http';
 export { neverCrash } from './server/neverCrash';
 export { setSecurityHeaders } from './server/securityHeaders';
 export { createLookoutSignIn, type LookoutSignIn, type LookoutSignInOptions } from './signIn/lookoutSignIn';

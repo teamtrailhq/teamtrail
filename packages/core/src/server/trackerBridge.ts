@@ -147,7 +147,7 @@ export function createTrackerBridge(root: string, options: BridgeOptions = {}): 
     // before handleBriefs, which reads every /briefs POST's body
     (req, res, url) => handleBriefRisks(ctx, req, res, url),
     (req, res, url) => handleBriefs(ctx, req, res, url),
-    (req, res, url) => handleSources(ctx, req, res, url),
+    (req, res, url) => handleSources({ ...ctx, extractSource: trackers.extractSource }, req, res, url),
     (req, res, url) => handlePlan(ctx, req, res, url),
     (req, res, url) => handleReroutes(ctx, req, res, url),
     (req, res, url) => handleKnowledge({ ...ctx, local: fromThisMachine(req, peer) }, req, res, url),

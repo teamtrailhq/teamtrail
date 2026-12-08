@@ -54,16 +54,16 @@ export const MAX_BODY_BYTES = 2 * 1024 * 1024;
 export class TooLarge extends BadRequest {}
 
 /**
- * The body as text, refused past MAX_BODY_BYTES. Read with listeners, not `for await`: leaving that loop destroys
- * the request and its socket, and closing on unread bytes makes the kernel reset the connection, so the client
- * would never see the 413. Past the limit the rest is let through without being kept; the server's request
+ * The body as bytes, refused past `max` with `TooLarge(tooLarge)`. Read with listeners, not `for await`: leaving that
+ * loop destroys the request and its socket, and closing on unread bytes makes the kernel reset the connection, so the
+ * client would never see the 413. Past the limit the rest is let through without being kept; the server's request
  * timeout bounds a client that never stops.
  */
-export function readText(req: IncomingMessage): Promise<string> {
+export function readBody(req: IncomingMessage, max: number, tooLarge = 'request body too large'): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    if (Number(req.headers?.['content-length'] ?? 0) > MAX_BODY_BYTES) {
+    if (Number(req.headers?.['content-length'] ?? 0) > max) {
       req.resume?.();
-      return reject(new TooLarge('request body too large'));
+      return reject(new TooLarge(tooLarge));
     }
     const chunks: Buffer[] = [];
     let size = 0;
@@ -71,15 +71,20 @@ export function readText(req: IncomingMessage): Promise<string> {
     req.on('data', (c: Buffer) => {
       if (over) return;
       size += c.length;
-      if (size <= MAX_BODY_BYTES) return void chunks.push(c);
+      if (size <= max) return void chunks.push(c);
       over = true;
       chunks.length = 0;
-      reject(new TooLarge('request body too large'));
+      reject(new TooLarge(tooLarge));
     });
-    req.on('end', () => over || resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => over || resolve(Buffer.concat(chunks)));
     req.on('error', reject);
     req.on('aborted', () => reject(new BadRequest('request aborted')));
   });
+}
+
+/** The body as text, refused past MAX_BODY_BYTES. */
+export async function readText(req: IncomingMessage): Promise<string> {
+  return (await readBody(req, MAX_BODY_BYTES)).toString('utf8');
 }
 
 /** The request body as JSON; `empty` stands in for an empty body. */

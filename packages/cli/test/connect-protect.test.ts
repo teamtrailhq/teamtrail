@@ -37,9 +37,9 @@ afterEach(() => {
 const self = selfCommand({ version: '0.25.0', file: '/Users/a/.npm/_npx/abc/node_modules/teamtrail/dist/cli.js' });
 const ok = () => ({ status: 0, out: '', missing: false });
 
-function connect(target: 'claude' | 'codex', o: { protectConfig?: boolean } = {}) {
+async function connect(target: 'claude' | 'codex', o: { protectConfig?: boolean } = {}) {
   const lines: string[] = [];
-  runConnect(target, {
+  await runConnect(target, {
     cwd: path.join(tmp, 'repo'),
     noRegister: true,
     self,
@@ -56,7 +56,7 @@ const READ = () => `Read(/${config}/**)`;
 const EDIT = () => `Edit(/${config}/**)`;
 
 describe('connect claude keeps Teamtrail’s config folder out of Claude Code’s reach', () => {
-  it('adds deny rules to the user settings, keeping everything already there', () => {
+  it('adds deny rules to the user settings, keeping everything already there', async () => {
     fs.mkdirSync(claudeDir, { recursive: true });
     fs.writeFileSync(
       settingsFile(),
@@ -66,7 +66,7 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
         sandbox: { enabled: true, filesystem: { denyRead: ['~/.aws'] } },
       }),
     );
-    const text = connect('claude');
+    const text = await connect('claude');
     expect(settings()).toEqual({
       model: 'opus',
       permissions: { allow: ['Bash(ls)'], deny: ['Read(./.env)', READ(), EDIT()] },
@@ -82,61 +82,61 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
     expect(text).toMatch(/best effort unless Claude Code's sandbox is on/);
   });
 
-  it('creates the settings file when there is none', () => {
-    connect('claude');
+  it('creates the settings file when there is none', async () => {
+    await connect('claude');
     expect(settings().permissions.deny).toEqual([READ(), EDIT()]);
   });
 
-  it('is idempotent: a second connect changes nothing and says so', () => {
-    connect('claude');
+  it('is idempotent: a second connect changes nothing and says so', async () => {
+    await connect('claude');
     const first = fs.readFileSync(settingsFile(), 'utf8');
-    const text = connect('claude');
+    const text = await connect('claude');
     expect(fs.readFileSync(settingsFile(), 'utf8')).toBe(first);
     expect(text).toMatch(/Config folder\s+already protected/);
   });
 
-  it('--no-protect-config leaves the agent’s settings alone', () => {
+  it('--no-protect-config leaves the agent’s settings alone', async () => {
     expect(parseSubArgs(['claude', '--no-protect-config'], ['--no-protect-config']).noProtectConfig).toBe(true);
-    const text = connect('claude', { protectConfig: false });
+    const text = await connect('claude', { protectConfig: false });
     expect(fs.existsSync(settingsFile())).toBe(false);
     expect(text).toMatch(/Config folder\s+not protected \(--no-protect-config\)/);
   });
 
-  it('never rewrites a settings file it can’t read: it prints the rules to add by hand', () => {
+  it('never rewrites a settings file it can’t read: it prints the rules to add by hand', async () => {
     fs.mkdirSync(claudeDir, { recursive: true });
     fs.writeFileSync(settingsFile(), '{ "model": "opus", // a comment\n}');
-    const text = connect('claude');
+    const text = await connect('claude');
     expect(fs.readFileSync(settingsFile(), 'utf8')).toBe('{ "model": "opus", // a comment\n}');
     expect(text).toMatch(/not protected: .* was left as it is/);
     expect(text).toMatch(/Why: it isn't valid JSON near line 1, column \d+ \(a trailing comma or a comment\?\)/);
     expect(text).toContain(READ());
   });
 
-  it('names both spellings of a config folder reached through a symlink', () => {
+  it('names both spellings of a config folder reached through a symlink', async () => {
     const real = path.join(tmp, 'real-config');
     fs.mkdirSync(real);
     fs.mkdirSync(path.dirname(config), { recursive: true });
     fs.symlinkSync(real, config);
-    connect('claude');
+    await connect('claude');
     expect(settings().permissions.deny).toEqual([READ(), EDIT(), `Read(/${real}/**)`, `Edit(/${real}/**)`]);
   });
 
-  it('a folder whose path a rule would read as a pattern is not written: the rules are printed with a warning', () => {
+  it('a folder whose path a rule would read as a pattern is not written: the rules are printed with a warning', async () => {
     config = path.join(tmp, 'home', 'odd [config] (v2)', 'teamtrail');
     process.env.TEAMTRAIL_CONFIG_DIR = config;
-    const text = connect('claude');
+    const text = await connect('claude');
     expect(fs.existsSync(settingsFile())).toBe(false);
     expect(text).toMatch(/Config folder\s+not protected: its path has characters .* would read as a pattern/);
     expect(text).toContain(READ());
   });
 
-  it('writes in place of the file a symlink points to, keeping its mode and its indentation', () => {
+  it('writes in place of the file a symlink points to, keeping its mode and its indentation', async () => {
     const real = path.join(tmp, 'dotfiles', 'claude-settings.json');
     fs.mkdirSync(path.dirname(real), { recursive: true });
     fs.writeFileSync(real, '{\n    "model": "opus"\n}\n', { mode: 0o600 });
     fs.mkdirSync(claudeDir, { recursive: true });
     fs.symlinkSync(real, settingsFile());
-    connect('claude');
+    await connect('claude');
     expect(fs.lstatSync(settingsFile()).isSymbolicLink()).toBe(true);
     expect(fs.statSync(real).mode & 0o777).toBe(0o600);
     const text = fs.readFileSync(real, 'utf8');
@@ -145,19 +145,19 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
     expect(fs.readdirSync(path.dirname(real))).toEqual(['claude-settings.json']);
   });
 
-  it('keeps tab indentation', () => {
+  it('keeps tab indentation', async () => {
     fs.mkdirSync(claudeDir, { recursive: true });
     fs.writeFileSync(settingsFile(), '{\n\t"model": "opus"\n}\n');
-    connect('claude');
+    await connect('claude');
     expect(fs.readFileSync(settingsFile(), 'utf8')).toMatch(/^\{\n\t"model": "opus",\n\t"permissions": \{\n\t\t"deny"/);
   });
 
-  it('a config folder not created yet, under a symlinked ~/.config: the rule names where it will really be', () => {
+  it('a config folder not created yet, under a symlinked ~/.config: the rule names where it will really be', async () => {
     const dotfiles = path.join(tmp, 'dotfiles-config');
     fs.mkdirSync(dotfiles);
     fs.mkdirSync(path.join(tmp, 'home'), { recursive: true });
     fs.symlinkSync(dotfiles, path.join(tmp, 'home', '.config'));
-    connect('claude');
+    await connect('claude');
     expect(settings().permissions.deny).toEqual([
       READ(),
       EDIT(),
@@ -166,10 +166,10 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
     ]);
   });
 
-  it('a custom config folder: the default ~/.config/teamtrail is denied too', () => {
+  it('a custom config folder: the default ~/.config/teamtrail is denied too', async () => {
     config = path.join(tmp, 'elsewhere', 'tt-config');
     process.env.TEAMTRAIL_CONFIG_DIR = config;
-    connect('claude');
+    await connect('claude');
     const def = path.join(tmp, 'home', '.config', 'teamtrail');
     expect(settings().permissions.deny).toEqual([READ(), EDIT(), `Read(/${def}/**)`, `Edit(/${def}/**)`]);
   });
@@ -189,8 +189,8 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
 });
 
 describe('connect codex', () => {
-  it('prints the permissions profile that denies the folder, and what stays readable, without editing config.toml', () => {
-    const text = connect('codex');
+  it('prints the permissions profile that denies the folder, and what stays readable, without editing config.toml', async () => {
+    const text = await connect('codex');
     expect(fs.existsSync(path.join(tmp, 'home', '.codex', 'config.toml'))).toBe(false);
     expect(text).toContain(`"${config}" = "deny"`);
     expect(text).toMatch(/default_permissions = "teamtrail"/);
@@ -198,8 +198,8 @@ describe('connect codex', () => {
     expect(text).toMatch(/readable/);
   });
 
-  it('--no-protect-config prints nothing about it', () => {
-    const text = connect('codex', { protectConfig: false });
+  it('--no-protect-config prints nothing about it', async () => {
+    const text = await connect('codex', { protectConfig: false });
     expect(text).not.toContain('"deny"');
     expect(text).toMatch(/Config folder\s+not protected \(--no-protect-config\)/);
   });
