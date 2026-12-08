@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.97.4',
+    date: '2026-12-08',
+    items: [
+      'Dropping many files at once reads them a couple at a time, so the Lookout stays quick, and Try again never adds a file twice',
+      'Connect clicked in two tabs at once registers your agent without a false failure',
+    ],
+  },
+  {
     version: '0.97.3',
     date: '2026-12-08',
     items: [
@@ -168,22 +176,6 @@ export const RELEASES: Release[] = [
       'Setup remembers your agent: once Claude Code or Codex is connected for the repo, its step stays ticked',
       'While no agent is on a new trail, the map says so and shows the command that starts one',
       'Setup’s buttons line up at one height',
-    ],
-  },
-  {
-    version: '0.89.1',
-    date: '2026-12-05',
-    items: [
-      'Up to 50 checks per project, set in Settings, suggested by Repo readiness or proposed by a setup ticket (was 10)',
-    ],
-  },
-  {
-    version: '0.89.0',
-    date: '2026-12-05',
-    items: [
-      'Start a trail from what you already have: drop PDFs, Word files, slides and call transcripts, or paste Linear and GitHub links, and your agent reads them all before it writes the brief',
-      'Setup is three steps: what must pass, your agent, and your first trail',
-      'Settings opens on Basics, and every setting says when a change takes effect',
     ],
   },
   ...NEAR_RELEASES,
