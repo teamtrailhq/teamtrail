@@ -1,12 +1,13 @@
 import { claudeRules } from './claudeRules';
 import { readSettings } from './readSettings';
+import { settingsProblem } from './settingsProblem';
 import { writeSettings } from './writeSettings';
 
 /** What protecting the config folder did to Claude Code's settings file. */
 export type ClaudeProtection =
   | { kind: 'added'; file: string; added: string[] }
   | { kind: 'unchanged'; file: string }
-  | { kind: 'unreadable'; file: string; rules: string[] }
+  | { kind: 'unreadable'; file: string; rules: string[]; why: string }
   | { kind: 'pattern-path'; file: string; rules: string[] };
 
 /**
@@ -65,7 +66,10 @@ export function protectClaude(file: string, dirs: string[]): ClaudeProtection {
   if (dirs.some((d) => PATTERN.test(d))) return { kind: 'pattern-path', file, rules: byHand };
   const settings = readSettings(file);
   const added = settings && merge(settings, dirs);
-  if (!settings || !added) return { kind: 'unreadable', file, rules: byHand };
+  if (!settings || !added) {
+    const why = settingsProblem(file) ?? 'permissions or sandbox.filesystem there has another shape';
+    return { kind: 'unreadable', file, rules: byHand, why };
+  }
   if (!added.length) return { kind: 'unchanged', file };
   writeSettings(file, settings);
   return { kind: 'added', file, added };

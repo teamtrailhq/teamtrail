@@ -30,6 +30,7 @@ export const RELEASES: Release[] = [
     date: '2026-12-08',
     items: [
       'While a brief waits with decisions open, it says to answer them first; Approve the plan covers every ticket’s criteria, so they aren’t asked one by one',
+      'teamtrail connect reads more easily: notes wrap under their row, and a settings file it can’t change says which line to fix',
     ],
   },
   {

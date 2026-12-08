@@ -12,6 +12,7 @@ import { protectConfig } from './protect/protectConfig';
 import type { SandboxChoice } from './protect/sandboxChoice';
 import { sandboxLines } from './protect/sandboxLines';
 import type { SelfCommand } from './selfCommand';
+import { wrapSummaryLine } from './summaryWrap';
 import { installClaudeHook } from './usage/hook';
 
 export type ConnectTarget = 'claude' | 'codex';
@@ -46,18 +47,32 @@ export function serverCommand(self: SelfCommand, dir?: string) {
   return [self.command, ...self.args, 'mcp', ...(dir && dir !== BRAND.dataDir ? ['--dir', dir] : [])];
 }
 
+const PAD = ' '.repeat(18);
+
 function versionLine(self: SelfCommand, target: ConnectTarget) {
   if (!self.pinned)
     return `  Version         this local build (${shellLine([self.command, ...self.args])}), not a published version: nothing is fetched from npm. Run connect again if it moves`;
-  return `  Version         pinned to ${self.pinned}: agents start exactly this version, not the newest on npm. Starting a Lookout of another version connects Claude Code to that one. To update by hand, run connect again with the one you want: npx -y ${BRAND.npm}@<version> connect ${target}`;
+  return [
+    `  Version         pinned to ${self.pinned}`,
+    `${PAD}Agents start exactly this version, not the newest on npm. A Lookout of another version connects them to its own.`,
+    `${PAD}To update by hand: npx -y ${BRAND.npm}@<version> connect ${target}`,
+  ].join('\n');
 }
 
 /** How connecting went: `missing` when the agent's own CLI isn't on PATH, so nothing was registered with it. */
 export type ConnectOutcome = 'registered' | 'missing' | 'failed';
 
+/** The terminal's own print: lines wrapped to its width (at most 100), so notes stay under their row. */
+function printWrapped(s: string) {
+  const width = Math.min(process.stdout.columns || 100, 100);
+  for (const line of s.split('\n')) {
+    for (const part of wrapSummaryLine(line, width)) process.stdout.write(`${part}\n`);
+  }
+}
+
 /** `teamtrail connect claude|codex`: register the MCP server with the agent and install the `/scout` command. */
 export function runConnect(target: ConnectTarget, opts: ConnectOptions): ConnectOutcome {
-  const print = opts.print ?? ((s: string) => process.stdout.write(`${s}\n`));
+  const print = opts.print ?? printWrapped;
   const project = autoRegister({
     configDir: configDir(),
     root: path.resolve(opts.cwd, opts.dir ?? BRAND.dataDir),
