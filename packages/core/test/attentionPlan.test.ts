@@ -77,15 +77,27 @@ describe('the plan waiting for review', () => {
     expect(q.items.filter((i) => i.kind === 'criteria').map((i) => i.ticketId)).toEqual(['8']);
   });
 
-  it('says to answer the open decisions first and ranks the agents’ questions above it', () => {
+  it('still asks criteria ticket by ticket when the trail of a submitted brief wasn’t read', () => {
+    const criteria = [waiting('8', 'before-work')];
+    const q = buildAttention(input({ snaps: [], briefs: [brief('submitted')], criteria }));
+    expect(q.items.filter((i) => i.kind === 'criteria').map((i) => i.ticketId)).toEqual(['8']);
+  });
+
+  it('says to answer the decision an agent asked first and ranks its question above it', () => {
     const questions = [
       { id: 'q1', sessionId: 's1', mapId: 'export', ticketId: '3', agent: 'claude-02', text: 'Who?', at: now },
     ];
     const q = buildAttention(input({ snaps: [snap(tickets)], briefs: [brief('submitted')], questions }));
     const b = q.items.find((i) => i.kind === 'brief')!;
-    expect(b.title).toBe('Answer 2 open decisions, then approve the plan for Data export');
+    expect(b.title).toBe('Answer 1 open decision, then approve the plan for Data export');
     expect(b.reasons).toEqual(['answer the open decisions first: they may change the plan']);
     expect(q.items[0].kind).toBe('question');
+  });
+
+  it('asks for the review while open junctions have no question to answer', () => {
+    const b = buildAttention(input({ snaps: [snap(tickets)], briefs: [brief('submitted')] })).items[0];
+    expect(b.title).toBe('Review the discovery brief for Data export');
+    expect(b.reasons[0]).toBe('implementation waits for your review');
   });
 
   it('asks for the review once every decision is made', () => {

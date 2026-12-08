@@ -1,7 +1,15 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.86.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.86.1, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.86.1',
+    date: '2026-12-04',
+    items: [
+      'Setup now opens in every repo that has not been set up, also if you used Teamtrail before.',
+      'Each setup step turns green with a tick once it is set up.',
+    ],
+  },
   {
     version: '0.86.0',
     date: '2026-12-04',

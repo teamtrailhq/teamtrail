@@ -5,6 +5,7 @@ import { npxCommand, packageSpec, shellQuote } from '@teamtrail/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runConnect } from '../src/connect';
 import { selfCommand } from '../src/selfCommand';
+import { summary } from '../src/summaryLayout';
 import { hookCommand, installClaudeHook } from '../src/usage/hook';
 
 vi.mock('../commands/scout.md', () => ({ default: '# /scout' }));
@@ -28,7 +29,10 @@ afterEach(() => {
 const npm = selfCommand({ version: '0.25.0', file: '/Users/a/.npm/_npx/abc/node_modules/teamtrail/dist/cli.js' });
 const local = selfCommand({ version: '0.25.0', file: '/Users/a/Code/teamtrail/packages/cli/dist/cli.js' });
 
-function connect(target: 'claude' | 'codex', o: { self?: typeof npm; dir?: string; exists?: boolean } = {}) {
+function connect(
+  target: 'claude' | 'codex',
+  o: { self?: typeof npm; dir?: string; exists?: boolean; width?: number; missing?: boolean } = {},
+) {
   const lines: string[] = [];
   const calls: string[][] = [];
   let registered = o.exists ?? false;
@@ -38,8 +42,10 @@ function connect(target: 'claude' | 'codex', o: { self?: typeof npm; dir?: strin
     noRegister: true,
     self: o.self ?? npm,
     print: (s) => lines.push(s),
+    width: o.width,
     run(bin, args) {
       calls.push([bin, ...args]);
+      if (o.missing) return { status: null, out: '', missing: true };
       if (args[1] === 'remove') registered = false;
       else if (registered)
         return { status: 1, out: `MCP server teamtrail already exists in local config`, missing: false };
@@ -57,7 +63,7 @@ describe('connect pins the version it registers', () => {
     const settings = JSON.parse(fs.readFileSync(path.join(cwd, '.claude', 'settings.local.json'), 'utf8'));
     expect(settings.hooks.SessionStart[0].hooks[0].command).toBe('npx -y teamtrail@0.25.0 hook claude');
     expect(text).toMatch(/Version\s+pinned to teamtrail@0\.25\.0/);
-    expect(text).toMatch(/To update.*connect claude/);
+    expect(text).toMatch(/To update by hand:\n {18}npx -y teamtrail@<version> connect claude\n/);
     expect(text).not.toMatch(/npx -y teamtrail (mcp|hook)/);
   });
 
@@ -113,5 +119,22 @@ describe('the hook command is quoted for a shell', () => {
     expect(hookCommand("it's", npm)).toBe("npx -y teamtrail@0.25.0 hook claude --dir 'it'\\''s'");
     expect(shellQuote('')).toBe("''");
     expect(shellQuote('a;b|c&d>e')).toBe("'a;b|c&d>e'");
+  });
+
+  it('keeps every command to copy on one line in a narrow terminal', () => {
+    const { text } = connect('claude', { missing: true, width: 60 });
+    expect(text).toContain(
+      'Claude Code not found on PATH. Run:\n                  claude mcp add teamtrail -- npx -y teamtrail@0.25.0 mcp\n',
+    );
+    expect(text.includes(summary.mark)).toBe(false);
+    const codex = connect('codex', { missing: true, width: 40 }).text;
+    expect(codex).toContain('  args = ["-y", "teamtrail@0.25.0", "mcp"]');
+  });
+
+  it('says only Claude Code follows a Lookout of another version', () => {
+    expect(connect('claude').text).toMatch(/connects Claude Code to its own/);
+    const codex = connect('codex').text;
+    expect(codex).toMatch(/leaves Codex on this one: run connect again to move it/);
+    expect(codex).not.toMatch(/connects (them|Claude Code) to its own/);
   });
 });

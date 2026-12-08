@@ -1,7 +1,8 @@
 import path from 'node:path';
+import { summary } from '../summaryLayout';
 import type { SandboxResult } from './applySandbox';
 
-const PAD = '                  ';
+const { pad: PAD, whole } = summary;
 
 /** Linux runs the sandbox through bubblewrap and socat; without them Claude Code runs commands unsandboxed. */
 const LINUX = `${PAD}On Linux it needs bubblewrap and socat (e.g. apt install bubblewrap socat); without them commands run unsandboxed.`;
@@ -24,7 +25,9 @@ export function sandboxLines(o: { result: SandboxResult; cwd: string; guarded: b
   const reach = o.guarded
     ? "Shell commands run in it and can't reach the config folder either."
     : 'Shell commands run in it, but can still read the config folder until it is protected (above).';
-  const turnOn = `${PAD}To turn it on: connect claude --sandbox, or set "sandbox": { "enabled": true } in ${shown}.`;
+  const turnOn = whole(
+    `${PAD}To turn it on: connect claude --sandbox, or set "sandbox": { "enabled": true } in ${shown}.`,
+  );
   switch (r.kind) {
     case 'turned-on':
       return [
@@ -41,7 +44,7 @@ export function sandboxLines(o: { result: SandboxResult; cwd: string; guarded: b
     case 'unreadable':
       return [
         `  Sandbox         not turned on: ${shown} was not changed (it isn't plain JSON, or "sandbox" there has another shape).`,
-        `${PAD}Set "sandbox": { "enabled": true } in it by hand.`,
+        whole(`${PAD}Set "sandbox": { "enabled": true } in it by hand.`),
       ];
     default: {
       const never: never = r;

@@ -58,6 +58,7 @@ export function App() {
     selectMap: api.actions.selectMap,
     openTicket: nav.openTicket,
     openTrailChecks: nav.openTrailChecks,
+    pending: activity.pending,
   });
   const knowledge = useKnowledgeStore(trail.briefText);
   const attn = useAttentionUi({

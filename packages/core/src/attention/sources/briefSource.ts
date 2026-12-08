@@ -1,24 +1,24 @@
 import { DISCOVERY_TYPES } from '../../discovery/brief';
+import { decisionsAsked } from '../../discovery/decisionsAsked';
 import type { AttentionSource, Candidate } from '../types';
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /**
- * Submitted discovery briefs: implementation in the trail waits until the trail lead accepts one. While the trail's
- * junction tickets are open, the brief says to answer them first and steps back behind them (it holds nothing then,
+ * Submitted discovery briefs: implementation in the trail waits until the trail lead accepts one. While an agent's
+ * question waits on one of the trail's open junction tickets (decisionsAsked.ts), the brief says to answer it first and steps back behind them (it holds nothing then,
  * so their questions rank first): an answer may change the plan. It never waits for them: accepting stays one click
  * away.
  */
 export const briefSource: AttentionSource = {
   kind: 'brief',
-  collect({ briefs, snaps }) {
+  collect({ briefs, snaps, questions }) {
     const byMap = new Map(snaps.map((s) => [s.map.id, s]));
     return briefs.flatMap((b): Candidate[] => {
       const snap = byMap.get(b.mapId);
       if (b.status !== 'submitted' || !snap) return [];
-      const open = snap.tickets.filter((t) => t.state === 'open');
-      const gated = open.filter((t) => !DISCOVERY_TYPES.includes(t.type));
-      const decisions = open.filter((t) => t.type === 'junction').length;
+      const gated = snap.tickets.filter((t) => t.state === 'open' && !DISCOVERY_TYPES.includes(t.type));
+      const decisions = decisionsAsked(snap, questions).length;
       const first = decisions > 0;
       return [
         {

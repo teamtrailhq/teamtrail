@@ -1,4 +1,4 @@
-import type { MapSnapshot } from '@teamtrail/core';
+import { decisionsAsked, type MapSnapshot, type PendingQuestion } from '@teamtrail/core';
 import { useState } from 'react';
 import {
   BriefDialog,
@@ -58,6 +58,8 @@ export function useDiscoveryUi(
   snap: MapSnapshot | undefined,
   runs: AgentRunsControl,
   openTicket?: (mapId: string, ticketId: string) => void,
+  /** Agents' open questions: the banner counts the decisions asked, as the queue's brief item does. */
+  pending: PendingQuestion[] = [],
 ) {
   const d = useBrief(snap);
   const mapId = snap?.map.id;
@@ -115,7 +117,7 @@ export function useDiscoveryUi(
       onReview={review}
       start={startCommand(snap, runs)}
       agent={agentOn(snap, b.author)}
-      decisions={decisions.length}
+      decisions={snap ? decisionsAsked(snap, pending).length : 0}
       run={runOf(runs, mapId)}
     />
   );
