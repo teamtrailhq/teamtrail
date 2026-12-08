@@ -126,7 +126,7 @@ describe('connect claude and the sandbox', () => {
     expect(settings.sandbox).toEqual({ enabled: true, autoAllowBashIfSandboxed: false });
     expect(settings.hooks.SessionStart).toHaveLength(1);
     expect(text).toMatch(
-      /Sandbox {9}on · \.claude\/settings\.local\.json · shell commands can't reach the config folder either/,
+      /Sandbox {9}on · \.claude\/settings\.local\.json\n {18}Shell commands run in it and can't reach/,
     );
     expect(text).toMatch(/To undo: delete "enabled" from "sandbox" in \.claude\/settings\.local\.json/);
   });

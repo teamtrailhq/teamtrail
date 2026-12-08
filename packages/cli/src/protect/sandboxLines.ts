@@ -22,19 +22,20 @@ export function sandboxLines(o: { result: SandboxResult; cwd: string; guarded: b
   const outside = relative.startsWith('..') || path.isAbsolute(relative);
   const shown = outside ? r.file : relative;
   const reach = o.guarded
-    ? "shell commands can't reach the config folder either"
-    : 'shell commands run in it, but the config folder is not denied (above)';
+    ? "Shell commands run in it and can't reach the config folder either."
+    : 'Shell commands run in it, but can still read the config folder until it is protected (above).';
   const turnOn = `${PAD}To turn it on: connect claude --sandbox, or set "sandbox": { "enabled": true } in ${shown}.`;
   switch (r.kind) {
     case 'turned-on':
       return [
-        `  Sandbox         on · ${shown} · ${reach}`,
-        `${PAD}Added "sandbox": { "enabled": true }. Commands still ask you as before, and a new network domain asks too.`,
+        `  Sandbox         on · ${shown}`,
+        `${PAD}${reach}`,
+        `${PAD}Commands still ask you as before, and a new network domain asks too.`,
         ...(process.platform === 'linux' ? [LINUX] : []),
         `${PAD}To undo: delete "enabled" from "sandbox" in ${shown}.`,
       ];
     case 'already-on':
-      return [`  Sandbox         already on · ${shown} · ${reach}`];
+      return [`  Sandbox         already on · ${shown}`, `${PAD}${reach}`];
     case 'left':
       return [`  Sandbox         ${LEFT[r.why]}: shell commands can still read the config folder.`, turnOn];
     case 'unreadable':

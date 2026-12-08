@@ -107,7 +107,8 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
     fs.writeFileSync(settingsFile(), '{ "model": "opus", // a comment\n}');
     const text = connect('claude');
     expect(fs.readFileSync(settingsFile(), 'utf8')).toBe('{ "model": "opus", // a comment\n}');
-    expect(text).toMatch(/not changed/);
+    expect(text).toMatch(/not protected: .* was left as it is/);
+    expect(text).toMatch(/Why: it isn't valid JSON near line 1, column \d+ \(a trailing comma or a comment\?\)/);
     expect(text).toContain(READ());
   });
 

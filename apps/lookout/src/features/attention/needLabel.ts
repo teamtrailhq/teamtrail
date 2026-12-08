@@ -21,6 +21,7 @@ const CARD_TEXT: Partial<Record<AttentionKind, string>> = {
   escape: 'came back',
   recurring: 'keeps coming up',
   criteria: 'confirm criteria',
+  brief: 'review brief',
 };
 
 /** What a chip says the human does, after the key: "#6 Decide", "#12 Approve". */

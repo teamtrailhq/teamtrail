@@ -26,3 +26,13 @@ describe('the discovery banner after a change request', () => {
     expect(bannerText({ brief: brief({ status: 'draft' }), start: 'x' }).lead).toBe('Waiting for an agent');
   });
 });
+
+describe('the discovery banner while decisions are open', () => {
+  it('says to answer them first, then approve the plan', () => {
+    const t = bannerText({ brief: brief({ status: 'submitted' }), decisions: 5 });
+    expect(t.rest).toBe('Answer the 5 open decisions first, then approve the plan. Building starts once you do.');
+    expect(bannerText({ brief: brief({ status: 'submitted' }), decisions: 1 }).rest).toMatch(
+      /^Answer the open decision/,
+    );
+  });
+});
