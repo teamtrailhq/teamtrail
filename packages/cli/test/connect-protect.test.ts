@@ -112,6 +112,19 @@ describe('connect claude keeps Teamtrail’s config folder out of Claude Code’
     expect(text).toContain(READ());
   });
 
+  it('goes on when the settings file can’t be read at all, and says why', async () => {
+    fs.mkdirSync(settingsFile(), { recursive: true });
+    const text = await connect('claude');
+    expect(text).toMatch(/Why: it can't be read \(EISDIR\)/);
+    expect(text).toContain(READ());
+  });
+
+  it('names a byte order mark, which JSON.parse gives no position for', async () => {
+    fs.mkdirSync(claudeDir, { recursive: true });
+    fs.writeFileSync(settingsFile(), '\uFEFF{ "model": "opus" }');
+    expect(await connect('claude')).toMatch(/Why: it starts with a byte order mark \(BOM\)/);
+  });
+
   it('names both spellings of a config folder reached through a symlink', async () => {
     const real = path.join(tmp, 'real-config');
     fs.mkdirSync(real);

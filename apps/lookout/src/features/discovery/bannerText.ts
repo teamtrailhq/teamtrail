@@ -25,7 +25,8 @@ function decideFirst(n: number): string {
 /**
  * The discovery banner's words: what stands and who acts next. `start` (the command that starts an agent) is set
  * only while no agent is on the trail; `agent` names the one that is. A change request quotes the trail lead's note.
- * `decisions` counts the trail's open decisions (openDecisions.ts): a submitted brief says to answer them first.
+ * `decisions` counts the decisions agents asked about (core's decisionsAsked): a submitted brief says to answer them
+ * first.
  */
 export function bannerText(o: { brief: DiscoveryBrief; start?: string; agent?: string; decisions?: number }): {
   lead: string;

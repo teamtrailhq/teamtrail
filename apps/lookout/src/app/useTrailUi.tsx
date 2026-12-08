@@ -1,4 +1,4 @@
-import type { MapSnapshot } from '@teamtrail/core';
+import type { MapSnapshot, PendingQuestion } from '@teamtrail/core';
 import { AgentRunBanner, useAgentRuns } from '../features/trail';
 import { useDiscoveryUi } from './useDiscoveryUi';
 import { useRerouteUi } from './useRerouteUi';
@@ -14,10 +14,12 @@ export function useTrailUi(input: {
   selectMap?: (mapId: string) => void;
   openTicket: (mapId: string, ticketId: string) => void;
   openTrailChecks: (mapId: string) => void;
+  /** Agents' open questions (the activity's pending). */
+  pending: PendingQuestion[];
 }) {
   const { snap } = input;
   const runs = useAgentRuns();
-  const discovery = useDiscoveryUi(snap, runs, input.openTicket);
+  const discovery = useDiscoveryUi(snap, runs, input.openTicket, input.pending);
   const reroute = useRerouteUi(snap, input.selectMap);
   const done = useTrailDoneUi({ snap, pendingReroutes: reroute.pending, discovery: discovery.discovery, ...input });
   return {

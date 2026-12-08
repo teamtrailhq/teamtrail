@@ -26,13 +26,21 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
-    version: '0.97.2',
+    version: '0.97.3',
     date: '2026-12-08',
     items: [
       'Large PDFs, decks and spreadsheets are read in the background: the Lookout keeps answering while they upload, and while Connect sets up your agent',
       'A source named .json or .text is kept like any other, and a removed source’s number is never given to a new one',
       'A source removed while the others upload is not sent, and one added after Create trail goes to the trail',
       'A project’s trails keep up to 1 GB of files in all',
+    ],
+  },
+  {
+    version: '0.97.2',
+    date: '2026-12-08',
+    items: [
+      'A brief asks you to answer first only the decisions an agent actually asked you about',
+      'teamtrail connect keeps every command and config to copy on one line, and goes on when a settings file can’t be read',
     ],
   },
   {
@@ -176,14 +184,6 @@ export const RELEASES: Release[] = [
       'Start a trail from what you already have: drop PDFs, Word files, slides and call transcripts, or paste Linear and GitHub links, and your agent reads them all before it writes the brief',
       'Setup is three steps: what must pass, your agent, and your first trail',
       'Settings opens on Basics, and every setting says when a change takes effect',
-    ],
-  },
-  {
-    version: '0.88.0',
-    date: '2026-12-04',
-    items: [
-      'Setup connects Claude Code or Codex with one click, and gives you one command that opens it with your first idea.',
-      'Settings: the groups read as headings with a chevron, their sections smaller under them.',
     ],
   },
   ...NEAR_RELEASES,
