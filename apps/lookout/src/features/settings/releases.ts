@@ -26,6 +26,16 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.97.3',
+    date: '2026-12-08',
+    items: [
+      'Large PDFs, decks and spreadsheets are read in the background: the Lookout keeps answering while they upload, and while Connect sets up your agent',
+      'A source named .json or .text is kept like any other, and a removed source’s number is never given to a new one',
+      'A source removed while the others upload is not sent, and one added after Create trail goes to the trail',
+      'A project’s trails keep up to 1 GB of files in all',
+    ],
+  },
+  {
     version: '0.97.2',
     date: '2026-12-08',
     items: [
@@ -175,19 +185,6 @@ export const RELEASES: Release[] = [
       'Setup is three steps: what must pass, your agent, and your first trail',
       'Settings opens on Basics, and every setting says when a change takes effect',
     ],
-  },
-  {
-    version: '0.88.0',
-    date: '2026-12-04',
-    items: [
-      'Setup connects Claude Code or Codex with one click, and gives you one command that opens it with your first idea.',
-      'Settings: the groups read as headings with a chevron, their sections smaller under them.',
-    ],
-  },
-  {
-    version: '0.87.0',
-    date: '2026-12-04',
-    items: ['Click any step in setup to see and change what you chose, also once it is green.'],
   },
   ...NEAR_RELEASES,
   ...RECENT_RELEASES,

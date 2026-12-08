@@ -51,7 +51,7 @@ describe('trail sources over MCP', () => {
     });
     const mapId = started.trail.id;
     const transcript = `# Call with Northwind\n\n${'They export orders to Excel every month. '.repeat(1500)}`;
-    addSourceFile({ root, mapId, name: 'call.md', bytes: Buffer.from(transcript), by: 'lookout' });
+    await addSourceFile({ root, mapId, name: 'call.md', bytes: Buffer.from(transcript), by: 'lookout' });
     addSourceLink({ root, mapId, url: 'https://linear.app/acme/issue/ENG-412', by: 'lookout' });
 
     const discovery = started.tickets.find((t) => t.title.startsWith('Discovery brief'))!;
@@ -81,7 +81,7 @@ describe('trail sources over MCP', () => {
   it('a remote agent gets the text, never a path on this machine', async () => {
     const local = await connect();
     const started = await local<{ trail: { id: string } }>('start_trail', { title: 'Brief', destination: 'A brief' });
-    addSourceFile({
+    await addSourceFile({
       root,
       mapId: started.trail.id,
       name: 'prd.txt',

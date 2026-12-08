@@ -5,16 +5,18 @@ import { listSources } from '../sources/listSources';
 import { removeSource } from '../sources/removeSource';
 import { SOURCE_LIMITS } from '../sources/sourceLimits';
 import { SourceRefusal } from '../sources/sourceRefusal';
-import { BadRequest, readJson, sendJson } from './http';
-import { readBytes } from './readBytes';
+import { BadRequest, readBody, readJson, sendJson } from './http';
 import type { RouteContext } from './routeContext';
 
-/** The trail named, read through the tracker: a source is only ever added to a trail that exists. */
-async function trailOf(ctx: RouteContext, mapId: unknown): Promise<string> {
+/** The project's trails, read through the tracker. */
+async function trailIds(ctx: RouteContext): Promise<string[]> {
+  return (await (await ctx.active()).listMaps()).map((m) => m.id);
+}
+
+/** The trail named: a source is only ever added to a trail that exists. */
+async function trailOf(ctx: RouteContext, mapId: unknown, trails?: string[]): Promise<string> {
   if (typeof mapId !== 'string' || !mapId) throw new BadRequest('"mapId" is required');
-  const adapter = await ctx.active();
-  const known = (await adapter.listMaps()).some((m) => m.id === mapId);
-  if (!known) throw new BadRequest('no such trail');
+  if (!(trails ?? (await trailIds(ctx))).includes(mapId)) throw new BadRequest('no such trail');
   return mapId;
 }
 
@@ -39,15 +41,18 @@ export async function handleSources(ctx: RouteContext, req: IncomingMessage, res
     return true;
   }
   if (p === '/trail/sources/file' && req.method === 'POST') {
-    const mapId = await trailOf(ctx, url.searchParams.get('mapId'));
-    const bytes = await readBytes(req, SOURCE_LIMITS.fileBytes);
+    const trails = await trailIds(ctx);
+    const mapId = await trailOf(ctx, url.searchParams.get('mapId'), trails);
+    const bytes = await readBody(req, SOURCE_LIMITS.fileBytes, 'file too large');
     try {
-      const source = addSourceFile({
+      const source = await addSourceFile({
         root: ctx.root,
         mapId,
         name: url.searchParams.get('name') ?? '',
         bytes,
         by: 'lookout',
+        trails,
+        extract: ctx.extractSource,
       });
       return (sendJson(res, 200, { source }), true);
     } catch (e) {

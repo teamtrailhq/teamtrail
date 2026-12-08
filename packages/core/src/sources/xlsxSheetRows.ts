@@ -18,7 +18,10 @@ function rowLine(cells: Array<{ col?: number; text: string }>): string {
     while (line.length < at) line.push('');
     line[at] = c.text.replace(/[\t\r\n]+/g, ' ');
   }
-  return line.join('\t').replace(/\t+$/, '');
+  // trailing empty cells dropped one by one: a regex over the joined tabs backtracks quadratically on a row with a
+  // long run of empty cells in the middle
+  while (line.length && !line[line.length - 1]) line.pop();
+  return line.join('\t');
 }
 
 /**

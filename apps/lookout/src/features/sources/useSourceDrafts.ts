@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { trailSources } from '../../lib/trailSources';
+import { sendQueued } from './sendQueued';
 import { draftKey, type SourceDraft } from './sourceDraft';
 
 /** Sends one draft to the trail: the file or the link, then the source the trail now keeps. */
@@ -10,13 +11,17 @@ async function sendOne(mapId: string, d: SourceDraft) {
 
 /**
  * The sources list's drafts. Without a trail yet (New trail, setup) they wait, and `sendAll` sends them once it
- * exists, one at a time, keeping each refusal on its row. With one (`mapId`), the trail's sources are loaded and
- * whatever is added or removed is sent at once.
+ * exists, one at a time, keeping each refusal on its row; one removed meanwhile is never sent. With a trail
+ * (`mapId`, or the one `sendAll` sent to), the trail's sources are loaded and whatever is added or removed is sent
+ * at once.
  */
 export function useSourceDrafts(mapId?: string) {
   const [drafts, setDrafts] = useState<SourceDraft[]>([]);
+  const now = useRef(drafts);
+  now.current = drafts;
+  const made = useRef<string>();
   const live = useRef(mapId);
-  live.current = mapId;
+  live.current = mapId ?? made.current;
   const patch = (key: string, p: Partial<SourceDraft>) =>
     setDrafts((all) => all.map((d) => (d.key === key ? { ...d, ...p } : d)));
   const send = async (id: string, d: SourceDraft) => {
@@ -51,9 +56,13 @@ export function useSourceDrafts(mapId?: string) {
     },
     /** Sends every draft not yet kept to the trail just made; how many it kept and how many it refused. */
     sendAll: async (id: string) => {
-      let kept = 0;
-      for (const d of drafts.filter((x) => !x.saved)) if (await send(id, d)) kept++;
-      return { kept, refused: drafts.filter((x) => !x.saved).length - kept };
+      // added from now on goes to the trail at once
+      made.current = live.current = id;
+      return sendQueued(
+        drafts.filter((x) => !x.saved),
+        () => now.current,
+        (d) => send(id, d),
+      );
     },
   };
 }

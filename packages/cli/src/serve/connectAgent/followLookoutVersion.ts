@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { BRAND } from '@teamtrail/core';
-import { runConnect } from '../../connect';
+import { runConnect, type ConnectOutcome } from '../../connect';
 import type { SelfCommand } from '../../selfCommand';
 
 /** `claude mcp get` as it ran: its output, or missing when Claude Code isn't on PATH. */
@@ -40,7 +40,7 @@ export async function followLookoutVersion(o: {
   dir: string;
   self: SelfCommand;
   get?: (cwd: string) => Promise<McpGet>;
-  connect?: typeof runConnect;
+  connect?: (...a: Parameters<typeof runConnect>) => ConnectOutcome | Promise<ConnectOutcome>;
 }): Promise<string | undefined> {
   if (!o.self.pinned) return undefined;
   const got = await (o.get ?? claudeGet)(o.cwd);
@@ -48,7 +48,7 @@ export async function followLookoutVersion(o: {
   const was = pinnedInClaude(got.out);
   if (!was || was === o.self.pinned) return undefined;
   const lines: string[] = [];
-  const outcome = (o.connect ?? runConnect)('claude', {
+  const outcome = await (o.connect ?? runConnect)('claude', {
     cwd: o.cwd,
     dir: o.dir,
     self: o.self,

@@ -1,7 +1,20 @@
 import type { Release } from './releases';
 
-/** Releases 0.71.0–0.86.1, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
+/** Releases 0.71.0–0.88.0, kept apart so `releases.ts` stays short (0.66.22–0.70.0 in `recentReleases.ts`). Newest first. */
 export const NEAR_RELEASES: Release[] = [
+  {
+    version: '0.88.0',
+    date: '2026-12-04',
+    items: [
+      'Setup connects Claude Code or Codex with one click, and gives you one command that opens it with your first idea.',
+      'Settings: the groups read as headings with a chevron, their sections smaller under them.',
+    ],
+  },
+  {
+    version: '0.87.0',
+    date: '2026-12-04',
+    items: ['Click any step in setup to see and change what you chose, also once it is green.'],
+  },
   {
     version: '0.86.1',
     date: '2026-12-04',

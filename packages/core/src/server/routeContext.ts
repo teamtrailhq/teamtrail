@@ -1,6 +1,7 @@
 import type { TrackerAdapter } from '../adapters/adapter';
 import type { RepoFiles } from '../model/checkScreening';
 import type { ReadinessHost } from '../model/readiness';
+import type { SourceExtract } from '../sources/sourceExtract';
 
 /** What a bridge route handler needs: the tracker folder, and the adapter the project is connected to now. */
 export interface RouteContext {
@@ -10,4 +11,6 @@ export interface RouteContext {
   repoFiles?: () => RepoFiles | undefined;
   /** Where repo readiness is read and probed (readiness/readinessHost.ts); default this machine's checkout. */
   readiness?: ReadinessHost;
+  /** Reads an uploaded source's text; default here, on the event loop (the CLI reads it in a worker). */
+  extractSource?: SourceExtract;
 }

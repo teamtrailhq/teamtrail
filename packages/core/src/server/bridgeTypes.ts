@@ -3,6 +3,7 @@ import type { TrackerAdapter } from '../adapters/adapter';
 import type { RepoFiles } from '../model/checkScreening';
 import type { ReadinessHost } from '../model/readiness';
 import type { DecisionRecord } from '../model/types';
+import type { SourceExtract } from '../sources/sourceExtract';
 import type { CheckRunner } from '../verification/checkRunner';
 import type { PeerAddress } from './requestGuard';
 import type { TrackerRoutesOptions } from './trackerContext';
@@ -109,4 +110,9 @@ export interface BridgeOptions extends Omit<TrackerRoutesOptions, 'root' | 'mark
    * Cloud passes its own probe, read from its sandbox image and the toolchains it installs.
    */
   readiness?: ReadinessHost;
+  /**
+   * Reads an uploaded source's text (a PDF, a deck, a spreadsheet). Default: here, on the event loop. The CLI reads
+   * it in a worker thread (sources/sourceWorker.ts) so a large file never stalls the server.
+   */
+  extractSource?: SourceExtract;
 }
