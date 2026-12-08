@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.97.2',
+    date: '2026-12-08',
+    items: [
+      'A brief asks you to answer first only the decisions an agent actually asked you about',
+      'teamtrail connect keeps every command and config to copy on one line, and goes on when a settings file can’t be read',
+    ],
+  },
+  {
     version: '0.97.1',
     date: '2026-12-08',
     items: [
@@ -180,14 +188,6 @@ export const RELEASES: Release[] = [
     version: '0.87.0',
     date: '2026-12-04',
     items: ['Click any step in setup to see and change what you chose, also once it is green.'],
-  },
-  {
-    version: '0.86.1',
-    date: '2026-12-04',
-    items: [
-      'Setup now opens in every repo that has not been set up, also if you used Teamtrail before.',
-      'Each setup step turns green with a tick once it is set up.',
-    ],
   },
   ...NEAR_RELEASES,
   ...RECENT_RELEASES,

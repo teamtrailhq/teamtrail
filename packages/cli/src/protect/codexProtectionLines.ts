@@ -1,6 +1,7 @@
 import path from 'node:path';
+import { summary } from '../summaryLayout';
 
-const PAD = '                  ';
+const { pad: PAD, whole } = summary;
 
 /**
  * What `connect codex` prints about the config folder. Codex can deny a folder only through a permissions profile
@@ -17,11 +18,13 @@ export function codexProtectionLines(dirs: string[], codexHome: string): string[
     `${PAD}To deny reading too, make this profile`,
     `${PAD}your default in ${config} (it replaces sandbox_mode; check it suits how you run Codex):`,
     '',
-    `  default_permissions = "teamtrail"`,
-    `  [permissions.teamtrail]`,
-    `  extends = ":workspace"`,
-    `  [permissions.teamtrail.filesystem]`,
-    ...dirs.map((d) => `  ${JSON.stringify(d)} = "deny"`),
+    ...[
+      'default_permissions = "teamtrail"',
+      '[permissions.teamtrail]',
+      'extends = ":workspace"',
+      '[permissions.teamtrail.filesystem]',
+      ...dirs.map((d) => `${JSON.stringify(d)} = "deny"`),
+    ].map((l) => whole(`  ${l}`)),
     '',
     `${PAD}Teamtrail's own MCP server is not affected by it. To remove: delete those lines. --no-protect-config skips this note.`,
   ];

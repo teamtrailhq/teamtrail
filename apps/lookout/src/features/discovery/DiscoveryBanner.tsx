@@ -15,7 +15,7 @@ export function DiscoveryBanner(props: {
   start?: string;
   /** The agent on the trail, when one is. */
   agent?: string;
-  /** How many decisions on the trail are still open: a submitted brief says to answer them first. */
+  /** How many of the trail's decisions an agent asked about: a submitted brief says to answer them first. */
   decisions?: number;
   /** Start the trail in the background from here (useAgentRuns.ts), where this Lookout can; `blocked` says why not yet. */
   run?: {
