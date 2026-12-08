@@ -16,11 +16,18 @@ function reviser(o: { agent?: string; start?: string }): string {
   return `${o.agent ?? 'The agent on the trail'} is told at its next step and revises it.`;
 }
 
+/** A submitted brief while decisions are open: answer them first, since an answer may change the plan. */
+function decideFirst(n: number): string {
+  const these = n === 1 ? 'the open decision' : `the ${n} open decisions`;
+  return `Answer ${these} first, then approve the plan. Building starts once you do.`;
+}
+
 /**
  * The discovery banner's words: what stands and who acts next. `start` (the command that starts an agent) is set
  * only while no agent is on the trail; `agent` names the one that is. A change request quotes the trail lead's note.
+ * `decisions` counts the trail's open decisions (openDecisions.ts): a submitted brief says to answer them first.
  */
-export function bannerText(o: { brief: DiscoveryBrief; start?: string; agent?: string }): {
+export function bannerText(o: { brief: DiscoveryBrief; start?: string; agent?: string; decisions?: number }): {
   lead: string;
   rest: string;
   /** The start command shows: nobody is on the trail to act. */
@@ -28,6 +35,9 @@ export function bannerText(o: { brief: DiscoveryBrief; start?: string; agent?: s
 } {
   const { brief, start } = o;
   if (brief.status === 'draft' && start) return { lead: WAITING[0], rest: WAITING[1], waiting: true };
+  if (brief.status === 'submitted' && o.decisions) {
+    return { lead: TEXT.submitted[0], rest: decideFirst(o.decisions), waiting: false };
+  }
   if (brief.status !== 'changes-requested') {
     const [lead, rest] = TEXT[brief.status];
     return { lead, rest, waiting: false };

@@ -15,6 +15,8 @@ export function DiscoveryBanner(props: {
   start?: string;
   /** The agent on the trail, when one is. */
   agent?: string;
+  /** How many decisions on the trail are still open: a submitted brief says to answer them first. */
+  decisions?: number;
   /** Start the trail in the background from here (useAgentRuns.ts), where this Lookout can; `blocked` says why not yet. */
   run?: {
     busy: boolean;
@@ -26,7 +28,7 @@ export function DiscoveryBanner(props: {
 }) {
   const { brief, onReview, start, run } = props;
   if (brief.status === 'accepted') return null;
-  const { lead, rest, waiting } = bannerText({ brief, start, agent: props.agent });
+  const { lead, rest, waiting } = bannerText({ brief, start, agent: props.agent, decisions: props.decisions });
   const note = waiting ? (run?.error ?? run?.blocked) : undefined;
   const edge = brief.status === 'submitted' ? 'edge-attention' : 'edge-neutral';
   return (

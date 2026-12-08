@@ -115,6 +115,7 @@ export function useDiscoveryUi(
       onReview={review}
       start={startCommand(snap, runs)}
       agent={agentOn(snap, b.author)}
+      decisions={decisions.length}
       run={runOf(runs, mapId)}
     />
   );
