@@ -41,6 +41,16 @@ describe('proofLines', () => {
     ]);
   });
 
+  it('puts the code review under its review, never ticked: it is the reviewer’s word', () => {
+    const codeReviews = [{ ran: true, with: 'codex review' }, { ran: false, why: 'docs only' }, undefined];
+    const reviews = codeReviews.map((codeReview) => review(codeReview ? { codeReview } : {}));
+    const lines = proofLines(proof({ reviews })).filter((l) => l.name === 'code review');
+    expect(lines.map((l) => [l.mark, l.what, l.meta])).toEqual([
+      ['todo', 'codex review', 'reviewer’s word'],
+      ['todo', 'docs only', 'not run'],
+    ]);
+  });
+
   it('adds the checks it went without, a held guard (the only line that holds for you) and its reviews', () => {
     const lines = proofLines(
       proof({

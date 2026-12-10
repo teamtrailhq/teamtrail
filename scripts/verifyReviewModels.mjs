@@ -133,7 +133,7 @@ export async function verifyReviewModels({ page, top, url, agent, shot }) {
       /won't count/.test(claimed.reviewModel ?? '') &&
       switchedOn &&
       /before your verdict/.test(claimed.codeReview ?? '') &&
-      /code review run with code-review skill, medium/.test(proofText) &&
+      /code review\s+code-review skill, medium/.test(proofText) &&
       passed.phase === 'verifying' &&
       /doesn't count yet/.test(passed.next) &&
       /not verified/i.test(proofText) &&
