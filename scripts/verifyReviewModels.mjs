@@ -2,7 +2,8 @@
 // `independent-review` gate. An agent on claude-opus-5-5 builds a ticket; while an agent on another model is
 // connected, a second opus agent is not offered the review and can't claim it. Once that agent leaves, the opus agent
 // reviews it alone and its PASS doesn't count: the ticket's bubble asks the trail lead to approve, naming the model,
-// the trail lead approves, and the Proof section says the review ran on the author's model. Waits on state, not sleeps.
+// the trail lead approves, and the Proof section says the review ran on the author's model. Settings switches on the
+// reviewer's own code review first: the claim asks for it and the proof says what ran. Waits on state, not sleeps.
 import fs from 'node:fs';
 import path from 'node:path';
 import { answeringChecklists, approveSkipInLookout, clickNode, openFullTicket, ticketAction } from './e2eHelpers.mjs';
@@ -38,6 +39,18 @@ async function enforceGate({ page, top, url }) {
   await page.goto(url);
 }
 
+/** Settings → Verification: reviewers run their own code review first, approved as it's saved. */
+async function switchOnCodeReview({ page, top, url, shot }) {
+  await page.goto(`${url}${url.includes('?') ? '&' : '?'}settings=verification`);
+  const on = page.getByRole('button', { name: /Run it first/ });
+  await on.click();
+  await page.locator('.choice.on', { hasText: 'Run it first' }).waitFor({ timeout: 15_000 });
+  await on.scrollIntoViewIfNeeded();
+  await shot('19-code-review-setting');
+  await page.goto(url);
+  return JSON.parse(fs.readFileSync(path.join(top, '.teamtrail', 'verification.json'), 'utf8')).codeReview === true;
+}
+
 /** Tries `claim` until the other model's agent no longer counts as connected (its process is gone). */
 async function claimOnceAlone(claim) {
   for (let i = 0; i < 40; i++) {
@@ -54,6 +67,7 @@ async function claimOnceAlone(claim) {
 
 export async function verifyReviewModels({ page, top, url, agent, shot }) {
   await enforceGate({ page, top, url });
+  const switchedOn = await switchOnCodeReview({ page, top, url, shot });
   const make = async (name, model) => {
     const a = await agent({ name, model });
     return { client: a.client, call: answeringChecklists(a.call) };
@@ -89,6 +103,7 @@ export async function verifyReviewModels({ page, top, url, agent, shot }) {
       trail,
       verdict: 'PASS',
       summary: 'The page lists every release.',
+      codeReview: { ran: true, with: 'code-review skill, medium' },
     });
 
     const card = page.locator('.node', { hasText: 'Write the release notes' });
@@ -114,6 +129,9 @@ export async function verifyReviewModels({ page, top, url, agent, shot }) {
       review?.type === 'review' &&
       routed.includes(`waits for an agent on another model than ${OPUS}`) &&
       /won't count/.test(claimed.reviewModel ?? '') &&
+      switchedOn &&
+      /before your verdict/.test(claimed.codeReview ?? '') &&
+      /code review run with code-review skill, medium/.test(proofText) &&
       passed.phase === 'verifying' &&
       /doesn't count yet/.test(passed.next) &&
       /not verified/i.test(proofText) &&

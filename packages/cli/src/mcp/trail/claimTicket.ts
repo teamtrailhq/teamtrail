@@ -13,6 +13,7 @@ import {
 import { baselineForClaim, levelFor, recordTypes, repoRootOf, type ReadinessHold } from '@teamtrail/core/agents';
 import type { AgentContext } from './agentContext';
 import { checkWarnings } from './checkWarnings';
+import { codeReviewNote } from './codeReview';
 import { criteriaView } from './criteria';
 import { assertCriteriaConfirmed } from './criteriaGate';
 import { rulesAtClaim } from './diffRules';
@@ -94,6 +95,7 @@ export async function claimTicket(
     claimed: ticketInfo(ctx.root, fresh, current, await ctx.decisions(snap.map.id)),
     ...tierFields(ctx, fresh, current, !!input.ticket),
     ...(await reviewModelNote(ctx, fresh, current)),
+    ...codeReviewNote(ctx, { mapId: snap.map.id, ticket: current, agent }),
     session: sessionView(ctx),
     discovery: briefView(ctx.root, fresh),
     sources: sourcesSummary(ctx, fresh.map.id),

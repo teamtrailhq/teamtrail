@@ -13,6 +13,7 @@ import type { RouteContext } from './routeContext';
 import { ELSEWHERE } from './thisMachineRoutes';
 import { crossSite } from './trackerErrors';
 import { putApp } from './verificationAppRoute';
+import { putCodeReview } from './verificationCodeReviewRoute';
 import { handleChecksConfig } from './verificationConfigRoute';
 import { handleGates } from './verificationGatesRoute';
 import { putScope } from './verificationScopeRoute';
@@ -20,6 +21,7 @@ import { putScope } from './verificationScopeRoute';
 /** Verification settings the trail lead sets from the Lookout, each approved as it's saved. */
 const SETTINGS = new Map([
   ['/verification/scope', putScope],
+  ['/verification/code-review', putCodeReview],
   ['/verification/app', putApp],
   ['/verification/gates', handleGates],
 ]);
@@ -56,6 +58,7 @@ function request(b: Record<string, unknown>): OperatorRequest {
  *                                                 sets the check commands and approves them in one step
  *                                                 (verification/setChecks.ts); this machine only, never an agent's
  *                                                 token (thisMachineRoutes.ts), over the file as they loaded it.
+ *   PUT  /verification/code-review                `{on, base}`: whether reviewers run their own code review first
  *   GET  /verification/gates                      what the gates held or would have, the last two weeks (GateLog)
  *   PUT  /verification/gates                      `{gate, mode, base}`: one gate off, observe or enforce, approved
  *                                                 in the same step (verification/setGateMode.ts); this machine only.

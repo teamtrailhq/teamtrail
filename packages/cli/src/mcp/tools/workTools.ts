@@ -163,6 +163,12 @@ export function registerWorkTools(tool: DefineTool, agent: TrailAgent) {
         .optional()
         .describe('Specific problems; with FAIL, what the author must fix.'),
       checklist: checklistAnswers,
+      codeReview: z
+        .object({ ran: z.boolean(), with: z.string().optional(), why: z.string().optional() })
+        .optional()
+        .describe(
+          "When the claim carried codeReview: whether your code review pass ran, what ran it (with), or why it didn't (why). Skipping it is fine; saying it ran when it didn't is not.",
+        ),
     },
     (a) => agent.submitReview(a),
   );

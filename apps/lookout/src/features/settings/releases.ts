@@ -26,6 +26,14 @@ export const NEXT: { area: string; items: string[] }[] = [
 
 export const RELEASES: Release[] = [
   {
+    version: '0.98.0',
+    date: '2026-12-10',
+    items: [
+      'Have the reviewing agent run its own code review before its verdict, Claude Code’s or Codex’s, on top of your reviewer guide: Settings → Verification → Code review, off until you switch it on',
+      'The review and the proof say whether it ran, and with what; an agent that can’t run it says why, and the review goes on',
+    ],
+  },
+  {
     version: '0.97.4',
     date: '2026-12-08',
     items: [

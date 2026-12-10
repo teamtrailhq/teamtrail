@@ -1,4 +1,5 @@
 import { staleAction } from '../evidence/stale';
+import type { CodeReviewPass } from '../model/codeReview';
 import type { TicketPhase } from '../model/lifecycle';
 import type { MapSnapshot, Ticket } from '../model/types';
 import type { VerdictKind, VerificationAttempt, VerificationVerdict } from '../model/verification';
@@ -7,6 +8,7 @@ import { withdrawReviews } from '../planning/lifecycle/reviewTicket';
 import { transition } from '../planning/lifecycle/transition';
 import { OperationError } from '../planning/operations/operationError';
 import { resolve } from '../planning/operations/resolve';
+import { codeReviewLine } from './codeReviewLine';
 import { DEFAULT_CONFIG } from './config';
 import { readAttempts, writeVerdict } from './evidenceStore';
 import { holdForOtherModel } from './holdForOtherModel';
@@ -29,6 +31,8 @@ export interface ReviewSubmission extends Reviewer {
   findings?: VerificationVerdict['findings'];
   /** The review ticket's guides and the reviewer's checklist answers, kept on the verdict. They change nothing else. */
   guides?: VerificationVerdict['guides'];
+  /** The code review pass the reviewer says it ran. Kept on the verdict; it changes nothing else. */
+  codeReview?: CodeReviewPass;
 }
 
 export interface ReviewResult {
@@ -122,13 +126,13 @@ async function recordVerdict(o: Reviewed & { r: ReviewSubmission; summary: strin
     findings: r.findings ?? [],
     at: Date.now(),
     ...(r.guides?.length ? { guides: r.guides } : {}),
+    ...(r.codeReview ? { codeReview: r.codeReview } : {}),
   });
   const findings = verdict.findings.map(findingLine);
   const heading = `**Review ${verdict.id} of ${last.id}: ${r.verdict}**`;
-  const same = sameModelLine(verdict);
-  const body = [heading, '', summary, ...(findings.length ? ['', ...findings] : []), ...(same ? ['', same] : [])].join(
-    '\n',
-  );
+  const pass = verdict.codeReview && `The reviewer's word: ${codeReviewLine(verdict.codeReview)}.`;
+  const notes = [sameModelLine(verdict), pass].flatMap((line) => (line ? ['', line] : []));
+  const body = [heading, '', summary, ...(findings.length ? ['', ...findings] : []), ...notes].join('\n');
   await env.adapter.comment(r.mapId, t.id, r.agent, body);
   return verdict;
 }

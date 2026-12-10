@@ -1,4 +1,4 @@
-import type { Proof, ProofCheck, ProofReview } from '@teamtrail/core';
+import { codeReviewLine, type Proof, type ProofCheck, type ProofReview } from '@teamtrail/core';
 import type { StatusMarkKind } from '../../components/ui';
 import { shortModel } from '../../lib';
 
@@ -67,7 +67,7 @@ function reviewLine(r: ProofReview, i: number, author?: string): ProofLine {
   const base = {
     key: `review:${i}`,
     name: r.byKind === 'trail lead' ? 'approval' : 'review',
-    what: reviewWhat(r, author),
+    what: [reviewWhat(r, author), ...(r.codeReview ? [codeReviewLine(r.codeReview)] : [])].join(' · '),
   };
   if (r.verdict !== 'PASS') return { ...base, mark: 'rework', meta: r.verdict.toLowerCase() };
   if (r.sameModel) return { ...base, mark: 'todo', meta: 'the same model as the author' };

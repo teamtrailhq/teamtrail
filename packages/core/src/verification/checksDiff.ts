@@ -24,6 +24,7 @@ function settings(c: VerificationConfig): Record<string, string> {
     'a completion without changes': `${c.noChanges.else} (allowed for ${c.noChanges.allow.join(', ') || 'none'})`,
     'stops at the first failure': String(c.failFast),
     'a pass on code that changed': c.stale,
+    'reviewers run a code review first': c.codeReview ? 'on' : 'off',
     'verification gates': GATE_NAMES.map((g) => `${g} ${c.gates[g]}`).join(', '),
     'required GitHub checks': c.github.requiredChecks.join(', ') || 'none',
   };

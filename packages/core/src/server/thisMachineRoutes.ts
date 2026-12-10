@@ -27,6 +27,8 @@ const WRITES: RegExp[] = [
   /^\/verification\/config$/,
   // What a change outside the files an agent declared does, set and approved in the same step (verification/setScope.ts).
   /^\/verification\/scope$/,
+  // Whether reviewers run their own code review first, set and approved in the same step (setCodeReview.ts).
+  /^\/verification\/code-review$/,
   // Suggesting notes of the project's commands, read from this machine's checkout (commandNotes/).
   /^\/knowledge\/commands$/,
   // The diff rules: checks a change's files make run and questions they make agents answer (verification/setRules.ts).
