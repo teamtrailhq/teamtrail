@@ -3,6 +3,7 @@ import type { AppSpec } from './app';
 import type { AttemptGuard } from './checkGuard';
 import type { OutOfScopeCheck } from './checkScope';
 import type { WaivedCheck } from './checkWaiver';
+import type { CodeReviewPass } from './codeReview';
 import type { AttemptRule, DiffRule } from './diffRule';
 import type { GitEvidence } from './evidence';
 import type { AttemptFlaky } from './flaky';
@@ -65,6 +66,8 @@ export interface VerificationConfig {
    */
   scope: 'flag' | 'fail' | 'human';
   stale: 'reverify' | 'flag';
+  /** Reviewers run their own tool's code review before their verdict (model/codeReview.ts); off when absent. */
+  codeReview?: boolean;
   /** How each verification gate acts (model/gateMode.ts); a gate the file leaves out takes its default. */
   gates: GateModes;
   /** Diff rules: a check to run or a question to answer when a change touches certain files (model/diffRule.ts). */
@@ -206,6 +209,8 @@ export interface VerificationVerdict {
   summary: string;
   findings: { path?: string; line?: number; severity: 'info' | 'warn' | 'error'; text: string }[];
   at: number;
+  /** The code review pass the reviewer says it ran, or why not (model/codeReview.ts); only when asked or given. */
+  codeReview?: CodeReviewPass;
   /** The guides the reviewer acted in, each with its checklist answers, when the review ticket had any. */
   guides?: GuideAnswers[];
   /** Verdicts from before guides came by type: the one guide the reviewer acted in. */

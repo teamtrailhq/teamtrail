@@ -1,6 +1,7 @@
 import { untrusted } from '../evidence/github/prText';
 import { canonicalJson } from '../lib/canonicalJson';
 import type { Proof, ProofSignature } from '../model/proof';
+import { codeReviewLine } from '../verification/codeReviewLine';
 import { guardLines } from './guardLines';
 import { proofBadge } from './proofBadge';
 import { proofMarker } from './proofMarker';
@@ -64,11 +65,15 @@ function reviewModel(r: Proof['reviews'][number], author?: string): string {
   return author ? `, on ${md(r.model, 60)}, author on ${md(author, 60)}` : `, on ${md(r.model, 60)}`;
 }
 
+/** The reviewer's code review pass, told apart from what Teamtrail saw: it is the reviewer's word. */
+const codeReview = (r: Proof['reviews'][number]) =>
+  r.codeReview ? ` (by the reviewer's word, ${md(codeReviewLine(r.codeReview))})` : '';
+
 function reviewLines(p: Proof): string[] {
   if (!p.reviews.length) return ['- No review.'];
   return p.reviews.map(
     (r) =>
-      `- ${r.verdict} by ${md(r.by, 60)} (${r.byKind}${r.independent ? ', not the author' : ', NOT independent'}${reviewModel(r, p.attempt.model)}): ${md(r.summary)}`,
+      `- ${r.verdict} by ${md(r.by, 60)} (${r.byKind}${r.independent ? ', not the author' : ', NOT independent'}${reviewModel(r, p.attempt.model)}): ${md(r.summary)}${codeReview(r)}`,
   );
 }
 

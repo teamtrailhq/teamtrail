@@ -185,6 +185,16 @@ describe('proofMarkdown', () => {
     expect(text).not.toContain('**bold**');
   });
 
+  it('says whether the reviewer ran a code review, as its word, and changes nothing without one', () => {
+    const ran = proofOf([attempt()], [verdict({ codeReview: { ran: true, with: 'codex review' } })]);
+    expect(proofMarkdown(ran)).toContain("by the reviewer's word, code review run with codex review");
+    expect(ran.status).toBe('verified');
+    const skipped = proofOf([attempt()], [verdict({ codeReview: { ran: false, why: 'docs only' } })]);
+    expect(proofMarkdown(skipped)).toContain('code review not run: docs only');
+    expect(skipped.status).toBe('verified');
+    expect(proofOf([attempt()]).reviews[0]).not.toHaveProperty('codeReview');
+  });
+
   it('says plainly what is missing when not verified', () => {
     const text = proofMarkdown(proofOf([attempt({ result: 'fail' })], []));
     expect(text).toContain('![Teamtrail: not verified](https://www.teamtrail.app/badges/not-verified.svg)');

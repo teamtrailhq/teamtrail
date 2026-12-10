@@ -40,6 +40,7 @@ function review(v: VerificationVerdict, a: VerificationAttempt): ProofReview {
       v.byKind === 'trail lead' || (otherSession && otherOrigin && v.by !== a.agent && v.sameModel !== 'held'),
     ...(v.model ? { model: v.model } : {}),
     ...(v.sameModel ? { sameModel: v.sameModel } : {}),
+    ...(v.codeReview ? { codeReview: v.codeReview } : {}),
   };
 }
 

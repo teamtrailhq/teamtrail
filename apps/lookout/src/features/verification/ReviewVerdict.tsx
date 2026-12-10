@@ -1,4 +1,4 @@
-import type { GuideAnswers, VerificationVerdict } from '@teamtrail/core';
+import { codeReviewLine, type GuideAnswers, type VerificationVerdict } from '@teamtrail/core';
 import { MetaLine } from '../../components/ui';
 import { hhmm } from '../../lib';
 import { ChecklistAnswers } from '../guides';
@@ -23,6 +23,7 @@ export function ReviewVerdict({ verdict: v }: { verdict: VerificationVerdict }) 
           v.byKind === 'trail lead' ? v.by : `review ${v.by}`,
           v.sessionId && `session ${v.sessionId.slice(0, 8)}`,
           guides.length > 0 && `as ${guides.map((g) => `${g.guide.id} ${g.guide.version}`).join(', ')}`,
+          v.codeReview && codeReviewLine(v.codeReview),
           `on ${v.attemptId}`,
           hhmm(v.at),
         ]}

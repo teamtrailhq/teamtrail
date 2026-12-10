@@ -1,6 +1,7 @@
 import {
   OperationError,
   type ChecklistAnswer,
+  type CodeReviewPass,
   type MapSnapshot,
   type Ticket,
   type VerificationVerdict,
@@ -8,6 +9,7 @@ import {
 } from '@teamtrail/core';
 import { readAgentDocs, readAttempts, reviewConflict, submitReview } from '@teamtrail/core/agents';
 import type { AgentContext } from './agentContext';
+import { codeReviewOf } from './codeReview';
 import { checkedAnswers, keepAnswers } from './guideChecklists';
 import { sessionTier } from './models';
 import { assertOwnClaim } from './ownClaim';
@@ -67,6 +69,7 @@ export async function submitReviewTool(
     summary: string;
     findings?: VerificationVerdict['findings'];
     checklist?: ChecklistAnswer[];
+    codeReview?: CodeReviewPass;
   },
 ) {
   const s = ctx.sessions.running();
@@ -89,6 +92,7 @@ export async function submitReviewTool(
     summary: input.summary,
     findings: input.findings,
     ...(checked?.guides.length ? { guides: checked.guides } : {}),
+    ...codeReviewOf(ctx, input.codeReview),
   });
   await keepAnswers(ctx, { snap, ticket: review, checked });
   ctx.leases.drop(snap.map.id, review.id);

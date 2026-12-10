@@ -5,6 +5,7 @@ import type { Ticket } from '../model/types';
 import type { VerificationAttempt } from '../model/verification';
 import { createReviewTicket, withdrawReviews } from '../planning/lifecycle/reviewTicket';
 import { checkLine, criteriaLines } from './outcome';
+import { reviewRange } from './reviewRange';
 import { ruleReviewLines } from './ruleReviewLines';
 import { CHECK_RUNNER, type VerifyEnv } from './verifyCompletion';
 
@@ -38,7 +39,7 @@ function startWith(g?: GitEvidence): string[] {
 /** What the reviewer gets: the claim, the code it changed, the checks that passed, and how to answer. */
 export function reviewBody(t: Ticket, a: VerificationAttempt) {
   const g = a.git;
-  const range = g?.base?.head && g.tree?.head ? `${g.base.head.slice(0, 12)}..${g.tree.head.slice(0, 12)}` : undefined;
+  const range = reviewRange(a);
   const files = (g?.changed ?? [])
     .slice(0, MAX_FILES)
     .map((f) => `- \`${f.path}\` (+${f.add ?? '?'} −${f.del ?? '?'})`);

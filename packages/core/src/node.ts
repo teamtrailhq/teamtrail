@@ -38,6 +38,8 @@ export { GitHubProofPublisher } from './evidence/github/GitHubProofPublisher';
 export { precedentAreas } from './precedent/precedentAreas';
 export { readEscapes } from './scorecard/readEscapes';
 export { otherProjectPrecedents } from './precedent/otherProjectPrecedents';
+export { codeReviewOn } from './verification/codeReviewOn';
+export { reviewRange } from './verification/reviewRange';
 export { reviewGateMode } from './verification/reviewGateMode';
 export { reviewedWork } from './verification/reviewedWork';
 export { rulesForTouches } from './verification/rulesForTouches';

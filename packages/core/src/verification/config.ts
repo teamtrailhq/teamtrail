@@ -27,8 +27,8 @@ export const DEFAULT_CONFIG: VerificationConfig = {
   github: { enabled: 'auto', requiredChecks: [], pollSec: 60 },
 };
 
-/** `setup` and `app` are optional: without them no install runs and no user flow is walked. */
-const KEYS = new Set([...Object.keys(DEFAULT_CONFIG), 'setup', 'app']);
+/** Optional keys, off when absent: no install runs, no user flow is walked, reviewers aren't asked for a code review. */
+const KEYS = new Set([...Object.keys(DEFAULT_CONFIG), 'setup', 'app', 'codeReview']);
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const strings = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
@@ -129,6 +129,7 @@ export function parseVerificationConfig(text: string): { config?: VerificationCo
   parseNoChanges(raw.noChanges, c, errors);
   take(raw.scope, oneOf('flag', 'fail', 'human'), (v) => (c.scope = v), '"scope" must be flag, fail or human');
   take(raw.stale, oneOf('reverify', 'flag'), (v) => (c.stale = v), '"stale" must be reverify or flag');
+  take(raw.codeReview, isBool, (v) => (c.codeReview = v), '"codeReview" must be true or false');
   parseGithub(raw.github, c, errors);
   parseGates(raw.gates, c, errors);
   if (raw.rules !== undefined) c.rules = parseRules(raw.rules, c.checks, errors);

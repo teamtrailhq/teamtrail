@@ -74,10 +74,19 @@ function reviewLine(r: ProofReview, i: number, author?: string): ProofLine {
   return { ...base, mark: r.independent ? 'done' : 'todo', meta: 'pass' };
 }
 
+/** The code review pass under its review: never ticked, since it is the reviewer's word. */
+function codeReviewLines(r: ProofReview, i: number): ProofLine[] {
+  const c = r.codeReview;
+  if (!c) return [];
+  const base = { key: `code-review:${i}`, mark: 'todo' as const, name: 'code review' };
+  if (c.ran) return [{ ...base, what: c.with ?? r.by, meta: 'reviewer’s word' }];
+  return [{ ...base, what: c.why ?? 'no reason given', meta: 'not run' }];
+}
+
 /**
  * A proof's checks as lines, in the order they count: each check with its command and how long it took (or how it
  * failed), checks it went without (skipped by the trail lead, outside their paths), the check guard when it found
- * something, then each review with the reviewer's model against the author's. `folders`: each check's repo-relative
+ * something, then each review with the reviewer's model against the author's and the code review it ran. `folders`: each check's repo-relative
  * folder, from the attempt the proof is of. Pure: recorded data only.
  */
 export function proofLines(proof: Proof, folders?: ReadonlyMap<string, string>): ProofLine[] {
@@ -93,6 +102,6 @@ export function proofLines(proof: Proof, folders?: ReadonlyMap<string, string>):
   for (const o of proof.outOfScope ?? [])
     lines.push({ key: `out:${o.name}`, mark: 'todo', name: o.name, what: command(o.argv), meta: 'not run' });
   if (proof.guard) lines.push(guardLine(proof.guard));
-  proof.reviews.forEach((r, i) => lines.push(reviewLine(r, i, proof.attempt.model)));
+  proof.reviews.forEach((r, i) => lines.push(reviewLine(r, i, proof.attempt.model), ...codeReviewLines(r, i)));
   return lines;
 }

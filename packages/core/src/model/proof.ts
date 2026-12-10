@@ -1,3 +1,4 @@
+import type { CodeReviewPass } from './codeReview';
 import type { AttemptGuide } from './guide';
 import type { VerificationLevel } from './lifecycle';
 import type { AttemptResult, VerdictKind } from './verification';
@@ -29,6 +30,8 @@ export interface ProofReview {
   model?: string;
   /** The reviewer ran the author's model: `held` didn't count (the gate enforces), `observed` did. */
   sameModel?: 'observed' | 'held';
+  /** The code review pass the reviewer says it ran, or why not. Its word; missing when none was asked for. */
+  codeReview?: CodeReviewPass;
 }
 
 export interface ProofDecision {
