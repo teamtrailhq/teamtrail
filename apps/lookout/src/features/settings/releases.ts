@@ -31,6 +31,7 @@ export const RELEASES: Release[] = [
     items: [
       'Have the reviewing agent run its own code review before its verdict, Claude Code’s or Codex’s, on top of your reviewer guide: Settings → Verification → Code review, off until you switch it on',
       'The review and the proof say whether it ran, and with what; an agent that can’t run it says why, and the review goes on',
+      'Saving a setting in Verification no longer shows the checks editor twice',
     ],
   },
   {

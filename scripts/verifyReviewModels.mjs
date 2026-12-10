@@ -47,6 +47,8 @@ async function switchOnCodeReview({ page, top, url, shot }) {
   await page.locator('.choice.on', { hasText: 'Run it first' }).waitFor({ timeout: 15_000 });
   await on.scrollIntoViewIfNeeded();
   await shot('19-code-review-setting');
+  const editors = await page.getByRole('button', { name: 'Save checks' }).count();
+  if (editors !== 1) throw new Error(`the checks editor shows ${editors} times after a save`);
   await page.goto(url);
   return JSON.parse(fs.readFileSync(path.join(top, '.teamtrail', 'verification.json'), 'utf8')).codeReview === true;
 }
